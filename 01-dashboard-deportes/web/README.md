@@ -22,9 +22,9 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
   temporada, estadísticas por partido, plantilla de esa temporada y partidos).
 - `/{liga}/{año}/comparar?a={id}&b={id}`: comparador de dos equipos y enfrentamientos directos.
 - `/{liga}/{año}/jugadores`: explorador y comparación individual. `?tab=comparar` abre el comparador y conserva sus filtros en la URL.
-- `/{liga}/{año}/jugador/{id}`: ficha de jugador del proveedor Bzzoiro.
+- `/{liga}/{año}/jugador/{id}`: ficha de jugador del proveedor Bzzoiro, con mapa de tiros y gráfico de pases intentados/completados y precisión. Filtros de últimos 5/10 partidos, temporada y encuentro.
 - `/{liga}/{año}/partidos`: calendario, próximos encuentros primero y resultados recientes.
-- `/{liga}/{año}/partido/{id}`: detalle de partido con eventos, alineaciones y tiros disponibles.
+- `/{liga}/{año}/partido/{id}`: detalle de partido con comparación de equipos (partido completo o cada mitad), eventos, alineaciones y mapa de tiros por equipo/jugador. Acceso desde resultados, calendario y fichas de equipos.
 - `/{liga}/{año}/seguimiento`: equipos y jugadores favoritos, con sus próximos encuentros.
 - `/{liga}/{año}/mi-once`: campo visual 4-3-3, selección por nombre y guardado local.
 - Los antiguos enlaces `/jugadores?tab=partidos|favoritos|once` redirigen a las nuevas secciones.
@@ -59,3 +59,5 @@ Las fichas muestran tendencias de cinco/diez partidos, zonas de tiro y contribuc
 ## Comparaciones visuales de jugadores
 
 La pestaña Mapa de jugadores de `/nba/{año}/jugadores?tab=chart` ofrece un gráfico de puntos con dos métricas elegibles, muestra filtrable, hasta seis condiciones, selección por nombre/teclado y tabla alternativa. Sus parámetros quedan en la URL. SVG se ajusta al ancho real para conservar etiquetas legibles en móvil; no requiere nuevas dependencias. La dificultad del tiro utiliza una escala visual inversa a P(acierto), con leyenda explícita. Las tendencias conservan cero, unidades, fechas y huecos para registros desconocidos.
+
+Los mapas de fútbol conservan las coordenadas originales y excluyen las tandas. La cobertura puede ser parcial; un mapa vacío no implica cero tiros. xG y datos ausentes se distinguen de cero. Los pases se muestran como contadores y precisión, sin trayectorias espaciales: la fuente no aporta sus coordenadas.

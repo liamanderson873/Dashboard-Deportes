@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import type { FootballActivity } from "@/lib/football-events";
+import { FootballPlayerActivity } from "./FootballPlayerActivity";
 import { ProfileNav } from "./ProfileNav";
 import { useMemo, useState } from "react";
 import {
@@ -82,11 +84,13 @@ export function PlayerProfile({
   id,
   base,
   today,
+  activity = [],
 }: {
   data: PlayerData;
   id: number;
   base: string;
   today: string;
+  activity?: FootballActivity[];
 }) {
   const [period, setPeriod] = useState<"season" | "five">("season"),
     [per90, setPer90] = useState(false);
@@ -130,6 +134,7 @@ export function PlayerProfile({
       <ProfileNav
         sections={[
           { label: "Estadísticas", href: "#ficha-estadisticas" },
+          { label: "Tiros y pases", href: "#ficha-actividad" },
           ...(points.length > 1 && allGcaKnown
             ? [{ label: "Evolución", href: "#ficha-evolucion" }]
             : []),
@@ -245,6 +250,11 @@ export function PlayerProfile({
           </p>
         </section>
       )}
+      <FootballPlayerActivity
+        activity={activity}
+        name={row.player.name}
+        base={base}
+      />
       <section id="ficha-similares" className="mb-8">
         <h2 className="display mb-3 text-2xl font-bold">{pe.similar}</h2>
         <p className="mb-3 text-sm text-muted">{pe.similarity}</p>

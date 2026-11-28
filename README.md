@@ -30,8 +30,8 @@ LaLiga, Premier League, Serie A, Bundesliga y Ligue 1, temporada 2026-27. La cla
 | Sección | Qué muestra |
 |---|---|
 | **Liga** | Clasificación con forma reciente, goleadores, fichas de equipo y comparador de dos equipos con sus enfrentamientos directos. |
-| **Partidos** | El próximo encuentro, resultados recientes y la temporada por jornadas. Cada partido tiene alineaciones, eventos, estadísticas y mapa de tiros cuando el proveedor los ofrece. |
-| **Jugadores** | Buscador con filtros por equipo, posición, edad y minutos. Fichas con evolución, percentiles y jugadores parecidos. Comparación de dos jugadores, en totales o por 90 minutos. |
+| **Partidos** | El próximo encuentro, resultados recientes y la temporada por jornadas. Análisis de cada partido con alineaciones, eventos, comparación de equipos por mitad y mapa de tiros por equipo, jugador y resultado cuando el proveedor los ofrece. |
+| **Jugadores** | Buscador con filtros por equipo, posición, edad y minutos. Fichas con evolución, percentiles, jugadores parecidos, mapa de tiros y gráficos de pases con precisión. Filtros de últimos 5/10 partidos, temporada y encuentro. Comparación de dos jugadores, en totales o por 90 minutos. |
 | **Seguimiento** | Tus equipos y jugadores favoritos, y sus próximos partidos. |
 | **Mi once** | Un 4-3-3 sobre un campo, con búsqueda por nombre y una plaza por posición. |
 

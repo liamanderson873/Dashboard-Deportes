@@ -12,8 +12,15 @@ import { StatGrid } from "@/components/StatGrid";
 import { TeamHeader } from "@/components/TeamHeader";
 import { TeamMatchList } from "@/components/TeamMatchList";
 import { TeamFollow, TeamPlayerStats } from "@/components/PlayerWorkbench";
-import { getPlayerData, getProviderTeamId } from "@/lib/queries/players";
-import { TeamSeasonsTable, type TeamSeasonRow } from "@/components/TeamSeasonsTable";
+import {
+  getPlayerData,
+  getProviderTeamId,
+  getEnrichedMatchLinks,
+} from "@/lib/queries/players";
+import {
+  TeamSeasonsTable,
+  type TeamSeasonRow,
+} from "@/components/TeamSeasonsTable";
 import type { Series } from "@/lib/chart";
 import { formatSeason } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
@@ -30,7 +37,12 @@ import {
 import { formatDecimalEs, resolveRoute } from "@/lib/route-params";
 import { teamHref } from "@/lib/sections";
 import type { Result } from "@/lib/standings";
-import { parseTeamId, pointsProgression, splitRecord, toTeamMatches } from "@/lib/team";
+import {
+  parseTeamId,
+  pointsProgression,
+  splitRecord,
+  toTeamMatches,
+} from "@/lib/team";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +76,11 @@ function stat(label: string, value: number | null) {
 }
 
 export default async function TeamPage({ params }: Props) {
-  const { competition: slug, season: rawSeason, teamId: rawTeamId } = await params;
+  const {
+    competition: slug,
+    season: rawSeason,
+    teamId: rawTeamId,
+  } = await params;
   const route = resolveRoute(slug, rawSeason);
   const teamId = parseTeamId(rawTeamId);
   if (!route || teamId === null) notFound();
@@ -96,8 +112,12 @@ export default async function TeamPage({ params }: Props) {
     .slice(-5);
   const position = standings.find((r) => r.teamId === teamId)?.position ?? null;
   const season = formatSeason(context.season);
+  const detailLinks = await getEnrichedMatchLinks(sql, code, route.season);
   const providerTeamId = await getProviderTeamId(sql, teamId);
-  const playerData = providerTeamId === null ? null : await getPlayerData(sql, code, route.season);
+  const playerData =
+    providerTeamId === null
+      ? null
+      : await getPlayerData(sql, code, route.season);
   const s = es.team.stats;
 
   const evo = es.team.evolution;
@@ -116,23 +136,28 @@ export default async function TeamPage({ params }: Props) {
       id: String(y),
       label: formatSeason(y),
       highlight: y === context.season,
-      points: pointsProgression(tm).map((p, i) => ({ x: i + 1, y: p.cumulative })),
+      points: pointsProgression(tm).map((p, i) => ({
+        x: i + 1,
+        y: p.cumulative,
+      })),
     }))
     .filter((sr) => sr.points.length > 0);
-  const seasonRows: TeamSeasonRow[] = perSeason.map(({ y, standings: table }) => {
-    const r = table.find((t) => t.teamId === teamId);
-    return {
-      season: y,
-      label: formatSeason(y),
-      href: teamHref(context.competition.slug, y, teamId),
-      current: y === context.season,
-      position: r?.position ?? null,
-      played: r?.played ?? null,
-      points: r?.points ?? null,
-      goalsFor: r?.goalsFor ?? null,
-      goalsAgainst: r?.goalsAgainst ?? null,
-    };
-  });
+  const seasonRows: TeamSeasonRow[] = perSeason.map(
+    ({ y, standings: table }) => {
+      const r = table.find((t) => t.teamId === teamId);
+      return {
+        season: y,
+        label: formatSeason(y),
+        href: teamHref(context.competition.slug, y, teamId),
+        current: y === context.season,
+        position: r?.position ?? null,
+        played: r?.played ?? null,
+        points: r?.points ?? null,
+        goalsFor: r?.goalsFor ?? null,
+        goalsAgainst: r?.goalsAgainst ?? null,
+      };
+    },
+  );
 
   return (
     <>
@@ -147,7 +172,11 @@ export default async function TeamPage({ params }: Props) {
         }}
       />
       <TeamHeader profile={profile} />
-      {providerTeamId !== null && <div className="mb-6"><TeamFollow id={providerTeamId} /></div>}
+      {providerTeamId !== null && (
+        <div className="mb-6">
+          <TeamFollow id={providerTeamId} />
+        </div>
+      )}
 
       <PanelSection title={es.team.summary.title}>
         <KpiStrip label={es.team.summary.kpiLabel} columns={6} bare>
@@ -156,14 +185,24 @@ export default async function TeamPage({ params }: Props) {
             value={position ?? es.team.unavailable}
             highlight={position === 1}
           />
-          <KpiCell label={es.team.summary.points} value={total.points} highlight />
+          <KpiCell
+            label={es.team.summary.points}
+            value={total.points}
+            highlight
+          />
           <KpiCell
             label={es.team.summary.record}
             value={`${total.won}-${total.drawn}-${total.lost}`}
           />
           <KpiCell label={es.team.summary.goalsFor} value={total.goalsFor} />
-          <KpiCell label={es.team.summary.goalsAgainst} value={total.goalsAgainst} />
-          <KpiCell label={es.team.summary.form} value={<FormDots form={form} />} />
+          <KpiCell
+            label={es.team.summary.goalsAgainst}
+            value={total.goalsAgainst}
+          />
+          <KpiCell
+            label={es.team.summary.form}
+            value={<FormDots form={form} />}
+          />
         </KpiStrip>
       </PanelSection>
 
@@ -186,7 +225,10 @@ export default async function TeamPage({ params }: Props) {
         <TeamSeasonsTable rows={seasonRows} />
       </PanelSection>
 
-      <PanelSection title={s.title} note={s.note(stats.matchesWithStats, stats.matchesWithXg)}>
+      <PanelSection
+        title={s.title}
+        note={s.note(stats.matchesWithStats, stats.matchesWithXg)}
+      >
         <StatGrid
           items={[
             stat(s.xgFor, stats.xgFor),
@@ -210,13 +252,25 @@ export default async function TeamPage({ params }: Props) {
             {es.team.squad.empty}
           </p>
         ) : (
-          <SquadList players={squad} on={new Date(Date.UTC(context.season, 8, 1))} />
+          <SquadList
+            players={squad}
+            on={new Date(Date.UTC(context.season, 8, 1))}
+          />
         )}
       </PanelSection>
-      {providerTeamId !== null && playerData && <PanelSection title="Rendimiento individual"><TeamPlayerStats data={playerData} teamId={providerTeamId} base={`/${context.competition.slug}/${context.season}`} /></PanelSection>}
+      {providerTeamId !== null && playerData && (
+        <PanelSection title="Rendimiento individual">
+          <TeamPlayerStats
+            data={playerData}
+            teamId={providerTeamId}
+            base={`/${context.competition.slug}/${context.season}`}
+          />
+        </PanelSection>
+      )}
 
       <PanelSection title={es.team.matches.title}>
         <TeamMatchList
+          detailLinks={detailLinks}
           slug={context.competition.slug}
           season={context.season}
           matches={matches}
