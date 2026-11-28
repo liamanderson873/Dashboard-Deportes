@@ -70,7 +70,7 @@ El entrenamiento permanece fuera de la petición web, en CPU local. No se ejecut
 
 ## Recuperación
 
-Para un fallo de interfaz, vuelve al despliegue anterior desde Vercel. Para un cambio de datos, restaura el dump privado anterior en otra base vacía, verifica sus recuentos y cambia `DATABASE_URL` al nuevo destino; conserva la anterior hasta terminar la comprobación. No hay migraciones destructivas ni tareas automáticas de importación en este despliegue.
+Para un fallo de interfaz, vuelve al despliegue anterior desde Vercel. Para un cambio de datos, restaura el dump privado anterior en otra base vacía, verifica sus recuentos y cambia `DATABASE_URL` al nuevo destino; conserva la anterior hasta terminar la comprobación. La web no ejecuta importaciones. La sincronización local descrita abajo publica cada deporte y temporada en una transacción, sin cambiar el esquema ni los permisos.
 
 ## Estado actual
 
@@ -80,7 +80,7 @@ El manifiesto de subida se revisó antes de desplegar: excluye archivos `.env`, 
 
 El repositorio está conectado al proyecto `marcador`, con `main` como rama de producción y los despliegues automáticos activados. Vercel compila desde `01-dashboard-deportes/web`, con Next.js y Node.js 24. Cada push a `main` inicia una publicación; comprueba que termina en READY y que `/api/health` responde 200. La CI de GitHub valida pruebas, lint, tipos y compilación por separado.
 
-`web/vercel.json` conserva framework, región y comandos de instalación/compilación. Las ingestas locales no actualizan automáticamente la demo: la conexión local y la copia de Neon permanecen separadas.
+`web/vercel.json` conserva framework, región y comandos de instalación/compilación. Los actualizadores locales publican en Neon al terminar correctamente. Las conexiones de origen y demo permanecen separadas; la web conserva su rol de solo lectura.
 
 ### Activar el despliegue automático desde GitHub
 
@@ -102,3 +102,19 @@ La CI de GitHub sigue siendo la que valida pruebas, lint, tipos y build; Vercel 
 - Solo se ejecuta una simulación a la vez por instancia.
 
 Los contadores viven en la memoria de cada instancia de Vercel: frenan el abuso casual pero no son un límite global. Para un límite global haría falta un almacén compartido (por ejemplo Redis), innecesario para esta demo.
+
+## Sincronización de datos desde los actualizadores locales
+
+Desde el 28 de noviembre de 2026, `actualizar-futbol.cmd` y `actualizar-nba.cmd` sincronizan con Neon tras completar sus importaciones y, en NBA, el entrenamiento. Antes de gastar cuota verifican la conexión, el esquema y los permisos de publicación. Si una importación falla o Bzzoiro devuelve un resultado parcial, no se publica esa ejecución. La conexión privada de administración se toma de `DEMO_DATABASE_URL` en `01-dashboard-deportes/.env`; nunca se envía a Vercel ni GitHub.
+
+`scripts/sync_demo.py` copia solo las tablas deportivas conocidas y la temporada solicitada. Primero prepara y comprueba la copia, después sustituye los datos de esa temporada en una transacción. Conserva las demás temporadas, el otro deporte y las predicciones históricas ya registradas. Las tablas de identidad se actualizan por su clave. Un error cancela la transacción; dos publicaciones no pueden ejecutarse simultáneamente. Se rechazan esquemas distintos y fuentes con importaciones/modelos más antiguos que los de Neon, por liga/tipo de modelo. No hace migraciones de esquema ni cambia los permisos del rol web.
+
+Para ensayar o reintentar **solo la sincronización**, sin repetir descargas ni entrenamientos, desde `01-dashboard-deportes`:
+
+```powershell
+.venv/Scripts/python.exe scripts/sync_demo.py --sport football --season 2026 --dry-run
+.venv/Scripts/python.exe scripts/sync_demo.py --sport football --season 2026
+.venv/Scripts/python.exe scripts/sync_demo.py --sport nba --season 2026
+```
+
+`--dry-run` transfiere a tablas temporales y comprueba recuentos, pero no publica. `--check` comprueba esquema, permisos y conexión antes de descargar. Para trabajar únicamente en local, los actualizadores admiten `-SinSincronizarDemo`. La sincronización requiere internet y utiliza almacenamiento y transferencia de Neon; no requiere nuevas llamadas a las API deportivas. No vuelve a desplegar Vercel: al recargar, las rutas dinámicas consultan los datos publicados. Un cambio de código sigue publicándose mediante push a `main`.

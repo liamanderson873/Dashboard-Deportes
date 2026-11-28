@@ -52,6 +52,8 @@ Clasificación por conferencias, ratings avanzados, partidos con box score, fich
 | **Calidad del tiro** | **Mi quinteto** |
 | ![Mapa y probabilidad de tiro](01-dashboard-deportes/docs/img/nba-shots.png) | ![Quinteto NBA](01-dashboard-deportes/docs/img/nba-lineup.png) |
 
+Los actualizadores locales sincronizan los datos validados con la demo de Neon, incluidos los modelos NBA, y conservan el historial de predicciones.
+
 Los favoritos, «Mi once» y el quinteto se guardan en tu navegador: no hay registro ni cuentas. La web se adapta al móvil, se puede usar con teclado y ofrece tablas como alternativa a los gráficos.
 
 ## Cómo funciona

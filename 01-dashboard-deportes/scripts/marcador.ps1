@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Arranca la base de datos y la web de Marcador; con -ActualizarDatos, descarga datos nuevos.
 
@@ -9,7 +9,8 @@
     1. Docker Desktop y PostgreSQL (docker compose).
     2. Solo con -ActualizarDatos: fútbol (football-data.org y Bzzoiro).
     3. Solo con -ActualizarDatos: NBA y entrenamiento de sus modelos.
-    4. Web Next.js en una ventana aparte, y el navegador (salvo con -SinWeb).
+    4. Sincronización con Neon tras importación completa (salvo -SinSincronizarDemo).
+    5. Web Next.js en una ventana aparte, y el navegador (salvo con -SinWeb).
   Si la web ya está en marcha, la reutiliza y solo abre el navegador.
   En la raíz del repositorio: iniciar-marcador.cmd arranca todo; actualizar-futbol.cmd y
   actualizar-nba.cmd descargan los datos de cada deporte.
@@ -28,7 +29,8 @@ param(
   [switch]$ActualizarDatos,
   [switch]$SinFutbol,
   [switch]$SinNba,
-  [switch]$SinWeb
+  [switch]$SinWeb,
+  [switch]$SinSincronizarDemo
 )
 
 # Docker and Python write progress to stderr; in Windows PowerShell 5.1 "Stop" would turn that into
@@ -99,6 +101,12 @@ try { docker compose up -d --wait; $codigo = $LASTEXITCODE } finally { Pop-Locat
 if ($codigo -ne 0) { Fallo "No se pudo arrancar PostgreSQL con docker compose." }
 Ok "PostgreSQL en marcha (127.0.0.1:5433)."
 
+# Verify Neon before spending provider quota. Credentials stay in the private .env.
+if ($ActualizarDatos -and -not $SinSincronizarDemo) {
+  if (-not $SinFutbol) { Python "Conexión de publicación de fútbol" @("scripts/sync_demo.py", "--sport", "football", "--season", "$Season", "--check") }
+  if (-not $SinNba) { Python "Conexión de publicación de NBA" @("scripts/sync_demo.py", "--sport", "nba", "--season", "$Season", "--check") }
+}
+
 # --- 2 y 3. Datos -------------------------------------------------------------
 if (-not $ActualizarDatos) {
   Paso "2/4 y 3/4 Datos: sin actualizar (no se llama a ninguna API)"
@@ -118,6 +126,15 @@ if (-not $ActualizarDatos) {
     Python "Partidos, jugadores y tiros" @("-m", "sports_dashboard.nba.ingest", "--season", "$Season", "--history", "10")
     Python "Entrenamiento de los modelos (varios minutos)" @("-m", "sports_dashboard.nba.train", "--season", "$Season", "--history", "10", "--shot-history", "3", "--runs", "10000")
   }
+}
+
+# Publish only after every selected import/training step succeeded.
+if ($ActualizarDatos -and -not $SinSincronizarDemo) {
+  if ($avisos.Count) { Fallo "La importación terminó con avisos: Neon NO se ha sincronizado. Reintenta la actualización antes de publicar." }
+  Paso "Publicar datos validados en Neon"
+  if (-not $SinFutbol) { Python "Sincronización de fútbol con Neon" @("scripts/sync_demo.py", "--sport", "football", "--season", "$Season") }
+  if (-not $SinNba) { Python "Sincronización de NBA y modelos con Neon" @("scripts/sync_demo.py", "--sport", "nba", "--season", "$Season") }
+  Ok "La demo consulta los datos publicados al recargar; no necesita otro despliegue."
 }
 
 # --- 4. Web -------------------------------------------------------------------
