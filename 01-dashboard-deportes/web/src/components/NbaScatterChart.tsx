@@ -176,9 +176,7 @@ export function ScatterChart({
             stroke="var(--accent)"
             strokeWidth=".5"
           >
-            <title>
-              {p.player.name} · {format(p.x, x)} / {format(p.y, y)}
-            </title>
+            <title>{`${p.player.name} · ${format(p.x, x)} / ${format(p.y, y)}`}</title>
           </circle>
         </g>
       ))}
@@ -188,8 +186,8 @@ export function ScatterChart({
           cx={sx(activePoint.x)}
           cy={sy(activePoint.y)}
           r="7"
-          fill="var(--ink)"
-          stroke="var(--card)"
+          fill="var(--fg)"
+          stroke="var(--accent)"
           strokeWidth="2.5"
           pointerEvents="none"
         />

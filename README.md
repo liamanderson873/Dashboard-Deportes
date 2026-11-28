@@ -21,7 +21,9 @@
 
 ## Qué puedes hacer
 
-Un selector **Fútbol / NBA** separa los dos deportes. Cada uno tiene su propio color: verde estadio para el fútbol y azul noche con cobre para la NBA.
+Un selector **Fútbol / NBA** separa los dos deportes. La interfaz combina superficies claras de lectura con paneles oscuros de análisis: verde bosque en fútbol y azul noche/cobre en NBA. En escritorio, la navegación lateral deja más espacio a las estadísticas; en móvil se convierte en una barra compacta. Las fichas priorizan cuatro cifras principales y permiten desplegar las métricas avanzadas.
+
+Los gráficos conectan con el detalle: selecciona un partido de la evolución NBA para abrir su análisis, una barra de pases para filtrar la ficha de fútbol o un tiro para consultar su contexto. Los mapas incluyen densidad por celdas, que mide frecuencia de tiros. El mapa comparativo permite fijar un jugador y pasar al comparador. El simulador muestra probabilidades calculadas frente al escenario inicial, con diferencias en puntos porcentuales.
 
 ### Fútbol
 
@@ -154,6 +156,8 @@ docs/                        Documentación (ver la tabla siguiente)
 El botón **Explorar**, disponible en la cabecera de ambos deportes, reúne las herramientas de la liga y temporada actuales y permite buscarlas por nombre. Las migas de pan muestran la ruta de las páginas; las fichas añaden un índice de secciones y enlaces al equipo, al comparador y a otras vistas relacionadas. El panel usa [UI SDK de Vercel](https://github.com/vercel-labs/ui) para gestionar teclado, foco y cierre con Escape.
 
 ## Documentación
+
+- [Dirección visual y referencias de Marcador](docs/historial/especificaciones/2026-11-28-marcador-visual.md): adaptación de Mobbin/Polar, Linear, FotMob y Dunks & Threes.
 
 | Documento | Para qué sirve |
 |---|---|

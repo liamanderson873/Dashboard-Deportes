@@ -1,4 +1,5 @@
 "use client";
+import { densityBins } from "@/lib/shot-density";
 import { useState } from "react";
 import type { FootballShot } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
@@ -26,6 +27,7 @@ export function FootballShotMap({
   shots: MappedShot[];
   coverage: string;
 }) {
+  const [view, setView] = useState("shots");
   const [outcome, setOutcome] = useState(""),
     [selected, setSelected] = useState("");
   const outcomes = [...new Set(shots.map(shotOutcome))];
@@ -33,11 +35,37 @@ export function FootballShotMap({
   const visible = shots.filter(
     (s) => !effectiveOutcome || shotOutcome(s) === effectiveOutcome,
   );
+  const bins = densityBins(visible, 5, {
+      minX: 0,
+      maxX: 100,
+      minY: 0,
+      maxY: 100,
+    }),
+    maxCount = Math.max(1, ...bins.map((b) => b.count));
   const active = visible.find((s) => `${s.matchId}:${s.key}` === selected);
   const describe = (s: MappedShot) =>
     `${s.playerName} · ${s.matchLabel} · ${s.minute}′ · ${shotOutcome(s)} · xG ${fmt(s.xg, 2)}`;
   return (
-    <div className="rounded-panel border border-border bg-card p-4 sm:p-5">
+    <div className="analysis-panel rounded-panel border border-border p-4 sm:p-5">
+      <div className="analysis-heading">
+        <div>
+          <p className="eyebrow">Lectura espacial</p>
+          <h3 className="display mt-1 text-xl font-bold">
+            Dónde se generan las ocasiones
+          </h3>
+        </div>
+        <label className="flex flex-col gap-1 text-sm">
+          Vista del mapa
+          <select
+            className={input}
+            value={view}
+            onChange={(e) => setView(e.target.value)}
+          >
+            <option value="shots">Tiros individuales</option>
+            <option value="density">Densidad de tiros</option>
+          </select>
+        </label>
+      </div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-muted">
           {coverage}
@@ -62,7 +90,7 @@ export function FootballShotMap({
       {visible.length > 0 ? (
         <>
           <svg
-            role="img"
+            role="group"
             aria-label={`Mapa de ${visible.length} tiros; detalles en el selector y la tabla`}
             viewBox="-4 -4 108 78"
             className="max-h-[480px] w-full rounded-control bg-accent-soft"
@@ -73,57 +101,84 @@ export function FootballShotMap({
               <path d="M50 0v70 M0 15h16v40H0 M100 15H84v40h16 M0 25h5v20H0 M100 25h-5v20h5" />
               <circle cx="50" cy="35" r="9" />
             </g>
-            {visible.map((s) => {
-              const key = `${s.matchId}:${s.key}`,
-                goal = s.outcome === "goal" && !s.ownGoal;
-              return (
-                <g
-                  key={key}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={describe(s)}
-                  aria-pressed={selected === key}
-                  onClick={() => setSelected(key)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setSelected(key);
-                    }
-                  }}
-                  className="cursor-pointer focus:outline-2 focus:outline-accent"
-                >
-                  <circle cx={s.x} cy={s.y * 0.7} r="3" fill="transparent" />
-                  {goal ? (
-                    <rect
-                      x={s.x - 1.4}
-                      y={s.y * 0.7 - 1.4}
-                      width="2.8"
-                      height="2.8"
-                      fill="var(--accent)"
-                      stroke="var(--fg)"
-                      strokeWidth={selected === key ? 0.7 : 0.2}
-                    />
-                  ) : (
-                    <circle
-                      cx={s.x}
-                      cy={s.y * 0.7}
-                      r={s.xg === null ? 1 : 1 + Math.sqrt(s.xg) * 1.8}
-                      fill={s.home ? "var(--fg)" : "var(--loss)"}
-                      fillOpacity=".75"
-                      stroke={
-                        selected === key ? "var(--accent)" : "var(--card)"
-                      }
-                      strokeWidth={selected === key ? 0.8 : 0.3}
-                    />
-                  )}
-                  <title>{describe(s)}</title>
-                </g>
-              );
-            })}
+            {view === "density"
+              ? bins.map((b) => (
+                  <rect
+                    key={`${b.x}:${b.y}`}
+                    x={b.x}
+                    y={b.y * 0.7}
+                    width={b.width}
+                    height={b.height * 0.7}
+                    fill="var(--accent)"
+                    opacity={0.15 + (0.75 * b.count) / maxCount}
+                  >
+                    <title>{b.count} tiros en esta celda</title>
+                  </rect>
+                ))
+              : visible.map((s) => {
+                  const key = `${s.matchId}:${s.key}`,
+                    goal = s.outcome === "goal" && !s.ownGoal;
+                  return (
+                    <g
+                      key={key}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={describe(s)}
+                      aria-pressed={selected === key}
+                      onClick={() => setSelected(key)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelected(key);
+                        }
+                      }}
+                      className="cursor-pointer focus:outline-2 focus:outline-accent"
+                    >
+                      <circle
+                        cx={s.x}
+                        cy={s.y * 0.7}
+                        r="3"
+                        fill="transparent"
+                      />
+                      {goal ? (
+                        <rect
+                          x={s.x - 1.4}
+                          y={s.y * 0.7 - 1.4}
+                          width="2.8"
+                          height="2.8"
+                          fill="var(--accent)"
+                          stroke="var(--fg)"
+                          strokeWidth={selected === key ? 0.7 : 0.2}
+                        />
+                      ) : (
+                        <circle
+                          cx={s.x}
+                          cy={s.y * 0.7}
+                          r={s.xg === null ? 1 : 1 + Math.sqrt(s.xg) * 1.8}
+                          fill={s.home ? "var(--fg)" : "var(--loss)"}
+                          fillOpacity=".75"
+                          stroke={
+                            selected === key ? "var(--accent)" : "var(--card)"
+                          }
+                          strokeWidth={selected === key ? 0.8 : 0.3}
+                        />
+                      )}
+                      <title>{describe(s)}</title>
+                    </g>
+                  );
+                })}
           </svg>
+          {view === "density" && (
+            <p className="density-legend mt-3">
+              <span>Menos</span>
+              <i aria-hidden="true" />
+              <span>Más · máximo {maxCount} tiros/celda</span>
+            </p>
+          )}
           <p className="mt-3 text-xs text-subtle">
-            ■ Gol · ● Otros tiros. Tinta: local · Rojo: visitante. Tamaño del
-            círculo según xG; los goles usan un cuadrado fijo.
+            {view === "density"
+              ? "Densidad = frecuencia de tiros por celda, no probabilidad de gol ni porcentaje de acierto. "
+              : "■ Gol · ● Otros tiros. Tinta: local · Rojo: visitante. Tamaño del círculo según xG; los goles usan un cuadrado fijo."}
           </p>
           <label className="mt-4 flex flex-col gap-1 text-sm">
             Explorar un tiro

@@ -35,8 +35,28 @@ export function Comparison({
   cohort: Aggregate[];
   minimum: number;
 }) {
+  const [group, setGroup] = useState("all");
+  const groups: Record<string, Metric[]> = {
+    attack: ["goals", "assists", "shots", "shotsOnTarget", "xg", "xa"],
+    ball: ["passes", "keyPasses", "dribbles"],
+    defence: ["tackles", "interceptions", "duelsWon", "saves"],
+  };
+  const shown = groups[group] ?? metricKeys;
   return (
     <>
+      <label className="mb-4 flex max-w-xs flex-col gap-2 text-sm">
+        Métricas de la comparación
+        <select
+          className={control}
+          value={group}
+          onChange={(e) => setGroup(e.target.value)}
+        >
+          <option value="all">Todas las métricas</option>
+          <option value="attack">Ataque y ocasiones</option>
+          <option value="ball">Pase y creación</option>
+          <option value="defence">Defensa y portería</option>
+        </select>
+      </label>
       <div className="overflow-x-auto rounded-panel border border-border bg-card">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{pe.tabs.comparar}</caption>
@@ -53,7 +73,7 @@ export function Comparison({
               <td className="num p-3">{fmt(one.minutes, 0)}</td>
               <td className="num p-3">{fmt(two.minutes, 0)}</td>
             </tr>
-            {metricKeys.map((k) => (
+            {shown.map((k) => (
               <tr key={k} className="border-t border-border">
                 <th scope="row" className="p-3">
                   {pe.metrics[k]}
@@ -190,22 +210,43 @@ export function PlayerProfile({
           .map((id) => data.teams.find((t) => t.id === id)?.name)
           .join(" · ")}
       </p>
-      <div
-        id="ficha-estadisticas"
-        className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-border bg-border sm:grid-cols-3 lg:grid-cols-5"
-      >
-        {metricKeys.map((k) => (
-          <div key={k} className="bg-card p-4">
-            <p className="eyebrow">{pe.metrics[k]}</p>
-            <p className="score my-2 text-3xl">
-              {fmt(metricValue(row, k, per90))}
-            </p>
-            <p className="text-xs text-subtle">
-              {row.coveredMatches[k]}/{row.matches} {pe.observed}
-            </p>
+      <section id="ficha-estadisticas" className="mb-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(["goals", "assists", "shots", "passes"] as Metric[]).map((k) => (
+            <div key={k} className="stat-card bg-card p-4 sm:p-5">
+              <p className="eyebrow">{pe.metrics[k]}</p>
+              <p className="score my-3 text-4xl">
+                {fmt(metricValue(row, k, per90))}
+              </p>
+              <p className="text-xs text-subtle">
+                {row.coveredMatches[k]}/{row.matches} {pe.observed}
+              </p>
+            </div>
+          ))}
+        </div>
+        <details className="mt-2">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs font-semibold text-accent">
+            Explorar todas las métricas +
+          </summary>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {metricKeys
+              .filter(
+                (k) => !["goals", "assists", "shots", "passes"].includes(k),
+              )
+              .map((k) => (
+                <div key={k} className="stat-card bg-card p-4">
+                  <p className="eyebrow">{pe.metrics[k]}</p>
+                  <p className="score my-3 text-3xl">
+                    {fmt(metricValue(row, k, per90))}
+                  </p>
+                  <p className="text-xs text-subtle">
+                    {row.coveredMatches[k]}/{row.matches} {pe.observed}
+                  </p>
+                </div>
+              ))}
           </div>
-        ))}
-      </div>
+        </details>
+      </section>
       <p className="mb-8 text-xs text-subtle">{pe.formula}</p>
       {points.length > 1 && allGcaKnown && (
         <section id="ficha-evolucion" className="mb-8">

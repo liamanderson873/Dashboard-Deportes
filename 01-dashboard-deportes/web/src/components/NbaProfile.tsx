@@ -24,20 +24,28 @@ import { NbaTeamLogo } from "./TeamCrest";
 import { NbaShotMap } from "./NbaShotMap";
 
 function StatTiles({ metrics, keys }: { metrics: NbaMetrics; keys: string[] }) {
+  const cards = (selected: string[]) =>
+    selected.map((key) => (
+      <div key={key} className="stat-card bg-card p-4 sm:p-5">
+        <p className="eyebrow">{nbaLabel[key] ?? key}</p>
+        <p className="score mt-3 text-4xl">{nbaValue(metrics, key)}</p>
+      </div>
+    ));
   return (
-    <div
-      id="ficha-estadisticas"
-      className="my-5 grid grid-cols-2 gap-3 sm:grid-cols-4"
-    >
-      {keys.map((key) => (
-        <div
-          key={key}
-          className="stat-card rounded-panel border border-border bg-card p-4"
-        >
-          <p className="eyebrow">{nbaLabel[key] ?? key}</p>
-          <p className="score mt-3 text-3xl">{nbaValue(metrics, key)}</p>
-        </div>
-      ))}
+    <div id="ficha-estadisticas" className="my-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {cards(keys.slice(0, 4))}
+      </div>
+      {keys.length > 4 && (
+        <details className="mt-2">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-accent">
+            Más estadísticas · {keys.length - 4} métricas avanzadas +
+          </summary>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {cards(keys.slice(4))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }
@@ -88,8 +96,6 @@ export async function NbaProfile({
         : "Centro de partido NBA";
   const section =
     kind === "player" ? "jugadores" : kind === "team" ? "liga" : "partidos";
-  const backlink =
-    kind === "player" ? "/jugadores" : kind === "game" ? "/partidos" : "";
   const selected =
     kind === "team" ? data.players.filter((p) => p.teamId === team!.id) : [];
   return (
@@ -98,6 +104,16 @@ export async function NbaProfile({
         data={data}
         active={section}
         title={title}
+        subtitle={
+          kind === "player" && player
+            ? `${name(player.teamId)} · ${player.position ?? "Posición no disponible"} · ${nbaValue(player.metrics, "age")} años`
+            : undefined
+        }
+        actions={
+          kind === "player" && player ? (
+            <NbaStar id={player.id} name={player.name} />
+          ) : undefined
+        }
         team={
           kind === "team"
             ? team
@@ -106,17 +122,6 @@ export async function NbaProfile({
               : undefined
         }
       />
-      <Link
-        href={`${base}${backlink}`}
-        className="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"
-      >
-        ←{" "}
-        {kind === "player"
-          ? "Jugadores"
-          : kind === "team"
-            ? "Clasificación"
-            : "Partidos"}
-      </Link>
       <ProfileNav
         sections={
           kind === "player"
@@ -125,6 +130,7 @@ export async function NbaProfile({
                 { label: "Forma reciente", href: "#ficha-forma" },
                 { label: "Partidos", href: "#ficha-partidos" },
                 { label: "Mapa de tiro", href: "#ficha-tiros" },
+                { label: "Fuente y cobertura", href: "#ficha-fuente" },
               ]
             : kind === "team"
               ? [
@@ -169,17 +175,8 @@ export async function NbaProfile({
                 ]
         }
       />
-      <NbaCoverage data={data} />
       {kind === "player" && player && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted">
-              {name(player.teamId)} ·{" "}
-              {player.position ?? "Posición no disponible"} ·{" "}
-              {nbaValue(player.metrics, "age")} años
-            </p>
-            <NbaStar id={player.id} name={player.name} />
-          </div>
           <StatTiles
             metrics={player.metrics}
             keys={[
@@ -203,7 +200,13 @@ export async function NbaProfile({
             mientras está en pista.
           </p>
           <div id="ficha-forma">
-            <NbaTrends lines={lines} kind="player" />
+            <NbaTrends
+              lines={lines}
+              kind="player"
+              season={season}
+              games={data.games}
+              teams={data.teams}
+            />
           </div>
           <h2
             id="ficha-partidos"
@@ -277,7 +280,13 @@ export async function NbaProfile({
       )}
       {kind === "team" && (
         <div id="ficha-forma">
-          <NbaTrends lines={teamTrends} kind="team" />
+          <NbaTrends
+            lines={teamTrends}
+            kind="team"
+            season={season}
+            games={data.games}
+            teams={data.teams}
+          />
         </div>
       )}
       {kind === "game" && prediction && game && (
@@ -448,8 +457,12 @@ export async function NbaProfile({
           )}
         </>
       )}
+      <div id="ficha-fuente">
+        <NbaCoverage data={data} />
+      </div>
       <div id="ficha-tiros">
         <NbaShotMap
+          season={season}
           shots={shotData.shots}
           total={shotData.total}
           recentGameIds={

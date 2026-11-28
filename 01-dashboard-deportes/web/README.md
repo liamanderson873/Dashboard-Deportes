@@ -61,3 +61,7 @@ Las fichas muestran tendencias de cinco/diez partidos, zonas de tiro y contribuc
 La pestaña Mapa de jugadores de `/nba/{año}/jugadores?tab=chart` ofrece un gráfico de puntos con dos métricas elegibles, muestra filtrable, hasta seis condiciones, selección por nombre/teclado y tabla alternativa. Sus parámetros quedan en la URL. SVG se ajusta al ancho real para conservar etiquetas legibles en móvil; no requiere nuevas dependencias. La dificultad del tiro utiliza una escala visual inversa a P(acierto), con leyenda explícita. Las tendencias conservan cero, unidades, fechas y huecos para registros desconocidos.
 
 Los mapas de fútbol conservan las coordenadas originales y excluyen las tandas. La cobertura puede ser parcial; un mapa vacío no implica cero tiros. xG y datos ausentes se distinguen de cero. Los pases se muestran como contadores y precisión, sin trayectorias espaciales: la fuente no aporta sus coordenadas.
+
+## Exploración visual
+
+La navegación se adapta a escritorio y móvil, con fichas compactas y superficies claras/oscuras por función. Los gráficos ofrecen selección táctil y de teclado, enlaces a partidos y comparadores, densidad de tiros y detalle persistente. El simulador compara las probabilidades del resultado calculado con el escenario inicial en puntos porcentuales, conservando las tablas exactas. La frecuencia espacial no representa calidad ni acierto, y los datos ausentes siguen diferenciados de cero.

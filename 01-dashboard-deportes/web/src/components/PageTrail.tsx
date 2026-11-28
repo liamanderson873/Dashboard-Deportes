@@ -27,7 +27,7 @@ export function PageTrail({
     items.push({ label: section, href: `${base}${sectionPath}` });
   if (deep) items.push({ label: title, href: pathname });
   return (
-    <nav aria-label="Ruta de navegación" className="mb-4 text-sm">
+    <nav aria-label="Ruta de navegación" className="page-trail mb-1 text-xs">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {items.map((item, index) => (
           <li

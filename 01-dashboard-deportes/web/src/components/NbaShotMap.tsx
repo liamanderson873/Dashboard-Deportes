@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { densityBins } from "@/lib/shot-density";
 import { shotDifficulty } from "@/lib/nba-visuals";
 import { shotZone, shotZoneLabels, zoneSummary } from "@/lib/nba-trends";
 import { useState } from "react";
@@ -9,12 +11,17 @@ export function NbaShotMap({
   shots,
   total,
   recentGameIds,
+  season,
 }: {
   shots: NbaShot[];
   total: number;
+  season?: number;
   recentGameIds?: string[];
 }) {
-  const [mode, setMode] = useState<"outcome" | "quality">("outcome");
+  const [mode, setMode] = useState<"outcome" | "quality" | "density">(
+    "outcome",
+  );
+  const [selectedShot, setSelectedShot] = useState("");
   const [fullCourt, setFullCourt] = useState(false);
   const [value, setValue] = useState(""),
     [limit, setLimit] = useState(50);
@@ -32,6 +39,14 @@ export function NbaShotMap({
   const filtered = base.filter((s) => !zone || shotZone(s) === zone);
   const zones = zoneSummary(base);
   const drawn = filtered.filter((s) => fullCourt || s.y <= 41.75);
+  const selected = filtered.find((s) => String(s.id) === selectedShot);
+  const bins = densityBins(drawn, 4, {
+      minX: -25,
+      maxX: 25,
+      minY: -5.25,
+      maxY: fullCourt ? 88.75 : 41.75,
+    }),
+    maxDensity = Math.max(1, ...bins.map((b) => b.count));
   const observed = filtered.reduce((sum, s) => sum + s.made, 0);
   const predicted = filtered.filter((s) => s.probability !== null);
   const xpoints = predicted.reduce(
@@ -92,10 +107,13 @@ export function NbaShotMap({
           <select
             className="min-h-11 rounded-control border border-border-strong bg-card px-3 text-base sm:text-sm"
             value={mode}
-            onChange={(e) => setMode(e.target.value as "outcome" | "quality")}
+            onChange={(e) =>
+              setMode(e.target.value as "outcome" | "quality" | "density")
+            }
           >
             <option value="outcome">Aciertos y fallos</option>
             <option value="quality">Dificultad del tiro · modelo</option>
+            <option value="density">Densidad de tiros</option>
           </select>
         </label>
         <button
@@ -177,11 +195,11 @@ export function NbaShotMap({
         </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,1fr)]">
-        <div className="rounded-panel border border-border bg-card p-4">
+        <div className="analysis-panel rounded-panel border border-border p-4 sm:p-5">
           <svg
             viewBox={fullCourt ? "-27 -7 54 103" : "-27 -7 54 53"}
-            role="img"
-            aria-label={`${drawn.length} tiros de ${filtered.length} seleccionados. ${mode === "quality" ? "Tamaño y oscuridad indican dificultad: menor probabilidad de acierto implica mayor dificultad." : "Círculos para aciertos y cruces para fallos."} Tabla disponible debajo.`}
+            role="group"
+            aria-label={`${drawn.length} tiros de ${filtered.length} seleccionados. ${mode === "density" ? "Frecuencia de tiros por celda, no acierto." : mode === "quality" ? "Tamaño y oscuridad indican dificultad: menor probabilidad de acierto implica mayor dificultad." : "Círculos para aciertos y cruces para fallos."} Tabla disponible debajo.`}
             className={`mx-auto w-full rounded-control bg-surface-2 ${fullCourt ? "h-[470px] max-w-sm" : "h-[380px] max-w-lg"}`}
           >
             <g fill="none" stroke="var(--border-strong)" strokeWidth="0.25">
@@ -191,51 +209,149 @@ export function NbaShotMap({
               <circle cx="0" cy="13.75" r="6" />
               <circle cx="0" cy="41.75" r="6" />
             </g>
-            {drawn.map((s) => {
-              const difficulty = shotDifficulty(s.probability);
-              const title = `${s.value} puntos · ${s.distance} pies · ${s.made ? "Acierto" : "Fallo"} · P(acierto): ${s.probability == null ? "no disponible" : nbaFormat(s.probability * 100) + "%"}`;
-              return mode === "quality" ? (
-                <circle
-                  key={s.id}
-                  cx={s.x}
-                  cy={s.y}
-                  r={difficulty === null ? 0.3 : 0.25 + difficulty * 0.65}
-                  fill={
-                    s.probability == null ? "var(--subtle)" : "var(--accent)"
-                  }
-                  stroke="var(--accent)"
-                  strokeWidth="0.15"
-                  strokeDasharray={difficulty === null ? ".3 .3" : undefined}
-                  fillOpacity={
-                    difficulty === null ? 0 : 0.25 + difficulty * 0.7
-                  }
-                >
-                  <title>{title}</title>
-                </circle>
-              ) : s.made ? (
-                <circle
-                  key={s.id}
-                  cx={s.x}
-                  cy={s.y}
-                  r="0.38"
-                  fill="var(--accent)"
-                  opacity="0.85"
-                >
-                  <title>{title}</title>
-                </circle>
-              ) : (
-                <path
-                  key={s.id}
-                  d={`M${s.x - 0.3} ${s.y - 0.3}l.6 .6m0 -.6l-.6 .6`}
-                  stroke="var(--loss)"
-                  strokeWidth="0.2"
-                  opacity="0.8"
-                >
-                  <title>{title}</title>
-                </path>
-              );
-            })}
+            {mode === "density"
+              ? bins.map((b) => (
+                  <rect
+                    key={`${b.x}:${b.y}`}
+                    x={b.x}
+                    y={b.y}
+                    width={b.width}
+                    height={b.height}
+                    fill="var(--accent)"
+                    opacity={0.15 + (0.75 * b.count) / maxDensity}
+                  >
+                    <title>{b.count} tiros en la celda</title>
+                  </rect>
+                ))
+              : drawn.map((s) => {
+                  const difficulty = shotDifficulty(s.probability);
+                  const title = `${s.value} puntos · ${s.distance} pies · ${s.made ? "Acierto" : "Fallo"} · P(acierto): ${s.probability == null ? "no disponible" : nbaFormat(s.probability * 100) + "%"}`;
+                  const marker =
+                    mode === "quality" ? (
+                      <circle
+                        key={s.id}
+                        cx={s.x}
+                        cy={s.y}
+                        r={difficulty === null ? 0.3 : 0.25 + difficulty * 0.65}
+                        fill={
+                          s.probability == null
+                            ? "var(--subtle)"
+                            : "var(--accent)"
+                        }
+                        stroke="var(--accent)"
+                        strokeWidth="0.15"
+                        strokeDasharray={
+                          difficulty === null ? ".3 .3" : undefined
+                        }
+                        fillOpacity={
+                          difficulty === null ? 0 : 0.25 + difficulty * 0.7
+                        }
+                      >
+                        <title>{title}</title>
+                      </circle>
+                    ) : s.made ? (
+                      <circle
+                        key={s.id}
+                        cx={s.x}
+                        cy={s.y}
+                        r="0.38"
+                        fill="var(--accent)"
+                        opacity="0.85"
+                      >
+                        <title>{title}</title>
+                      </circle>
+                    ) : (
+                      <path
+                        key={s.id}
+                        d={`M${s.x - 0.3} ${s.y - 0.3}l.6 .6m0 -.6l-.6 .6`}
+                        stroke="var(--loss)"
+                        strokeWidth="0.2"
+                        opacity="0.8"
+                      >
+                        <title>{title}</title>
+                      </path>
+                    );
+                  return (
+                    <g
+                      key={s.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Seleccionar tiro ${s.id}: ${title}`}
+                      aria-pressed={selected?.id === s.id}
+                      onClick={() => setSelectedShot(String(s.id))}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedShot(String(s.id));
+                        }
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <circle cx={s.x} cy={s.y} r="2.2" fill="transparent" />
+                      {selected?.id === s.id && (
+                        <circle
+                          cx={s.x}
+                          cy={s.y}
+                          r="1.4"
+                          fill="none"
+                          stroke="var(--fg)"
+                          strokeWidth=".18"
+                        />
+                      )}
+                      {marker}
+                    </g>
+                  );
+                })}
           </svg>
+          {mode === "density" && (
+            <p className="density-legend mt-3">
+              <span>Menos</span>
+              <i aria-hidden="true" />
+              <span>Más · máx. {maxDensity}/celda</span>
+            </p>
+          )}
+          <label className="mt-4 flex flex-col gap-2 text-sm">
+            Explorar un lanzamiento
+            <select
+              className="min-h-11 min-w-0 max-w-full rounded-control border border-border-strong bg-card px-3 text-fg"
+              value={selected?.id ?? ""}
+              onChange={(e) => setSelectedShot(e.target.value)}
+            >
+              <option value="">Selecciona un tiro</option>
+              {filtered.map((s) => (
+                <option
+                  key={s.id}
+                  value={s.id}
+                >{`#${s.id} · ${s.value} puntos · ${s.distance} pies · ${s.made ? "Acierto" : "Fallo"}`}</option>
+              ))}
+            </select>
+          </label>
+          {selected && (
+            <div
+              role="status"
+              aria-label="Detalle del lanzamiento"
+              className="mt-3 rounded-control border border-border p-3 text-sm"
+            >
+              <strong>
+                {selected.made ? "Acierto" : "Fallo"} · {selected.value} puntos
+                · Periodo {selected.period}
+              </strong>
+              <p className="mt-1 text-subtle">
+                {selected.distance} pies · P(acierto):{" "}
+                {selected.probability === null
+                  ? "No disponible"
+                  : `${nbaFormat(selected.probability * 100)}%`}
+              </p>
+              {season && (
+                <Link
+                  className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent"
+                  href={`/nba/${season}/partido/${selected.gameId}`}
+                >
+                  Ver partido →
+                </Link>
+              )}
+            </div>
+          )}
           {drawn.length < filtered.length && (
             <p className="mt-3 text-xs text-subtle">
               {filtered.length - drawn.length} tiros más allá de media cancha
@@ -271,9 +387,11 @@ export function NbaShotMap({
             ))}
           </div>
           <p className="mt-5 text-sm leading-relaxed text-muted">
-            {mode === "outcome"
-              ? "Círculo: acierto. Cruz: fallo."
-              : "Un círculo más grande y oscuro representa mayor dificultad estimada y menor probabilidad de acierto. Los círculos vacíos y discontinuos no tienen estimación."}{" "}
+            {mode === "density"
+              ? "Densidad: más intensidad indica más lanzamientos en esa celda; no expresa acierto ni dificultad."
+              : mode === "outcome"
+                ? "Círculo: acierto. Cruz: fallo."
+                : "Un círculo más grande y oscuro representa mayor dificultad estimada y menor probabilidad de acierto. Los círculos vacíos y discontinuos no tienen estimación."}{" "}
             Las coordenadas están en pies respecto a la canasta; también se
             representan los lanzamientos lejanos.
           </p>

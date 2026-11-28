@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ScenarioComparison } from "./ScenarioComparison";
 import { useEffect, useRef, useState } from "react";
 import type { NbaData } from "@/lib/nba";
 import { nbaDate, nbaFormat, nbaProbability, nbaToday } from "@/lib/nba";
@@ -362,6 +363,14 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                   </p>
                 )}
               </div>
+              <ScenarioComparison
+                rows={rows}
+                baseline={baseline?.rows ?? []}
+                teams={data.teams}
+                mode={tab === "cup" ? "cup" : "playoffs"}
+                selectedTeam={team}
+                season={data.season}
+              />
               {teamRow && (
                 <div className="mb-5 flex flex-wrap items-center gap-4 rounded-panel border border-accent bg-card p-5">
                   <NbaTeamLogo id={teamRow.teamId} size={52} />

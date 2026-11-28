@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it } from "vitest";
+import { beforeAll, afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FootballShotMap } from "./FootballShotMap";
 import { FootballPlayerActivity } from "./FootballPlayerActivity";
 import { FootballMatchStats } from "./FootballMatchStats";
 import type { FootballActivity } from "@/lib/football-events";
+beforeAll(() => {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  };
+});
 afterEach(cleanup);
 const activity: FootballActivity[] = Array.from({ length: 6 }, (_, i) => ({
   matchId: 100 + i,
@@ -112,4 +119,21 @@ it("clears an unavailable outcome when the parent selects another match", async 
   expect(
     (screen.getByLabelText("Resultado del tiro") as HTMLSelectElement).value,
   ).toBe("");
+});
+
+it("links passing chart selection to the player match filter", async () => {
+  const user = userEvent.setup();
+  render(
+    <FootballPlayerActivity
+      activity={activity}
+      name="Jugador"
+      base="/pd/2026"
+    />,
+  );
+  await user.click(
+    screen.getByRole("button", { name: /Seleccionar partido 2026-11-20/ }),
+  );
+  expect(
+    (screen.getByLabelText("Filtrar por partido") as HTMLSelectElement).value,
+  ).toBe("100");
 });

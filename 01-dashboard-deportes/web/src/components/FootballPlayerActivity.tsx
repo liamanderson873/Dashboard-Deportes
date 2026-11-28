@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";
 import type { FootballActivity } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
@@ -17,6 +18,9 @@ export function FootballPlayerActivity({
 }) {
   const [limit, setLimit] = useState("5"),
     [match, setMatch] = useState("");
+  const { ref: chartRef, width: chartWidth } = usePlotWidth(
+    activity.length > 0,
+  );
   const recent = limit === "all" ? activity : activity.slice(0, Number(limit));
   const selected = recent.filter((r) => !match || String(r.matchId) === match);
   const shots = selected.flatMap((r) =>
@@ -92,7 +96,10 @@ export function FootballPlayerActivity({
         shots={shots}
         coverage={`${selected.filter((r) => r.shotCoverage).length}/${selected.length} partidos con mapa de tiros del proveedor (puede ser parcial).`}
       />
-      <div className="mt-6 rounded-panel border border-border bg-card p-4 sm:p-5">
+      <div
+        ref={chartRef}
+        className="analysis-panel mt-6 rounded-panel border border-border p-4 sm:p-5"
+      >
         <h3 className="text-lg font-semibold">Pases por partido</h3>
         <p className="mt-2 text-sm text-muted">
           {fmt(total ? (100 * complete) / total : null, 1)}% de precisión
@@ -101,9 +108,10 @@ export function FootballPlayerActivity({
         </p>
         {chart.length > 0 ? (
           <svg
-            role="img"
+            role="group"
             aria-label="Pases intentados y completados por partido, de más antiguo a más reciente. Cifras exactas en la tabla."
-            viewBox="0 0 640 240"
+            viewBox={`0 0 ${chartWidth} 240`}
+            height={240}
             className="mt-4 max-h-72 w-full"
           >
             <title>Volumen de pases por partido</title>
@@ -111,7 +119,7 @@ export function FootballPlayerActivity({
               <g key={t}>
                 <line
                   x1="40"
-                  x2="630"
+                  x2={chartWidth - 10}
                   y1={200 - t * 160}
                   y2={200 - t * 160}
                   stroke="var(--border)"
@@ -128,15 +136,32 @@ export function FootballPlayerActivity({
               </g>
             ))}
             {chart.map((r, i) => {
-              const x = 45 + (i * 580) / chart.length,
-                w = Math.min(36, 500 / chart.length),
+              const x = 45 + (i * (chartWidth - 60)) / chart.length,
+                w = Math.min(36, (chartWidth - 75) / chart.length),
                 p = r.passing;
               return (
-                <g key={r.matchId}>
-                  <title>
-                    {r.date.slice(0, 10)}: {fmt(p.attempted, 0)} intentados,{" "}
-                    {fmt(p.completed, 0)} completados, {fmt(p.accuracy, 1)}%
-                  </title>
+                <g
+                  key={r.matchId}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} · ${r.away}`}
+                  onClick={() => setMatch(String(r.matchId))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setMatch(String(r.matchId));
+                    }
+                  }}
+                  className="cursor-pointer"
+                >
+                  <rect
+                    x={x}
+                    y="40"
+                    width={w}
+                    height="160"
+                    fill="transparent"
+                  />
+                  <title>{`${r.date.slice(0, 10)}: ${fmt(p.attempted, 0)} intentados, ${fmt(p.completed, 0)} completados, ${fmt(p.accuracy, 1)}%`}</title>
                   {p.attempted !== null && (
                     <rect
                       x={x}
@@ -178,10 +203,11 @@ export function FootballPlayerActivity({
           </p>
         )}
         <p className="text-xs text-subtle">
-          Barra clara: intentados · Verde: completados · ?: sin dato. Eje
-          vertical: número de pases. No son trayectorias: el proveedor no
-          facilita origen y destino de cada pase. Los contadores dependen de la
-          cobertura de la fuente.
+          Pulsa una barra para filtrar los dos gráficos por ese partido. Barra
+          clara: intentados · Verde: completados · ?: sin dato. Eje vertical:
+          número de pases. No son trayectorias: el proveedor no facilita origen
+          y destino de cada pase. Los contadores dependen de la cobertura de la
+          fuente.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">

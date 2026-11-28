@@ -128,6 +128,7 @@ export function NbaPlayers({
     [team, setTeam] = useState(initial.team ?? ""),
     [position, setPosition] = useState(initial.pos ?? ""),
     [sort, setSort] = useState(initial.sort ?? "pts");
+  const [comparisonGroup, setComparisonGroup] = useState("all");
   const [a, setA] = useState(initial.a ?? ""),
     [b, setB] = useState(initial.b ?? "");
   useEffect(() => {
@@ -287,13 +288,25 @@ export function NbaPlayers({
           ) : one.id === two.id ? (
             <p role="status">Elige dos jugadores diferentes.</p>
           ) : (
-            <div className="rounded-panel border border-border bg-card p-4 sm:p-6">
+            <div className="analysis-panel rounded-panel border border-border p-4 sm:p-6">
               <div className="mb-6 grid grid-cols-2 gap-4">
                 <h2 className="display text-xl font-bold">{one.name}</h2>
                 <h2 className="display text-right text-xl font-bold">
                   {two.name}
                 </h2>
               </div>
+              <label className="mb-5 flex max-w-xs flex-col gap-2 text-xs">
+                Métricas de la comparación
+                <select
+                  className={control}
+                  value={comparisonGroup}
+                  onChange={(e) => setComparisonGroup(e.target.value)}
+                >
+                  <option value="all">Todas</option>
+                  <option value="volume">Volumen por partido</option>
+                  <option value="efficiency">Eficiencia y ratings</option>
+                </select>
+              </label>
               {[
                 "pts",
                 "reb",
@@ -304,41 +317,49 @@ export function NbaPlayers({
                 "off_rating",
                 "def_rating",
                 "net_rating",
-              ].map((key) => {
-                const max = Math.max(
-                  Math.abs(one.metrics[key] ?? 0),
-                  Math.abs(two.metrics[key] ?? 0),
-                  1,
-                );
-                return (
-                  <div key={key} className="mb-5">
-                    <p className="mb-2 text-center text-xs font-semibold text-subtle">
-                      {nbaLabel[key]}
-                    </p>
-                    <div className="grid grid-cols-2 gap-4">
-                      {[one, two].map((p, index) => (
-                        <div key={p.id}>
-                          <span
-                            className={`num mb-1 block font-semibold ${index ? "text-right" : ""}`}
-                          >
-                            {nbaValue(p.metrics, key)}
-                          </span>
-                          <div
-                            className={`flex h-2 overflow-hidden rounded-full bg-surface-2 ${index ? "justify-end" : ""}`}
-                          >
+              ]
+                .filter(
+                  (key) =>
+                    comparisonGroup === "all" ||
+                    (comparisonGroup === "volume"
+                      ? ["pts", "reb", "ast"].includes(key)
+                      : !["pts", "reb", "ast"].includes(key)),
+                )
+                .map((key) => {
+                  const max = Math.max(
+                    Math.abs(one.metrics[key] ?? 0),
+                    Math.abs(two.metrics[key] ?? 0),
+                    1,
+                  );
+                  return (
+                    <div key={key} className="mb-5">
+                      <p className="mb-2 text-center text-xs font-semibold text-subtle">
+                        {nbaLabel[key]}
+                      </p>
+                      <div className="grid grid-cols-2 gap-4">
+                        {[one, two].map((p, index) => (
+                          <div key={p.id}>
                             <span
-                              className={`h-full rounded-full ${index ? "bg-ink" : "bg-accent"}`}
-                              style={{
-                                width: `${(Math.abs(p.metrics[key] ?? 0) / max) * 100}%`,
-                              }}
-                            />
+                              className={`num mb-1 block font-semibold ${index ? "text-right" : ""}`}
+                            >
+                              {nbaValue(p.metrics, key)}
+                            </span>
+                            <div
+                              className={`flex h-2 overflow-hidden rounded-full bg-surface-2 ${index ? "justify-end" : ""}`}
+                            >
+                              <span
+                                className={`h-full rounded-full ${index ? "bg-on-ink-muted" : "bg-accent"}`}
+                                style={{
+                                  width: `${(Math.abs(p.metrics[key] ?? 0) / max) * 100}%`,
+                                }}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
               <p className="mt-6 text-xs leading-relaxed text-subtle">
                 OffRtg y DefRtg del jugador reflejan la eficiencia del equipo
                 mientras está en pista. Un DefRtg menor es mejor; las barras

@@ -80,3 +80,23 @@ describe.each(["football", "nba"])("%s design tokens", (theme) => {
     ).toBeGreaterThanOrEqual(7);
   });
 });
+
+describe.each(["football", "nba"])("%s dark analysis surfaces", (theme) => {
+  it("keeps reading labels and chart details above AA contrast", () => {
+    const selector =
+      theme === "nba"
+        ? ':root:has([data-sport="nba"]) .analysis-panel {'
+        : ".analysis-panel {";
+    const block = css
+      .slice(css.indexOf(selector) + selector.length)
+      .split("}")[0];
+    const get = (name: string) =>
+      block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))![1];
+    for (const text of ["fg", "muted", "subtle", "accent", "loss"])
+      for (const bg of ["bg", "card", "surface-2", "accent-soft"])
+        expect(
+          contrast(get(text), get(bg)),
+          `${text} on ${bg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+  });
+});

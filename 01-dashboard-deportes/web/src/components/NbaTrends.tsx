@@ -1,8 +1,9 @@
 "use client";
+import Link from "next/link";
 import { numericAxis } from "@/lib/nba-visuals";
 import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";
-import { nbaDate, nbaFormat } from "@/lib/nba";
+import { nbaDate, nbaFormat, type NbaGame, type NbaTeam } from "@/lib/nba";
 import {
   trendValue,
   trendLabels,
@@ -12,10 +13,17 @@ import {
 export function NbaTrends({
   lines,
   kind,
+  season,
+  games = [],
+  teams = [],
 }: {
   lines: TrendLine[];
   kind: "team" | "player";
+  season: number;
+  games?: NbaGame[];
+  teams?: NbaTeam[];
 }) {
+  const [selectedGame, setSelectedGame] = useState("");
   const [window, setWindow] = useState("10"),
     [metric, setMetric] = useState<TrendMetric>("pts");
   const sorted = lines.toSorted(
@@ -31,6 +39,14 @@ export function NbaTrends({
   const series = recent
     .toReversed()
     .map((l) => ({ ...l, value: trendValue([l], metric) }));
+  const selected =
+    series.find((p) => p.gameId === selectedGame) ?? series.at(-1);
+  const match = games.find((g) => g.id === selected?.gameId);
+  const matchName = match
+    ? `${teams.find((t) => t.id === match.homeId)?.abbreviation ?? match.homeId} · ${teams.find((t) => t.id === match.awayId)?.abbreviation ?? match.awayId}`
+    : selected
+      ? nbaDate(selected.date)
+      : "";
   const points = series.filter((l) => l.value !== null);
   const axis = numericAxis([...series.map((l) => l.value), baseline]);
   const { ref, width } = usePlotWidth(sorted.length > 0);
@@ -130,138 +146,209 @@ export function NbaTrends({
           </div>
         ))}
       </div>
-      <div ref={ref} className="mb-4 min-w-0">
-        {!!points.length && (
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            width="100%"
-            height={height}
-            role="img"
-            aria-label={`${trendLabels[metric]} por partido. Eje vertical de ${axis.min} a ${axis.max}. Línea discontinua: media de temporada. Valores exactos en la tabla inferior.`}
-          >
-            <g>
-              {axis.ticks.map((value) => (
-                <g key={value}>
-                  <path
-                    d={`M${left} ${sy(value)}H${width - right}`}
-                    stroke="var(--border)"
-                    strokeDasharray={value === 0 ? undefined : "3 4"}
-                  />
-                  <text
-                    x={left - 10}
-                    y={sy(value) + 4}
-                    textAnchor="end"
-                    fontSize="12"
-                    className="num"
-                    fill="var(--muted)"
-                  >
-                    {nbaFormat(value, axis.step < 1 ? 2 : 0)}
-                  </text>
-                </g>
-              ))}
-            </g>
-            <text x={left} y="14" fontSize="12" fill="var(--muted)">
-              {metric.endsWith("pct")
-                ? "Porcentaje (%)"
-                : metric === "min"
-                  ? "Minutos"
-                  : metric.includes("est")
-                    ? trendLabels[metric]
-                    : metric === "pts"
-                      ? "Puntos"
-                      : metric === "ast"
-                        ? "Asistencias"
-                        : "Rebotes"}
-            </text>
-            <path
-              d={`M${left} ${top}V${height - bottom}H${width - right}`}
-              stroke="var(--border-strong)"
-              fill="none"
-            />
-            {baseline !== null && (
+      <div className="studio-chart-layout analysis-panel p-4 sm:p-5 mb-5">
+        <div ref={ref} className="min-w-0">
+          {!!points.length && (
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              width="100%"
+              height={height}
+              role="group"
+              aria-label={`${trendLabels[metric]} por partido. Eje vertical de ${axis.min} a ${axis.max}. Línea discontinua: media de temporada. Valores exactos en la tabla inferior.`}
+            >
+              <g>
+                {axis.ticks.map((value) => (
+                  <g key={value}>
+                    <path
+                      d={`M${left} ${sy(value)}H${width - right}`}
+                      stroke="var(--border)"
+                      strokeDasharray={value === 0 ? undefined : "3 4"}
+                    />
+                    <text
+                      x={left - 10}
+                      y={sy(value) + 4}
+                      textAnchor="end"
+                      fontSize="12"
+                      className="num"
+                      fill="var(--muted)"
+                    >
+                      {nbaFormat(value, axis.step < 1 ? 2 : 0)}
+                    </text>
+                  </g>
+                ))}
+              </g>
+              <text x={left} y="14" fontSize="12" fill="var(--muted)">
+                {metric.endsWith("pct")
+                  ? "Porcentaje (%)"
+                  : metric === "min"
+                    ? "Minutos"
+                    : metric.includes("est")
+                      ? trendLabels[metric]
+                      : metric === "pts"
+                        ? "Puntos"
+                        : metric === "ast"
+                          ? "Asistencias"
+                          : "Rebotes"}
+              </text>
               <path
-                d={`M${left} ${sy(baseline)}H${width - right}`}
-                stroke="var(--subtle)"
-                strokeDasharray="6 5"
-              />
-            )}
-            {segments.map((segment, i) => (
-              <polyline
-                key={i}
-                points={segment.map((p) => `${p.x},${p.y}`).join(" ")}
+                d={`M${left} ${top}V${height - bottom}H${width - right}`}
+                stroke="var(--border-strong)"
                 fill="none"
-                stroke="var(--accent)"
-                strokeWidth="3"
               />
-            ))}
-            {series.map((p, i) =>
-              p.value === null ? null : (
-                <g key={p.gameId}>
-                  <circle
-                    cx={sx(i)}
-                    cy={sy(p.value)}
-                    r="4.5"
-                    fill="var(--accent)"
+              {baseline !== null && (
+                <path
+                  d={`M${left} ${sy(baseline)}H${width - right}`}
+                  stroke="var(--subtle)"
+                  strokeDasharray="6 5"
+                />
+              )}
+              {segments.map((segment, i) => (
+                <polyline
+                  key={i}
+                  points={segment.map((p) => `${p.x},${p.y}`).join(" ")}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="3"
+                />
+              ))}
+              {series.map((p, i) =>
+                p.value === null ? null : (
+                  <g
+                    key={p.gameId}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Seleccionar partido del ${nbaDate(p.date)}: ${nbaFormat(p.value)}`}
+                    aria-pressed={selected?.gameId === p.gameId}
+                    onClick={() => setSelectedGame(p.gameId)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedGame(p.gameId);
+                      }
+                    }}
+                    className="cursor-pointer"
                   >
-                    <title>{`${nbaDate(p.date)} · ${nbaFormat(p.value)}`}</title>
-                  </circle>
-                  {series.length <= 10 &&
-                    (width - left - right) / Math.max(1, series.length - 1) >
-                      38 && (
-                      <text
-                        x={sx(i)}
-                        y={
-                          sy(p.value) < top + 22
-                            ? sy(p.value) + 17
-                            : sy(p.value) - 10
-                        }
-                        textAnchor="middle"
-                        fontSize="12"
-                        fill="var(--fg)"
-                        className="num"
-                      >
-                        {nbaFormat(p.value)}
-                      </text>
+                    {selected?.gameId === p.gameId && (
+                      <line
+                        x1={sx(i)}
+                        x2={sx(i)}
+                        y1={top}
+                        y2={height - bottom}
+                        stroke="var(--accent)"
+                        strokeDasharray="3 5"
+                        opacity=".4"
+                      />
                     )}
-                </g>
-              ),
-            )}
-            {dateTicks.map(
-              (i) =>
-                series[i] && (
-                  <text
-                    key={i}
-                    x={sx(i)}
-                    y={height - bottom + 25}
-                    textAnchor={
-                      i === 0
-                        ? "start"
-                        : i === series.length - 1
-                          ? "end"
-                          : "middle"
-                    }
-                    fontSize="12"
-                    fill="var(--muted)"
-                  >
-                    {compactDate(series[i].date)}
-                  </text>
+                    <circle
+                      cx={sx(i)}
+                      cy={sy(p.value)}
+                      r="12"
+                      fill="transparent"
+                    />
+                    <circle
+                      cx={sx(i)}
+                      cy={sy(p.value)}
+                      r={selected?.gameId === p.gameId ? 6 : 4.5}
+                      fill="var(--accent)"
+                    >
+                      <title>{`${nbaDate(p.date)} · ${nbaFormat(p.value)}`}</title>
+                    </circle>
+                    {series.length <= 10 &&
+                      (width - left - right) / Math.max(1, series.length - 1) >
+                        38 && (
+                        <text
+                          x={sx(i)}
+                          y={
+                            sy(p.value) < top + 22
+                              ? sy(p.value) + 17
+                              : sy(p.value) - 10
+                          }
+                          textAnchor="middle"
+                          fontSize="12"
+                          fill="var(--fg)"
+                          className="num"
+                        >
+                          {nbaFormat(p.value)}
+                        </text>
+                      )}
+                  </g>
                 ),
-            )}
-          </svg>
-        )}
-        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs text-subtle">
-          <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="h-0.5 w-6 bg-accent" />
-            Valor en cada partido
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="w-6 border-t-2 border-dashed border-subtle"
-            />
-            Media de temporada: {nbaFormat(baseline)}
-          </span>
-        </p>
+              )}
+              {dateTicks.map(
+                (i) =>
+                  series[i] && (
+                    <text
+                      key={i}
+                      x={sx(i)}
+                      y={height - bottom + 25}
+                      textAnchor={
+                        i === 0
+                          ? "start"
+                          : i === series.length - 1
+                            ? "end"
+                            : "middle"
+                      }
+                      fontSize="12"
+                      fill="var(--muted)"
+                    >
+                      {compactDate(series[i].date)}
+                    </text>
+                  ),
+              )}
+            </svg>
+          )}
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs text-subtle">
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="h-0.5 w-6 bg-accent" />
+              Valor en cada partido
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="w-6 border-t-2 border-dashed border-subtle"
+              />
+              Media de temporada: {nbaFormat(baseline)}
+            </span>
+          </p>
+        </div>
+        <aside className="selection-card">
+          <p className="eyebrow mb-3">Un partido, en detalle</p>
+          <label className="flex flex-col gap-2 text-xs">
+            Partido destacado
+            <select
+              className="min-h-11 w-full rounded-control border border-border-strong bg-card px-2 text-fg"
+              value={selected?.gameId ?? ""}
+              onChange={(e) => setSelectedGame(e.target.value)}
+            >
+              {series.map((p) => (
+                <option key={p.gameId} value={p.gameId}>
+                  {nbaDate(p.date)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div role="status" aria-label="Detalle del partido" className="mt-5">
+            <h3 className="display text-xl font-bold">{matchName}</h3>
+            <p className="score mt-4 text-4xl">
+              {selected?.value == null ? "Sin dato" : nbaFormat(selected.value)}
+            </p>
+            <p className="mt-2 text-xs text-subtle">{trendLabels[metric]}</p>
+            <p className="mt-4 text-xs text-muted">
+              {selected?.value != null && baseline !== null
+                ? `${selected.value >= baseline ? "+" : ""}${nbaFormat(selected.value - baseline)} frente a la media de temporada`
+                : "La fuente no aporta esta métrica para el partido seleccionado."}
+            </p>
+          </div>
+          {selected && (
+            <Link
+              aria-label="Abrir análisis del partido"
+              className="mt-5 inline-flex min-h-11 items-center font-semibold text-sm text-accent hover:underline"
+              href={`/nba/${season}/partido/${selected.gameId}`}
+            >
+              Abrir análisis del partido →
+            </Link>
+          )}
+        </aside>
       </div>
       <p className="mb-4 text-xs leading-relaxed text-subtle">
         {recent.length} de {sorted.length} partidos disponibles; {points.length}{" "}

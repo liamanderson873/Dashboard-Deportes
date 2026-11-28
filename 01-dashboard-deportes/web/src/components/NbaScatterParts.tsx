@@ -216,7 +216,8 @@ export function ScatterDetail({
   onSelect: (value: string) => void;
 }) {
   return (
-    <aside className="min-w-0 rounded-panel border border-border bg-card p-4">
+    <aside className="selection-card min-w-0 lg:sticky lg:top-24">
+      <p className="eyebrow mb-3">Jugador destacado</p>
       <PlayerPicker
         label="Seleccionar jugador en el gráfico"
         value={selected}
@@ -271,6 +272,21 @@ export function ScatterDetail({
           >
             Abrir ficha del jugador
           </Link>
+          <Link
+            className={`${button} mt-2 w-full text-accent`}
+            href={`/nba/${data.season}/jugadores?tab=compare&a=${detail.player.id}`}
+          >
+            Comparar este jugador
+          </Link>
+          {selected && (
+            <button
+              type="button"
+              className="mt-2 min-h-11 text-xs text-muted hover:text-accent"
+              onClick={() => onSelect("")}
+            >
+              Quitar selección fijada
+            </button>
+          )}
         </div>
       ) : (
         <p className="mt-5 text-sm leading-relaxed text-muted">

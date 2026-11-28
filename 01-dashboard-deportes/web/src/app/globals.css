@@ -384,7 +384,398 @@ summary {
   color: var(--fg);
   box-shadow: 0 24px 80px #0004;
 }
-.explore-dialog[data-open] { display: flex; flex-direction: column; }
-.explore-dialog::backdrop { background: #071b20b3; }
-[id^="ficha-"] { scroll-margin-top: 13rem; }
-@media (min-width: 640px) { .explore-dialog { padding: 1.5rem; } }
+.explore-dialog[data-open] {
+  display: flex;
+  flex-direction: column;
+}
+.explore-dialog::backdrop {
+  background: #071b20b3;
+}
+[id^="ficha-"] {
+  scroll-margin-top: 13rem;
+}
+@media (min-width: 640px) {
+  .explore-dialog {
+    padding: 1.5rem;
+  }
+}
+
+/* Marcador Studio: compact navigation and a shared clear / dark analysis system. */
+.sport-primary-nav {
+  margin-bottom: 18px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.sport-primary-nav ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sport-primary-nav li {
+  min-width: 0;
+}
+.sport-primary-nav li a {
+  display: flex;
+  min-height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 9px;
+  padding: 6px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.sport-primary-nav li a:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.sport-primary-nav li a[aria-current] {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: none;
+}
+.sidebar-heading,
+.sidebar-foot,
+.nav-active-dot {
+  display: none;
+}
+.sport-hero {
+  min-height: 0;
+  padding: 22px 26px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.sport-hero h1 {
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  letter-spacing: -0.035em;
+}
+.sport-kicker {
+  margin-bottom: 9px;
+  font-size: 10px;
+}
+.sport-hero h1 + p {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.sport-scene {
+  opacity: 0.13;
+  width: 310px;
+  height: 220px;
+  right: 3%;
+}
+.profile-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.profile-navigation > nav {
+  min-width: 0;
+}
+.profile-navigation nav:first-child a {
+  font-size: 12px;
+  color: var(--fg);
+}
+.profile-navigation nav:first-child a:hover {
+  color: var(--accent);
+}
+.profile-navigation .profile-related {
+  gap: 0 14px;
+}
+.stat-card {
+  border-radius: 16px;
+  box-shadow: none;
+}
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 32px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+.stat-card .score {
+  letter-spacing: -0.04em;
+}
+.analysis-panel {
+  --bg: #0b3028;
+  --card: #103b31;
+  --surface-2: #214b3e;
+  --fg: #effaf1;
+  --muted: #cadbd1;
+  --subtle: #adcbba;
+  --border: #365a4c;
+  --border-strong: #779c87;
+  --accent: #b0efbc;
+  --accent-soft: #244c3c;
+  --loss: #ffaca0;
+  color: var(--fg);
+  background: var(--bg);
+  border-color: var(--border);
+  border-radius: 18px;
+}
+:root:has([data-sport="nba"]) .analysis-panel {
+  --bg: #111f33;
+  --card: #192b41;
+  --surface-2: #28384d;
+  --fg: #fff9f0;
+  --muted: #d3dce5;
+  --subtle: #b7c5d4;
+  --border: #3c4b60;
+  --border-strong: #8996a9;
+  --accent: #ffc08c;
+  --accent-soft: #3c3540;
+  --loss: #ffaca0;
+}
+.analysis-panel :focus-visible {
+  outline-color: var(--accent);
+}
+.analysis-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.analysis-heading .eyebrow {
+  color: var(--accent);
+}
+.selection-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 18px;
+}
+.selection-card h3 {
+  letter-spacing: -0.025em;
+}
+.studio-chart-layout {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+.studio-chart-layout > * {
+  min-width: 0;
+}
+.filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.filter-summary > span {
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 7px 11px;
+  font-size: 11px;
+  background: var(--card);
+}
+.density-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.density-legend i {
+  display: block;
+  height: 8px;
+  width: 110px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+.probability-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+.probability-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+tr {
+  transition: background-color 0.15s;
+}
+tbody tr:hover {
+  background-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 640px) {
+  .sport-primary-nav li a {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .studio-chart-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+}
+@media (min-width: 1280px) {
+  .shell:has(.sport-primary-nav) {
+    padding-left: 208px;
+    --gutter: 32px;
+  }
+  body:has(.sport-primary-nav) > footer {
+    padding-left: 240px;
+  }
+  .sport-primary-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 208px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 32px 14px 20px;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--on-ink);
+    box-shadow: none;
+  }
+  .sidebar-heading {
+    display: block;
+    padding: 0 12px 34px;
+  }
+  .sidebar-heading p {
+    margin-top: 9px;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: var(--on-ink-muted);
+  }
+  .sidebar-dot {
+    color: var(--sport-light);
+  }
+  .sport-primary-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sport-primary-nav li a {
+    min-height: 48px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 10px 13px;
+    font-size: 12px;
+    color: var(--on-ink-muted);
+  }
+  .sport-primary-nav li a:hover {
+    background: #ffffff0c;
+    color: var(--on-ink);
+  }
+  .sport-primary-nav li a[aria-current] {
+    color: var(--on-ink);
+    background: #ffffff12;
+    box-shadow: inset 3px 0 0 var(--sport-light);
+  }
+  .sport-primary-nav li a[aria-current] .nav-active-dot {
+    display: block;
+    width: 5px;
+    height: 5px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--sport-light);
+  }
+  .sidebar-foot {
+    display: block;
+    margin-top: auto;
+    padding: 44px 12px 0;
+    color: var(--on-ink-muted);
+  }
+  .sidebar-sport {
+    font-family: var(--font-archivo), sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: #ffffff16;
+    letter-spacing: -0.04em;
+  }
+  .sidebar-foot p {
+    margin: 18px 0;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .sidebar-foot > span:last-child {
+    font-size: 9px;
+  }
+  .shell:has(.sport-primary-nav) .site-brand {
+    display: none;
+  }
+  .profile-navigation {
+    gap: 0 14px;
+  }
+  .studio-chart-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+@media (max-width: 639px) {
+  .sport-hero {
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .sport-kicker {
+    font-size: 9px;
+  }
+  .sport-primary-nav li a svg {
+    width: 17px;
+    height: 17px;
+  }
+  .profile-navigation nav:first-child ul {
+    gap: 0 14px;
+  }
+  .analysis-panel {
+    border-radius: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .probability-track > span {
+    transition: none;
+  }
+}
+
+/* Keep entity context within one compact block; only the analysis gets the stage. */
+.sport-hero {
+  padding: 18px 24px;
+}
+[id^="ficha-"] {
+  scroll-margin-top: 8rem;
+}
+@media (min-width: 1280px) {
+  .sport-hero {
+    margin-top: 18px;
+  }
+  .page-trail {
+    margin-bottom: 0;
+  }
+}
+
+@media(max-width:639px) {
+ .profile-navigation .profile-related { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+ .profile-related > a { flex-shrink: 0; white-space: nowrap; }
+ .site-band [data-sport] { min-width: 0; }
+ .site-band > div > div:last-child > .mono { display: none; }
+}

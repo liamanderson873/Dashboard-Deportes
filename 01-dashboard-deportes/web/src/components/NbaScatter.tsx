@@ -107,7 +107,7 @@ export function NbaScatter({
   );
   const hoveredPoint = points.find((p) => p.player.id === hovered),
     pinned = points.find((p) => String(p.player.id) === selected),
-    detail = hoveredPoint ?? pinned;
+    detail = pinned ?? hoveredPoint;
   const meanX = points.length
       ? points.reduce((n, p) => n + p.x, 0) / points.length
       : null,
@@ -157,6 +157,7 @@ export function NbaScatter({
     setRules([]);
     setHovered(null);
     setLimit(50);
+    setSelected("");
   }
   function nearest(
     event: PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>,
@@ -280,69 +281,78 @@ export function NbaScatter({
             <option value="fit">Ajustar a la muestra</option>
           </select>
         </label>
-        <label className="flex min-w-0 flex-col gap-2">
-          <span className="eyebrow">Equipo</span>
-          <select
-            className={control}
-            value={team}
-            onChange={(e) => setTeam(e.target.value)}
-          >
-            <option value="">Todos los equipos</option>
-            {data.teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-w-0 flex-col gap-2">
-          <span className="eyebrow">Posición</span>
-          <select
-            className={control}
-            value={position}
-            onChange={(e) => setPosition(e.target.value)}
-          >
-            <option value="">Todas las posiciones</option>
-            <option value="G">Exterior · G</option>
-            <option value="F">Alero / ala-pívot · F</option>
-            <option value="C">Pívot · C</option>
-          </select>
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="flex min-w-0 flex-col gap-2">
-            <span className="eyebrow">Mín. partidos</span>
-            <input
-              type="number"
-              min="0"
-              max="100"
-              step="1"
-              className={control}
-              value={minGames}
-              onChange={(e) => setMinGames(e.target.value)}
-            />
-          </label>
-          <label className="flex min-w-0 flex-col gap-2">
-            <span className="eyebrow">Mín. min/PJ</span>
-            <input
-              type="number"
-              min="0"
-              max="70"
-              step="1"
-              className={control}
-              value={minMinutes}
-              onChange={(e) => setMinMinutes(e.target.value)}
-            />
-          </label>
-        </div>
       </div>
-      <ScatterRuleBuilder
-        rules={rules}
-        onAdd={(rule) => {
-          setRules([...rules, rule]);
-          setLimit(50);
-        }}
-        onRemove={(index) => setRules(rules.filter((_, i) => i !== index))}
-      />
+      <details className="mb-4 rounded-panel border border-border bg-card px-4">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
+          Afinar la muestra ·{" "}
+          {team ? "equipo seleccionado" : "todos los equipos"} · {minGames} PJ
+          mín. · {minMinutes} min/PJ
+        </summary>
+        <div className="grid gap-3 py-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="flex min-w-0 flex-col gap-2">
+            <span className="eyebrow">Equipo</span>
+            <select
+              className={control}
+              value={team}
+              onChange={(e) => setTeam(e.target.value)}
+            >
+              <option value="">Todos los equipos</option>
+              {data.teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex min-w-0 flex-col gap-2">
+            <span className="eyebrow">Posición</span>
+            <select
+              className={control}
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+            >
+              <option value="">Todas las posiciones</option>
+              <option value="G">Exterior · G</option>
+              <option value="F">Alero / ala-pívot · F</option>
+              <option value="C">Pívot · C</option>
+            </select>
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex min-w-0 flex-col gap-2">
+              <span className="eyebrow">Mín. partidos</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                className={control}
+                value={minGames}
+                onChange={(e) => setMinGames(e.target.value)}
+              />
+            </label>
+            <label className="flex min-w-0 flex-col gap-2">
+              <span className="eyebrow">Mín. min/PJ</span>
+              <input
+                type="number"
+                min="0"
+                max="70"
+                step="1"
+                className={control}
+                value={minMinutes}
+                onChange={(e) => setMinMinutes(e.target.value)}
+              />
+            </label>
+          </div>
+        </div>
+        <ScatterRuleBuilder
+          rules={rules}
+          onAdd={(rule) => {
+            setRules([...rules, rule]);
+            setLimit(50);
+          }}
+          onRemove={(index) => setRules(rules.filter((_, i) => i !== index))}
+        />
+      </details>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-muted">
           <strong>{points.length}</strong> jugadores representados de{" "}
@@ -374,9 +384,8 @@ export function NbaScatter({
           comparar dos dimensiones distintas.
         </p>
       )}
-      <ScatterLeaders x={x} y={y} leaderX={leaderX} leaderY={leaderY} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 rounded-panel border border-border bg-card p-3 sm:p-4">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="analysis-panel min-w-0 rounded-panel border border-border p-3 sm:p-5">
           <div ref={ref} className="min-w-0">
             {!!points.length ? (
               <ScatterChart
@@ -447,6 +456,7 @@ export function NbaScatter({
         absoluto; los mínimos de partidos y minutos ayudan a evitar conclusiones
         con muestras pequeñas.
       </p>
+      <ScatterLeaders x={x} y={y} leaderX={leaderX} leaderY={leaderY} />
       <ScatterTable
         data={data}
         rows={rows}
