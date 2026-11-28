@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { TableToolbar, foldTableName } from "./TableToolbar";
 import Link from "next/link";
 import { es } from "@/lib/es";
 import { teamHref } from "@/lib/sections";
@@ -45,9 +49,13 @@ export function StandingsTable({
   rows: StandingRow[];
   caption?: string;
 }) {
+  const [query, setQuery] = useState("");
+  const [order, setOrder] = useState("position");
+  const visible = rows.filter(r => foldTableName(`${r.team} ${r.shortName}`).includes(foldTableName(query))).toSorted((a, b) => order === "position" ? a.position - b.position : b[order as "goalsFor" | "goalDifference" | "points"] - a[order as "goalsFor" | "goalDifference" | "points"] || a.position - b.position);
   const max = rows.reduce((m, r) => Math.max(m, r.points), 0);
   return (
-    <div className="overflow-hidden rounded-panel border border-border bg-card">
+    <div className="data-table-shell standings-table overflow-hidden rounded-panel border border-border bg-card">
+      <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar equipo" order={order} onOrder={setOrder} options={[{value:"position",label:"Posición en liga"},{value:"goalsFor",label:"Más goles a favor"},{value:"goalDifference",label:"Diferencia de goles"},{value:"points",label:"Más puntos"}]} count={visible.length} total={rows.length} />
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[0.875rem]">
           <caption className="sr-only">{caption}</caption>
@@ -89,7 +97,7 @@ export function StandingsTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {visible.map((r) => {
               const zone = zoneFor(r.position, rows.length);
               const name = r.shortName || r.team;
               return (
@@ -156,6 +164,8 @@ export function StandingsTable({
           </tbody>
         </table>
       </div>
+      {!visible.length && <p role="status" className="table-empty">No hay equipos con ese nombre.</p>}
+      <p className="table-footnote">La posición corresponde a la clasificación de liga, aunque cambies el orden.</p>
     </div>
   );
 }

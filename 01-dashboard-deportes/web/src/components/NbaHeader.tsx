@@ -7,6 +7,7 @@ import { NbaTeamLogo } from "./TeamCrest";
 import type { NbaTeam } from "@/lib/nba";
 import { SiteBand } from "./SiteBand";
 import { PageTrail } from "./PageTrail";
+import { ToolNav } from "./ToolNav";
 import { PrimaryNav } from "./PrimaryNav";
 
 export type NbaSection =
@@ -109,6 +110,7 @@ export function NbaHeader({
           active: active === id,
         }))}
       />
+      <ToolNav base={base} nba />
       {active === "personal" && (
         <nav
           aria-label="Mi espacio NBA"

@@ -25,6 +25,9 @@ Un selector **Fútbol / NBA** separa los dos deportes. La interfaz combina super
 
 Los gráficos conectan con el detalle: selecciona un partido de la evolución NBA para abrir su análisis, una barra de pases para filtrar la ficha de fútbol o un tiro para consultar su contexto. Los mapas incluyen densidad por celdas, que mide frecuencia de tiros. El mapa comparativo permite fijar un jugador y pasar al comparador. El simulador muestra probabilidades calculadas frente al escenario inicial, con diferencias en puntos porcentuales.
 
+Goleadores, jornadas y comparadores tienen accesos permanentes desde las secciones de fútbol; NBA expone el mapa comparativo, el comparador y el quinteto. Las tablas de clasificación y goleadores permiten buscar sin tildes, ordenar y restablecer la muestra conservando el puesto de liga. La tabla NBA permite ordenar sus columnas numéricas en ambos sentidos y comparar valores con barras relativas a cada columna; el orden se conserva en el enlace. La leyenda de evolución por temporadas permite activar y ocultar series.
+
+
 ### Fútbol
 
 LaLiga, Premier League, Serie A, Bundesliga y Ligue 1, temporada 2026-27. La clasificación y las fichas de equipo también admiten temporadas anteriores.

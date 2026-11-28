@@ -42,7 +42,7 @@ export function PlayerTable({
       ? [...defaultColumns, extraMetric]
       : defaultColumns;
   return (
-    <div className="overflow-x-auto rounded-panel border border-border bg-card">
+    <div className="data-table-shell player-data-table overflow-x-auto rounded-panel border border-border bg-card">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{pe.title}</caption>
         <thead className="bg-surface-2">

@@ -71,3 +71,12 @@ Plan y spec preparados; fuentes revisadas, diseño aprobado, Next.js docs y AGEN
 
 - Verificación final del build de producción en puerto temporal 3116: scatter sin errores/avisos de consola, selección con flechas/Enter y enlace al comparador; detalle táctil de tiros y enlaces a partidos; 375px sin desbordamiento horizontal. Puerto de desarrollo del usuario 3000 conservado.
 - Revisor independiente: sin hallazgos menores ni decisiones pendientes; selección de tiros corregida y cubierta. Verificación de las áreas reservadas por el revisor completada por el implementador.
+
+### Segunda iteración: datos y descubrimiento
+- Ruling: ampliar la iteración aprobada al conjunto de tablas y gráficos tras la petición explícita del usuario; conservar paletas y fuentes reales. El primer cambio dejó herramientas ocultas según la sección activa.
+- Goleadores, comparadores y jornadas siempre visibles mediante ToolNav; herramientas NBA accesibles desde sus fichas. Eliminar subnavegación duplicada.
+- Clasificación y goleadores: búsqueda sin tildes, orden y restablecer; conservar puesto original y zonas al filtrar. Goleadores añade líderes y título explícito.
+- Tablas compartidas: cabecera oscura, jerarquía numérica, filas más legibles, foco/hover y columna de jugador fija en móvil. NBA añade barras con escala por columna y orden ascendente/descendente con ausentes al final.
+- Gráficos: leyenda interactiva de temporadas, al menos una serie visible; área tenue por segmento en tendencias NBA sin unir huecos.
+- Pruebas RED→GREEN: accesos desde cuatro secciones, búsqueda/restablecer, posición conservada al ordenar, series de evolución, orden NBA con nulos al final y sincronización de cabecera/selector/URL. Ajustado test previo que exigía ocultar goleadores.
+- Revisión independiente final: sin regresiones importantes ni menores diferidos. Suite 237/237, lint, tipos y build correctos. Pendiente: última revisión móvil del build y publicación.

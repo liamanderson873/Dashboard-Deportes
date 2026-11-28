@@ -202,6 +202,7 @@ export function NbaTrends({
                   strokeDasharray="6 5"
                 />
               )}
+              {segments.filter(segment => segment.length > 1).map((segment, i) => <polygon key={`area-${i}`} points={`${segment[0].x},${height-bottom} ${segment.map(p => `${p.x},${p.y}`).join(" ")} ${segment[segment.length-1].x},${height-bottom}`} fill="var(--accent)" opacity="0.08" aria-hidden="true" />)}
               {segments.map((segment, i) => (
                 <polyline
                   key={i}

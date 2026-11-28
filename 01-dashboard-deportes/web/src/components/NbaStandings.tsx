@@ -75,7 +75,7 @@ export function NbaStandings({ data }: { data: NbaData }) {
           1–6 acceso directo · 7–10 play-in
         </span>
       </div>
-      <div className="overflow-x-auto rounded-panel border border-border bg-card">
+      <div className="data-table-shell overflow-x-auto rounded-panel border border-border bg-card">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             Clasificación NBA, conferencia {conference}

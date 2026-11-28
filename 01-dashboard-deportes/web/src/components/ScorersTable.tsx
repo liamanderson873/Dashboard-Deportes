@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { TableToolbar, foldTableName } from "./TableToolbar";
 import Link from "next/link";
 import { es } from "@/lib/es";
 import type { ScorerRow } from "@/lib/queries/scorers";
@@ -26,9 +30,20 @@ export function ScorersTable({
   rows: ScorerRow[];
   caption?: string;
 }) {
+  const [query, setQuery] = useState("");
+  const [order, setOrder] = useState("goals");
+  const visible = rows.filter(r => foldTableName(`${r.player} ${r.team?.name ?? ""} ${r.team?.shortName ?? ""}`).includes(foldTableName(query))).toSorted((a,b) => (b[order as "goals" | "assists"] ?? -1) - (a[order as "goals" | "assists"] ?? -1) || a.rank - b.rank);
   const max = rows.reduce((m, r) => Math.max(m, r.goals), 0);
   return (
-    <div className="overflow-hidden rounded-panel border border-border bg-card">
+    <section className="scorers-experience">
+      <div className="ranking-podium" aria-label="Líderes goleadores de la liga">{rows.slice(0,3).map((r, index) => <div key={r.playerId} className={`ranking-card ${index === 0 ? "ranking-card-leader" : ""}`}>
+        <div className="ranking-card-top"><span className="eyebrow">{r.rank === 1 ? "Liderato goleador" : `Puesto ${r.rank}`}</span>{r.team && <TeamCrest crest={r.team.crest} tla={r.team.tla} size={36} />}</div>
+        <p className="display text-xl font-bold">{r.player}</p><p className="mt-1 text-xs text-muted">{r.team?.shortName || r.team?.name || "Equipo no disponible"}</p>
+        <div className="ranking-card-value"><strong className="score">{r.goals}</strong><span>goles</span></div>
+        <p className="text-xs text-muted">{r.assists === null ? "Asistencias sin dato" : `${r.assists} asistencias`} · {r.playedMatches ?? "—"} partidos</p>
+      </div>)}</div>
+    <div className="data-table-shell overflow-hidden rounded-panel border border-border bg-card">
+      <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar goleador o equipo" order={order} onOrder={setOrder} options={[{value:"goals",label:"Más goles"},{value:"assists",label:"Más asistencias"}]} count={visible.length} total={rows.length} />
       <table className="w-full table-fixed border-collapse text-[0.875rem] md:table-auto">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface-2">
@@ -57,7 +72,7 @@ export function ScorersTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => {
+          {visible.map((r) => {
             const pct = max > 0 ? (r.goals / max) * 100 : 0;
             const top = r.rank <= 3;
             return (
@@ -139,6 +154,9 @@ export function ScorersTable({
           })}
         </tbody>
       </table>
+      {!visible.length && <p role="status" className="table-empty">No hay goleadores con esa búsqueda.</p>}
+      <p className="table-footnote">Ranking original por goles · — indica que la fuente no aporta el dato.</p>
     </div>
+    </section>
   );
 }

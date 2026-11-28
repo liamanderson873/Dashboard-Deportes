@@ -16,7 +16,7 @@ La base de datos contiene:
   Ligue 1 (FL1).
 - Partidos con los goles al descanso.
 - Fichas de equipo y plantillas por temporada (`squad_members`).
-- Goleadores por temporada.
+- Goleadores por temporada con líderes destacados, búsqueda y orden; acceso visible desde todas las secciones de fútbol.
 - Estadísticas por partido: xG, tiros, córners, faltas y tarjetas.
 
 ## Ampliación individual y navegación

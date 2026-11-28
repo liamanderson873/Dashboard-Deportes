@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   layoutLineChart,
   plotBox,
@@ -205,12 +208,15 @@ export function LineChart({
   xLabel: string;
   yLabel: string;
 }) {
+  const [hidden, setHidden] = useState<string[]>([]);
+  const visible = series.filter(s => !hidden.includes(s.id));
   return (
-    <figure className="m-0 flex flex-col gap-3">
+    <figure className="evolution-chart m-0 flex flex-col gap-3">
+      <div className="chart-overline"><span className="eyebrow">Evolución por temporada</span><span>Activa o desactiva series en la leyenda</span></div>
       {VARIANTS.map((v) => (
         <Plot
           key={v.key}
-          series={series}
+          series={visible}
           size={v.size}
           className={v.className}
           ariaLabel={ariaLabel}
@@ -225,11 +231,13 @@ export function LineChart({
               key={s.id}
               className={`flex items-center gap-2 ${s.highlight ? "font-bold text-accent" : "text-muted"}`}
             >
+              <button type="button" className="chart-legend-button" aria-pressed={!hidden.includes(s.id)} disabled={!hidden.includes(s.id) && visible.length === 1} onClick={() => setHidden(values => values.includes(s.id) ? values.filter(id => id !== s.id) : [...values, s.id])}>
               <Swatch highlight={s.highlight} />
               <span className="num">
                 {s.label}
                 {s.highlight ? ` (${es.team.evolution.currentSeason})` : ""}
               </span>
+              </button>
             </li>
           ))}
         </ul>

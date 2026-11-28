@@ -43,6 +43,7 @@ export default async function ScorersPage({ params }: Props) {
     <>
       <LeagueHeader
         context={context}
+        title="Goleadores"
         section="goleadores"
         subtitle={es.scorers.subtitle(season)}
       />

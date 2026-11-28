@@ -198,8 +198,8 @@ describe("components", () => {
     expect(html).toContain('href="/pd/2024/resultados"');
     expect(html).toContain('href="/pd/2024"');
     expect(html).toContain('href="/pd/2024/partidos"');
-    expect(html).not.toContain('href="/pd/2024/goleadores"');
-    expect(html).toMatch(/aria-current="page"[^>]*>Por jornada</);
+    expect(html).toContain('href="/pd/2024/goleadores"');
+    expect(html).toMatch(/aria-current="page"[^>]*>Resultados por jornada<span/);
     expect(html.match(/aria-current="location"/g)).toHaveLength(1);
   });
 

@@ -17,40 +17,45 @@ import { NbaStar } from "./NbaStar";
 export function NbaPlayersTable({
   data,
   players,
+  sortState,
+  onSortChange,
 }: {
   data: NbaData;
   players: NbaPlayer[];
+  sortState?: {key:string; ascending:boolean};
+  onSortChange?: (value: {key:string; ascending:boolean}) => void;
 }) {
   const [limit, setLimit] = useState(50);
+  const [localSort, setLocalSort] = useState<{key:string; ascending:boolean} | null>(null);
+  const sort = sortState ?? localSort;
+  const setSort = onSortChange ?? setLocalSort;
+  const columns = ["Jugador", "Equipo", "Pos.", "PJ", "MIN", "PTS", "REB", "AST", "TS%", "Uso%", "Seguir"];
+  const metricKeys = [null, null, null, "gp", "min", "pts", "reb", "ast", "ts_pct", "usg_pct", null];
+  const ordered = sort ? players.toSorted((a,b) => {
+    const av = a.metrics[sort.key], bv = b.metrics[sort.key];
+    if (av == null) return bv == null ? 0 : 1;
+    if (bv == null) return -1;
+    return (sort.ascending ? 1 : -1) * (av - bv);
+  }) : players;
+  const max = Object.fromEntries(["pts", "reb", "ast", "ts_pct", "usg_pct"].map(k => [k, Math.max(0,...players.map(p => p.metrics[k] ?? 0))]));
   return (
-    <div className="overflow-x-auto rounded-panel border border-border bg-card">
+    <div className="data-table-shell player-data-table overflow-x-auto rounded-panel border border-border bg-card">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">
           Estadísticas de jugadores NBA, medias por partido
         </caption>
         <thead className="bg-surface-2">
           <tr>
-            {[
-              "Jugador",
-              "Equipo",
-              "Pos.",
-              "PJ",
-              "MIN",
-              "PTS",
-              "REB",
-              "AST",
-              "TS%",
-              "Uso%",
-              "Seguir",
-            ].map((h) => (
-              <th key={h} scope="col" className="whitespace-nowrap px-3 py-3">
-                {h}
-              </th>
-            ))}
+            {columns.map((h,index) => {
+              const key = metricKeys[index];
+              return <th key={h} scope="col" aria-sort={key && sort?.key === key ? sort.ascending ? "ascending" : "descending" : undefined} className="whitespace-nowrap px-3 py-3">
+                {key ? <button type="button" className="table-sort" aria-label={`Ordenar por ${h}`} onClick={() => {setSort({key, ascending: sort?.key === key ? !sort.ascending : false}); setLimit(50);}}>{h}<span aria-hidden="true">{sort?.key === key ? sort.ascending ? "↑" : "↓" : "↕"}</span></button> : h}
+              </th>;
+            })}
           </tr>
         </thead>
         <tbody>
-          {players.slice(0, limit).map((player) => (
+          {ordered.slice(0, limit).map((player) => (
             <tr
               key={player.id}
               className="border-t border-border hover:bg-surface-2/50"
@@ -80,8 +85,9 @@ export function NbaPlayersTable({
               <td className="px-3 py-3">{player.position ?? "—"}</td>
               {["gp", "min", "pts", "reb", "ast", "ts_pct", "usg_pct"].map(
                 (k) => (
-                  <td key={k} className="num whitespace-nowrap px-3 py-3">
+                  <td key={k} className={`num whitespace-nowrap px-3 py-3 ${k === "pts" ? "table-key-metric" : ""}`}>
                     {nbaValue(player.metrics, k)}
+                    {player.metrics[k] != null && max[k] > 0 && <span className="metric-track" aria-hidden="true"><i style={{width:`${Math.max(0,player.metrics[k]! / max[k] * 100)}%`}} /></span>}
                   </td>
                 ),
               )}
@@ -92,6 +98,7 @@ export function NbaPlayersTable({
           ))}
         </tbody>
       </table>
+      <p className="table-footnote">Pulsa una cabecera numérica para ordenar · Barras relativas al máximo de cada columna en la muestra filtrada · — sin dato.</p>
       {!players.length && (
         <p role="status" className="p-5 text-muted">
           No hay jugadores con estos filtros.
@@ -128,6 +135,7 @@ export function NbaPlayers({
     [team, setTeam] = useState(initial.team ?? ""),
     [position, setPosition] = useState(initial.pos ?? ""),
     [sort, setSort] = useState(initial.sort ?? "pts");
+  const [ascending, setAscending] = useState(initial.dir === "asc");
   const [comparisonGroup, setComparisonGroup] = useState("all");
   const [a, setA] = useState(initial.a ?? ""),
     [b, setB] = useState(initial.b ?? "");
@@ -139,6 +147,7 @@ export function NbaPlayers({
       team,
       pos: position,
       sort,
+      dir: ascending ? "asc" : "desc",
       a,
       b,
     });
@@ -147,7 +156,7 @@ export function NbaPlayers({
       "",
       `/nba/${data.season}/jugadores?${query}`,
     );
-  }, [data.season, tab, q, team, position, sort, a, b]);
+  }, [data.season, tab, q, team, position, sort, ascending, a, b]);
   const players = data.players
     .filter(
       (p) =>
@@ -155,11 +164,12 @@ export function NbaPlayers({
         (!team || p.teamId === Number(team)) &&
         (!position || p.position?.includes(position)),
     )
-    .toSorted(
-      (a, b) =>
-        (b.metrics[sort] ?? -Infinity) - (a.metrics[sort] ?? -Infinity) ||
-        a.name.localeCompare(b.name),
-    );
+    .toSorted((a,b) => {
+      const av = a.metrics[sort], bv = b.metrics[sort];
+      if (av == null) return bv == null ? a.name.localeCompare(b.name) : 1;
+      if (bv == null) return -1;
+      return (ascending ? 1 : -1) * (av - bv) || a.name.localeCompare(b.name);
+    });
   const one = data.players.find((p) => p.id === Number(a)),
     two = data.players.find((p) => p.id === Number(b));
   return (
@@ -239,9 +249,10 @@ export function NbaPlayers({
               <select
                 className={control}
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                onChange={(e) => {setSort(e.target.value); setAscending(false);}}
               >
                 {[
+                  "gp",
                   "pts",
                   "reb",
                   "ast",
@@ -263,7 +274,7 @@ export function NbaPlayers({
             {players.length} jugadores · Medias por partido; TS% y uso según NBA
             Stats.
           </p>
-          <NbaPlayersTable data={data} players={players} />
+          <NbaPlayersTable data={data} players={players} sortState={{key:sort,ascending}} onSortChange={value => {setSort(value.key);setAscending(value.ascending);}} />
         </>
       ) : tab === "compare" ? (
         <>

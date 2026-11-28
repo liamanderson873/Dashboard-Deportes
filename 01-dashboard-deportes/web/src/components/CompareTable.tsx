@@ -94,7 +94,7 @@ export function CompareTable({
   rows: CompareRow[];
 }) {
   return (
-    <div className="overflow-hidden rounded-panel border border-border bg-card">
+    <div className="data-table-shell overflow-hidden rounded-panel border border-border bg-card">
       <table className="w-full table-fixed border-collapse">
         <caption className="sr-only">{es.compare.table.caption(a.team, b.team)}</caption>
         <thead className="border-b border-border-strong bg-card">
