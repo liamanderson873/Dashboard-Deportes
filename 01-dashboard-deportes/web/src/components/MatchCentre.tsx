@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { FootballShotMap, type Side } from "./FootballShotMap";
+import { FootballShotMap, sideOf, type Side } from "./FootballShotMap";
 import { FootballMatchStats } from "./FootballMatchStats";
 import { ProfileNav } from "./ProfileNav";
 import { footballShots } from "@/lib/football-events";
@@ -125,6 +125,16 @@ export function MatchCentre({
             matchHref: `${base}/partido/${match.id}`,
           }))}
           sides={sides}
+          onSideChange={(side) => {
+            if (
+              side &&
+              player &&
+              !allShots.some(
+                (s) => s.playerId === Number(player) && sideOf(s) === side,
+              )
+            )
+              setPlayer("");
+          }}
           coverage={
             allShots.length
               ? "Mapa disponible del proveedor; la cobertura puede ser parcial."

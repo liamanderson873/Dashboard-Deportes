@@ -352,15 +352,33 @@ it("fills each shot dot with its side colour", () => {
   expect(fills("Minuto 30: Gol")).toContain("#1d4ed8");
 });
 
-it("draws an own goal towards goal in the colour of the side that benefits", () => {
+it("draws a real-shaped own goal inside the goal in the colour of the side it counts for", () => {
+  // Forma real del proveedor (gtype own): home ya es el equipo beneficiado, x pequeña, gm presente.
   const own = mapped({
     key: "o",
     outcome: "goal",
-    minute: "55",
-    home: false,
+    minute: "48",
+    home: true,
     ownGoal: true,
-    gm: { y: 50, z: 10 },
+    x: 4.5,
+    y: 51.7,
+    gm: { y: 49.3, z: 30.4 },
   });
   render(<FootballShotMap shots={[own]} coverage="1/1" sides={sides} />);
-  expect(fills("Minuto 55: Autogol")).toContain("#d81920");
+  expect(fills("Minuto 48: Autogol")).toContain("#d81920");
+  const g = screen.getByRole("button", { name: "Minuto 48: Autogol" });
+  expect(g.querySelector("line")).not.toBeNull();
+  const d0 = Number(g.querySelector("line")!.getAttribute("y1"));
+  expect(d0).toBeLessThan(5);
+  expect(Number(g.querySelector("line")!.getAttribute("y2"))).toBeLessThan(1);
+});
+
+it("reports side changes to the parent", async () => {
+  const user = userEvent.setup();
+  const seen: string[] = [];
+  render(
+    <FootballShotMap shots={twoSided} coverage="1/1" sides={sides} onSideChange={(s) => seen.push(s)} />,
+  );
+  await user.click(screen.getByRole("button", { name: "Visita CF" }));
+  expect(seen).toEqual(["away"]);
 });

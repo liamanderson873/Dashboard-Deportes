@@ -38,9 +38,10 @@ const kindOf = (s: FootballShot): Kind | null =>
         : s.outcome === "save" || s.outcome === "post"
           ? "target"
           : "off";
-// Lado al que cuenta el tiro: un autogol suma para el rival de quien lo marca.
-const sideOf = (s: FootballShot): "home" | "away" =>
-  s.home !== s.ownGoal ? "home" : "away";
+// Lado al que cuenta el tiro. En los datos del proveedor `home` de un autogol ya es el
+// equipo beneficiado y su posición ya mira a la portería atacada: no hay que reflejarlo.
+export const sideOf = (s: FootballShot): "home" | "away" =>
+  s.home ? "home" : "away";
 const FILTERS = [
   { value: "", label: "Todos", kinds: ["goal", "target", "off"] },
   { value: "Gol", label: "Goles", kinds: ["goal"] },
@@ -177,11 +178,13 @@ export function FootballShotMap({
   shots,
   coverage,
   sides,
+  onSideChange,
 }: {
   shots: MappedShot[];
   coverage: string;
   // Colores por equipo y selector de lado (partido).
   sides?: { home: Side; away: Side };
+  onSideChange?: (side: "" | "home" | "away") => void;
 }) {
   const [outcome, setOutcome] = useState(""),
     [selected, setSelected] = useState(""),
@@ -259,7 +262,10 @@ export function FootballShotMap({
                 key={value}
                 type="button"
                 aria-pressed={sideFilter === value}
-                onClick={() => setSideFilter(value)}
+                onClick={() => {
+                  setSideFilter(value);
+                  onSideChange?.(value);
+                }}
                 className="side-toggle inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-card px-3 text-sm font-semibold"
               >
                 {color && (

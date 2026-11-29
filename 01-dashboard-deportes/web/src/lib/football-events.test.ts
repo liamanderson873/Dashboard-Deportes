@@ -47,6 +47,25 @@ describe("football event data", () => {
     });
     expect(footballShots({})).toEqual([]);
   });
+  it("marks provider own goals (gtype own) without changing home or position", () => {
+    const real = {
+      gm: { x: 0, y: 49.3, z: 30.4 },
+      xg: 0.678,
+      min: 48,
+      pos: { x: 4.5, y: 51.7, z: 0 },
+      sit: "regular",
+      home: true,
+      type: "goal",
+      gtype: "own",
+      player_id: 1768,
+    };
+    expect(footballShots([real])[0]).toMatchObject({
+      ownGoal: true,
+      home: true,
+      x: 4.5,
+      gm: { y: 49.3, z: 30.4 },
+    });
+  });
   it("exposes goal-mouth and block points and situation, null when missing or not finite", () => {
     const base = {
       pos: { x: 90, y: 40 },

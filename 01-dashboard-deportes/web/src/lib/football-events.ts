@@ -62,7 +62,8 @@ export function footballShots(raw: unknown): FootballShot[] {
         home: s.home,
         minute: min === null ? "—" : `${min}${added ? `+${added}` : ""}`,
         outcome: typeof s.type === "string" ? s.type : "unknown",
-        ownGoal: s.sit === "own-goal",
+        // El proveedor marca los autogoles con gtype "own"; `home` y las coordenadas ya son las del equipo que marca.
+        ownGoal: s.sit === "own-goal" || s.gtype === "own",
         xg: xg !== null && xg >= 0 && xg <= 1 ? xg : null,
         estimated: typeof s.xg_estimated === "boolean" ? s.xg_estimated : null,
         body: typeof s.body === "string" ? s.body : null,
