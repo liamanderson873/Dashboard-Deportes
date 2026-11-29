@@ -4,8 +4,15 @@ import Link from "next/link";
 import { densityBins } from "@/lib/shot-density";
 import { shotDifficulty } from "@/lib/nba-visuals";
 import { shotZone, shotZoneLabels, zoneSummary } from "@/lib/nba-trends";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { clubVars } from "@/lib/club-colors";
 import { type NbaShot, type NbaPlayer, nbaFormat } from "@/lib/nba";
+
+// Parquet planks: a texture, kept close in tone so the shot marks read on top.
+const PARQUET_A = "#c99a62";
+const PARQUET_B = "#bf8f58";
+const MISS = "#9aa1ab";
+const HALO = "#17191c";
 
 export function NbaShotMap({
   shots,
@@ -13,13 +20,16 @@ export function NbaShotMap({
   recentGameIds,
   season,
   players = [],
+  color = null,
 }: {
+  color?: string | null;
   shots: NbaShot[];
   total: number;
   season?: number;
   players?: NbaPlayer[];
   recentGameIds?: string[];
 }) {
+  const clip = `court-${useId().replace(/:/g, "")}`;
   const [mode, setMode] = useState<"outcome" | "quality" | "density">(
     "outcome",
   );
@@ -64,7 +74,11 @@ export function NbaShotMap({
       </p>
     );
   return (
-    <section aria-label="Mapa y calidad de tiro NBA" className="mt-8">
+    <section
+      aria-label="Mapa y calidad de tiro NBA"
+      className="mt-8"
+      style={clubVars(color)}
+    >
       <h2 className="display mb-4 scroll-mt-28 text-2xl font-bold">
         Mapa de tiro: resultado y dificultad estimada
       </h2>
@@ -201,10 +215,39 @@ export function NbaShotMap({
           <svg
             viewBox={fullCourt ? "-27 -7 54 103" : "-27 -7 54 53"}
             role="group"
-            aria-label={`${drawn.length} tiros de ${filtered.length} seleccionados. ${mode === "density" ? "Frecuencia de tiros por celda, no acierto." : mode === "quality" ? "Tamaño y oscuridad indican dificultad: menor probabilidad de acierto implica mayor dificultad." : "Círculos para aciertos y cruces para fallos."} Tabla disponible debajo.`}
-            className={`mx-auto w-full rounded-control bg-surface-2 ${fullCourt ? "h-[470px] max-w-sm" : "h-[380px] max-w-lg"}`}
+            aria-label={`${drawn.length} tiros de ${filtered.length} seleccionados. ${mode === "density" ? "Frecuencia de tiros por celda, no acierto." : mode === "quality" ? "Tamaño y oscuridad indican dificultad: menor probabilidad de acierto implica mayor dificultad." : "Puntos blancos para aciertos y aspas grises para fallos."} Tabla disponible debajo.`}
+            className={`mx-auto w-full rounded-control ${fullCourt ? "h-[470px] max-w-sm" : "h-[380px] max-w-lg"}`}
           >
-            <g fill="none" stroke="var(--border-strong)" strokeWidth="0.25">
+            <g aria-hidden="true">
+              {Array.from({ length: 20 }, (_, i) => (
+                <rect
+                  key={i}
+                  x={-25 + i * 2.5}
+                  y="-5.25"
+                  width="2.5"
+                  height={fullCourt ? 94 : 47}
+                  fill={i % 2 ? PARQUET_B : PARQUET_A}
+                />
+              ))}
+              <rect
+                x="-8"
+                y="-5.25"
+                width="16"
+                height="19"
+                fill="var(--club, var(--accent))"
+                fillOpacity="0.35"
+              />
+            </g>
+            <clipPath id={clip}>
+              <rect x="-25" y="-5.25" width="50" height={fullCourt ? 94 : 47} />
+            </clipPath>
+            <g
+              aria-hidden="true"
+              clipPath={`url(#${clip})`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="0.25"
+            >
               <rect x="-25" y="-5.25" width="50" height={fullCourt ? 94 : 47} />
               <path d="M-8 -5.25v19h16v-19M-25 41.75h50M-22 -5.25v14a23.75 23.75 0 0 0 44 0v-14M-3 -1.25h6" />
               <circle cx="0" cy="0" r="0.75" />
@@ -240,7 +283,7 @@ export function NbaShotMap({
                             ? "var(--subtle)"
                             : "var(--accent)"
                         }
-                        stroke="var(--accent)"
+                        stroke={HALO}
                         strokeWidth="0.15"
                         strokeDasharray={
                           difficulty === null ? ".3 .3" : undefined
@@ -254,24 +297,32 @@ export function NbaShotMap({
                     ) : s.made ? (
                       <circle
                         key={s.id}
+                        data-mark="made"
                         cx={s.x}
                         cy={s.y}
-                        r="0.38"
-                        fill="var(--accent)"
-                        opacity="0.85"
+                        r="0.45"
+                        fill="#ffffff"
+                        stroke={HALO}
+                        strokeWidth="0.12"
                       >
                         <title>{title}</title>
                       </circle>
                     ) : (
-                      <path
-                        key={s.id}
-                        d={`M${s.x - 0.3} ${s.y - 0.3}l.6 .6m0 -.6l-.6 .6`}
-                        stroke="var(--loss)"
-                        strokeWidth="0.2"
-                        opacity="0.8"
-                      >
+                      <g key={s.id} data-mark="missed" fill="none">
                         <title>{title}</title>
-                      </path>
+                        <path
+                          d={`M${s.x - 0.4} ${s.y - 0.4}l.8 .8m0 -.8l-.8 .8`}
+                          stroke={HALO}
+                          strokeWidth="0.5"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d={`M${s.x - 0.4} ${s.y - 0.4}l.8 .8m0 -.8l-.8 .8`}
+                          stroke={MISS}
+                          strokeWidth="0.26"
+                          strokeLinecap="round"
+                        />
+                      </g>
                     );
                   return (
                     <g
@@ -296,8 +347,8 @@ export function NbaShotMap({
                           cy={s.y}
                           r="1.4"
                           fill="none"
-                          stroke="var(--fg)"
-                          strokeWidth=".18"
+                          stroke={HALO}
+                          strokeWidth=".25"
                         />
                       )}
                       {marker}
@@ -393,7 +444,7 @@ export function NbaShotMap({
             {mode === "density"
               ? "Densidad: más intensidad indica más lanzamientos en esa celda; no expresa acierto ni dificultad."
               : mode === "outcome"
-                ? "Círculo: acierto. Cruz: fallo."
+                ? "Punto blanco: acierto. Aspa gris: fallo."
                 : "Un círculo más grande y oscuro representa mayor dificultad estimada y menor probabilidad de acierto. Los círculos vacíos y discontinuos no tienen estimación."}{" "}
             Las coordenadas están en pies respecto a la canasta; también se
             representan los lanzamientos lejanos.

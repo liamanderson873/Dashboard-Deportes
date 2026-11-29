@@ -108,7 +108,7 @@ export function NbaLineup({ data }: { data: NbaData }) {
             aria-hidden="true"
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
-            className="absolute inset-0 h-full w-full fill-none stroke-court-line"
+            className="absolute inset-0 h-full w-full fill-none stroke-white"
             strokeWidth="0.5"
           >
             <rect x="3" y="3" width="94" height="94" />

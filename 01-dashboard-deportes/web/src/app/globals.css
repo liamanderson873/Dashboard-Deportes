@@ -161,13 +161,11 @@ body {
   );
 }
 .nba-court {
-  background-color: var(--court);
+  background-color: #c99a62;
   background-image: repeating-linear-gradient(
     90deg,
-    transparent,
-    transparent 39px,
-    rgb(133 85 44 / 8%) 39px,
-    rgb(133 85 44 / 8%) 40px
+    #c99a62 0 40px,
+    #bf8f58 40px 80px
   );
 }
 button,
@@ -341,6 +339,11 @@ summary {
 .stat-card-featured {
   border-top: 3px solid var(--accent);
   padding-top: 18px;
+}
+/* Team rows on game cards: club stripe on the left, like a broadcast plate. */
+.team-line {
+  border-left: 4px solid var(--club, var(--border-strong));
+  padding-left: 10px;
 }
 .match-card {
   box-shadow: 0 3px 12px color-mix(in srgb, var(--ink) 3%, transparent);
@@ -999,6 +1002,24 @@ select {
   .standings-grid {
     grid-template-columns:
       2rem minmax(0, 1fr) 2.5rem repeat(5, 2.25rem) 3rem 6rem 8rem;
+  }
+}
+/* NBA standings: same plates, ten columns (V%, Net and Pace appear with width). */
+.nba-standings-grid {
+  display: grid;
+  align-items: center;
+  column-gap: 8px;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 2rem 2rem 3.5rem;
+}
+@media (min-width: 768px) {
+  .nba-standings-grid {
+    grid-template-columns: 2rem minmax(0, 1fr) 2.5rem 2.25rem 2.25rem 3.5rem 3.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .nba-standings-grid {
+    grid-template-columns:
+      2rem minmax(0, 1fr) 2.5rem 2.25rem 2.25rem 3.5rem repeat(4, 4rem);
   }
 }
 .standings-head {

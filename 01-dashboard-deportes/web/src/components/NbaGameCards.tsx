@@ -10,6 +10,7 @@ import {
   orderedNbaGames,
   nbaToday,
 } from "@/lib/nba";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { Badge, button, control } from "./NbaShared";
 
 export function NbaGameCards({
@@ -143,7 +144,14 @@ export function NbaGameCards({
                 ].map(([teamObject, points], i) => {
                   const t = teamObject as NbaTeam | undefined;
                   return (
-                    <div key={i} className="my-2 flex items-center gap-3">
+                    <div
+                      key={i}
+                      data-team-line
+                      style={clubStripeVars(
+                        clubColor("nba", { id: t?.id, name: t?.name }),
+                      )}
+                      className="team-line my-2 flex items-center gap-3"
+                    >
                       <Badge team={t} />
                       <span className="min-w-0 flex-1 text-sm font-semibold">
                         {t?.name ?? "Equipo pendiente"}
