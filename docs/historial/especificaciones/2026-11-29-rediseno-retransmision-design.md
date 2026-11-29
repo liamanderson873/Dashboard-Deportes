@@ -117,7 +117,7 @@ Esta conversión debe vivir en un módulo puro con tests (penalti a 11 m, espejo
   - Fuera o bloqueado: discontinua.
 - El punto de disparo crece con la raíz del xG.
 - Filtros: todos, goles, a puerta, fuera o bloqueados. Se mantienen los filtros que ya existan (partido, periodo).
-- Se elimina la vista "Densidad de tiros" junto con `shot-density.ts` y sus tests (decidido por el usuario).
+- Se elimina la vista "Densidad de tiros" del mapa de fútbol (decidido por el usuario). `shot-density.ts` se conserva porque lo usa el mapa NBA.
 - Al pasar el ratón o con el foco, la línea se engrosa. Al seleccionar un tiro, el resto se atenúa.
 - Cada tiro es enfocable con teclado (Enter o espacio para seleccionar) y tiene etiqueta accesible ("Minuto 8: Gol"). Tabla alternativa con los mismos tiros.
 
@@ -151,7 +151,7 @@ Cabecera, navegación y sistema en todas. Primero las que el usuario ve más:
 
 La navegación conserva lo aprobado en la limpieza anterior: barra inferior en móvil, menú Explorar, sin "Explora más".
 
-Despliegue (mi decisión): todo el rediseño va en una rama y se publica de una vez. Los tokens se renombran al empezar (por ejemplo, `--ink` pasa a ser texto sobre panel y deja de ser el fondo oscuro de la cabecera), se elimina el tema claro actual y se actualiza `design-tokens.test.ts`. No se mantienen los dos sistemas a la vez.
+Despliegue (mi decisión): todo el rediseño va en una rama y se publica de una vez. Los tokens conservan sus nombres y cambian de valor. La raíz pasa a grafito y los paneles blancos (`.bg-card`, `.rotulo`) redefinen los tokens de texto en su ámbito, como ya hace `.analysis-panel`. Se elimina el tema claro actual y se actualiza `design-tokens.test.ts`. No se mantienen los dos sistemas a la vez.
 
 ## Verificación
 
