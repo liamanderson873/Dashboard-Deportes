@@ -45,7 +45,7 @@ Todos los comandos se ejecutan en `01-dashboard-deportes/web`.
 
 ---
 
-### Tarea 1: geometría del tiro
+### Task 1: geometría del tiro
 
 **Archivos:**
 - Crear: `src/lib/shot-geometry.ts`
@@ -102,7 +102,7 @@ it("labels wide shots", () =>
 - [ ] **Paso 4:** ejecutar el mismo comando. Resultado esperado: PASS.
 - [ ] **Paso 5:** hacer commit con `feat: add verified football shot geometry`.
 
-### Tarea 2: cámara de la repetición
+### Task 2: cámara de la repetición
 
 **Archivos:**
 - Crear: `src/lib/shot-camera.ts`
@@ -153,7 +153,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar el mismo comando. Resultado esperado: PASS.
 - [ ] **Paso 5:** hacer commit con `feat: add shooter-perspective camera for shot replays`.
 
-### Tarea 3: ampliar el parser de tiros
+### Task 3: ampliar el parser de tiros
 
 **Archivos:**
 - Modificar: `src/lib/football-events.ts` (`FootballShot` y `footballShots`)
@@ -173,7 +173,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar `npx vitest run src/lib/football-events.test.ts` y `npm run typecheck`. Resultado esperado: PASS.
 - [ ] **Paso 5:** hacer commit con `feat: expose goal-mouth and block points on football shots`.
 
-### Tarea 4: colores de club y de competición
+### Task 4: colores de club y de competición
 
 **Archivos:**
 - Crear: `src/lib/club-colors.ts`
@@ -217,7 +217,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar el mismo comando. Resultado esperado: PASS.
 - [ ] **Paso 5:** hacer commit con `feat: add club and competition colour lookup`.
 
-### Tarea 5: tokens grafito y tipografía Saira
+### Task 5: tokens grafito y tipografía Saira
 
 **Archivos:**
 - Modificar: `src/app/globals.css` (`:root`, `:root:has([data-sport="nba"])`, `.analysis-panel` y `body`)
@@ -262,7 +262,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar `npm test`, `npm run lint` y `npm run typecheck`. Resultado esperado: todo en verde.
 - [ ] **Paso 5:** hacer commit con `feat: switch to graphite broadcast palette and Saira`.
 
-### Tarea 6: piezas de retransmisión y cabeceras
+### Task 6: piezas de retransmisión y cabeceras
 
 **Archivos:**
 - Crear: `src/components/ScoreBug.tsx` y `src/components/LowerThird.tsx`
@@ -299,7 +299,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar `npm test`. Resultado esperado: PASS. A 375 px, la cabecera no desborda.
 - [ ] **Paso 5:** hacer commit con `feat: add broadcast score bug, lower third and headers`.
 
-### Tarea 7: clasificación en rótulos
+### Task 7: clasificación en rótulos
 
 **Archivos:**
 - Modificar: `src/components/StandingsTable.tsx`, `FormDots.tsx` y `PointsBar.tsx`
@@ -327,7 +327,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar `npm test`. Resultado esperado: PASS. Hacer capturas de `/pd/2026` a 375 y 1440 px.
 - [ ] **Paso 5:** hacer commit con `feat: broadcast standings rows with club colours`.
 
-### Tarea 8: mapa de tiros sobre campo real
+### Task 8: mapa de tiros sobre campo real
 
 **Archivos:**
 - Crear: `src/components/FootballPitch.tsx`, el SVG de media pista sin datos.
@@ -381,7 +381,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar `npm test`. Resultado esperado: PASS. En `/pd/2026/jugador/2332` (Yassir Zabiri), los 12 goles terminan dentro de la portería.
 - [ ] **Paso 5:** hacer commit con `feat: real-pitch football shot map with shot lines`.
 
-### Tarea 9: repetición en perspectiva
+### Task 9: repetición en perspectiva
 
 **Archivos:**
 - Crear: `src/components/ShotReplay.tsx`.
@@ -448,7 +448,7 @@ it("starts and ends the arc on its endpoints", () => {
   - A 375 px, el panel queda debajo del campo.
 - [ ] **Paso 5:** hacer commit con `feat: shooter-perspective shot replay`.
 
-### Tarea 10: centro de partido
+### Task 10: centro de partido
 
 **Archivos:**
 - Modificar: `src/components/MatchCentre.tsx` y `src/app/[competition]/[season]/partido/[matchId]/page.tsx`.
@@ -473,7 +473,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 4:** ejecutar `npm test`. Resultado esperado: PASS. Abrir un partido con mapa a 375 y 1440 px.
 - [ ] **Paso 5:** hacer commit con `feat: broadcast match centre with two-team shot map`.
 
-### Tarea 11: tablas de Estadísticas y Jugadores
+### Task 11: tablas de Estadísticas y Jugadores
 
 **Archivos:**
 - Modificar: `StatisticsResults.tsx`, `PlayerTable.tsx`, `PlayerWorkbench.tsx`, `ScorersTable.tsx`, `SquadList.tsx`, `TeamPlayerStats.tsx` y `TableToolbar.tsx`.
@@ -494,7 +494,7 @@ it("starts and ends the arc on its endpoints", () => {
   - La tabla hace scroll dentro de su contenedor.
 - [ ] **Paso 5:** hacer commit con `feat: broadcast styling for statistics and player tables`.
 
-### Tarea 12: NBA
+### Task 12: NBA
 
 **Archivos:**
 - Modificar: `NbaShotMap.tsx`, `NbaStandings.tsx`, `NbaGameCards.tsx`, `NbaPage.tsx` y `NbaProfile.tsx`, y el CSS de `.nba-court`.
@@ -517,7 +517,7 @@ it("starts and ends the arc on its endpoints", () => {
 - [ ] **Paso 3:** ejecutar `npm test`. Resultado esperado: PASS. Capturas de `/nba` y de un perfil NBA a 375 y 1440 px.
 - [ ] **Paso 4:** hacer commit con `feat: broadcast styling for NBA pages and court`.
 
-### Tarea 13: resto de páginas y revisión final
+### Task 13: resto de páginas y revisión final
 
 **Archivos:**
 - Modificar solo lo necesario de: `MatchList.tsx`, `UpcomingMatchCards.tsx`, `TeamMatchList.tsx`, `CompareTable.tsx`, `CompareForm.tsx`, `PersonalPage.tsx`, `acerca/page.tsx`, `KpiStrip.tsx`, `StatGrid.tsx`, `SportScene.tsx` y `PrimaryNav.tsx`.
