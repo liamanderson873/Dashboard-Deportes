@@ -1,81 +1,195 @@
 "use client";
 import Link from "next/link";
-import { densityBins } from "@/lib/shot-density";
 import { useState } from "react";
 import type { FootballShot } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
+import { distanceMetres, shotPath, type ShotPath } from "@/lib/shot-geometry";
+import { FootballPitch } from "./FootballPitch";
+const LABELS: Record<string, string> = {
+  goal: "Gol",
+  save: "Parado",
+  miss: "Fuera",
+  block: "Bloqueado",
+  post: "Al poste",
+};
 export const shotOutcome = (s: FootballShot) =>
-  s.ownGoal
-    ? "Autogol"
-    : ({
-        goal: "Gol",
-        save: "Parado",
-        miss: "Fuera",
-        block: "Bloqueado",
-        post: "Al poste",
-      }[s.outcome] ?? "Sin clasificar");
+  s.ownGoal ? "Autogol" : (LABELS[s.outcome] ?? "Sin clasificar");
 export type MappedShot = FootballShot & {
   playerName: string;
   playerHref?: string;
   matchHref?: string;
   matchLabel: string;
   matchId: number;
+  rival?: string | null;
+  venue?: "Casa" | "Fuera" | null;
 };
+export type Side = { name: string; color: string | null };
+type Kind = "goal" | "target" | "off";
+// Gol; a puerta sin gol (parado o poste); fuera o bloqueado. null: no se dibuja.
+const kindOf = (s: FootballShot): Kind | null =>
+  s.ownGoal || !(s.outcome in LABELS)
+    ? null
+    : s.outcome === "goal"
+      ? "goal"
+      : s.outcome === "save" || s.outcome === "post"
+        ? "target"
+        : "off";
+const FILTERS = [
+  { value: "", label: "Todos", kinds: ["goal", "target", "off"] },
+  { value: "Gol", label: "Goles", kinds: ["goal"] },
+  { value: "A puerta", label: "A puerta", kinds: ["goal", "target"] },
+  { value: "Fuera", label: "Fuera o bloqueados", kinds: ["off"] },
+] as const;
+const matches = (value: string, s: FootballShot) => {
+  const f = FILTERS.find((x) => x.value === value);
+  if (!f || !f.value) return true;
+  const k = kindOf(s);
+  return k !== null && (f.kinds as readonly Kind[]).includes(k);
+};
+// Los tiros de más de 40 m quedan fuera de la media pista dibujada; siguen en la tabla.
+const PITCH_DEPTH = 40;
+const TARGET = "#ffd35a";
+const OUTLINE = "#173d1f";
 const input =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
+const keyOf = (s: MappedShot) => `${s.matchId}:${s.key}`;
+const radius = (s: FootballShot) => 0.6 + 1.6 * Math.sqrt(s.xg ?? 0.05);
+
+function ShotMark({
+  shot,
+  path,
+  kind,
+  selected,
+  dimmed,
+  onSelect,
+}: {
+  shot: MappedShot;
+  path: ShotPath;
+  kind: Kind;
+  selected: boolean;
+  dimmed: boolean;
+  onSelect: () => void;
+}) {
+  const { start, end } = path;
+  const colour = kind === "target" ? TARGET : "#ffffff";
+  const width = (kind === "goal" ? 0.4 : 0.3) * (selected ? 2 : 1);
+  const r = radius(shot);
+  const label = `Minuto ${shot.minute}: ${shotOutcome(shot)}`;
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      aria-label={label}
+      opacity={dimmed ? 0.25 : undefined}
+      className="pitch-shot"
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+    >
+      <title>{`${label}. xG ${fmt(shot.xg, 2)}`}</title>
+      {end && (
+        <line
+          x1={start.x}
+          y1={start.d}
+          x2={end.x}
+          y2={Math.max(end.d, 0.6)}
+          stroke={colour}
+          strokeOpacity={kind === "off" ? 0.75 : 1}
+          strokeWidth={width}
+          strokeLinecap="round"
+          strokeDasharray={kind === "off" ? "1 .7" : undefined}
+        />
+      )}
+      {end && kind !== "off" && (
+        <circle
+          cx={end.x}
+          cy={Math.max(end.d, 0.6)}
+          r=".5"
+          fill={kind === "goal" ? "#ffffff" : "none"}
+          stroke={colour}
+          strokeWidth=".2"
+        />
+      )}
+      <circle
+        cx={start.x}
+        cy={start.d}
+        r={r}
+        fill={colour}
+        fillOpacity={kind === "off" ? 0.55 : 1}
+        stroke={OUTLINE}
+        strokeWidth=".15"
+      />
+      <circle
+        className="shot-ring"
+        cx={start.x}
+        cy={start.d}
+        r={r + 0.7}
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth=".3"
+      />
+      {/* Zona táctil invisible: radio 5 m ≈ 45 px de diámetro a 375 px; más pequeña con ratón (CSS). */}
+      <circle
+        className="shot-hit"
+        cx={start.x}
+        cy={start.d}
+        r="5"
+        fill="transparent"
+      />
+    </g>
+  );
+}
+
 export function FootballShotMap({
   shots,
   coverage,
 }: {
   shots: MappedShot[];
   coverage: string;
+  // Colores por equipo y selector de lado: tarea 10.
+  sides?: { home: Side; away: Side };
 }) {
-  const [view, setView] = useState("shots");
   const [outcome, setOutcome] = useState(""),
     [selected, setSelected] = useState("");
-  const outcomes = [...new Set(shots.map(shotOutcome))];
-  const effectiveOutcome = outcomes.includes(outcome) ? outcome : "";
-  const visible = shots.filter(
-    (s) => !effectiveOutcome || shotOutcome(s) === effectiveOutcome,
-  );
-  const bins = densityBins(visible, 5, {
-      minX: 0,
-      maxX: 100,
-      minY: 0,
-      maxY: 100,
-    }),
-    maxCount = Math.max(1, ...bins.map((b) => b.count));
-  const active = visible.find((s) => `${s.matchId}:${s.key}` === selected);
+  // Un filtro sin tiros en la selección actual (p. ej. al cambiar de partido) vuelve a "Todos".
+  const effectiveOutcome = shots.some(
+    (s) => outcome && matches(outcome, s),
+  )
+    ? outcome
+    : "";
+  const visible = shots.filter((s) => matches(effectiveOutcome, s));
+  const drawn = visible
+    .flatMap((s) => {
+      const kind = kindOf(s),
+        path = shotPath(s);
+      return kind && path.start.d <= PITCH_DEPTH ? [{ s, kind, path }] : [];
+    })
+    // Los de más xG debajo, para que los puntos pequeños sigan siendo pulsables.
+    .sort((a, b) => (b.s.xg ?? 0) - (a.s.xg ?? 0));
+  const active = visible.find((s) => keyOf(s) === selected) ?? null;
+  const activeKey = active ? selected : "";
+  const metres = (s: MappedShot) => distanceMetres(shotPath(s).start);
   const describe = (s: MappedShot) =>
-    `${s.playerName} · ${s.matchLabel} · ${s.minute}′ · ${shotOutcome(s)} · xG ${fmt(s.xg, 2)}`;
+    `${s.playerName} · ${s.matchLabel} · ${s.minute}′ · ${shotOutcome(s)} · xG ${fmt(s.xg, 2)} · ${fmt(metres(s), 1)} m`;
   return (
     <div className="analysis-panel rounded-panel border border-border p-4 sm:p-5">
-      <div className="analysis-heading">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">Lectura espacial</p>
-          <h3 className="display mt-1 text-xl font-bold">
+          <h3 className="display text-xl font-bold">
             Dónde se generan las ocasiones
           </h3>
+          <p className="mt-1 text-sm text-muted">
+            {coverage}
+            <span className="mt-1 block font-semibold text-fg">
+              {visible.length} tiros localizados
+            </span>
+          </p>
         </div>
-        <label className="flex flex-col gap-1 text-sm">
-          Vista del mapa
-          <select
-            className={input}
-            value={view}
-            onChange={(e) => setView(e.target.value)}
-          >
-            <option value="shots">Tiros individuales</option>
-            <option value="density">Densidad de tiros</option>
-          </select>
-        </label>
-      </div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <p className="text-sm text-muted">
-          {coverage}
-          <span className="mt-1 block font-semibold text-fg">
-            {visible.length} tiros localizados
-          </span>
-        </p>
         <label className="flex flex-col gap-1 text-sm">
           Resultado del tiro
           <select
@@ -83,119 +197,73 @@ export function FootballShotMap({
             value={effectiveOutcome}
             onChange={(e) => setOutcome(e.target.value)}
           >
-            <option value="">Todos los resultados</option>
-            {outcomes.map((o) => (
-              <option key={o}>{o}</option>
+            {FILTERS.map((f) => (
+              <option key={f.value} value={f.value}>
+                {f.label}
+              </option>
             ))}
           </select>
         </label>
       </div>
       {visible.length > 0 ? (
         <>
-          <svg
-            role="group"
-            aria-label={`Mapa de ${visible.length} tiros; detalles en el selector y la tabla`}
-            viewBox="-4 -4 108 78"
-            className="max-h-[480px] w-full rounded-control bg-accent-soft"
+          <div
+            className="mx-auto max-w-3xl"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSelected("");
+            }}
           >
-            <title>Posiciones originales de los tiros</title>
-            <g stroke="var(--accent)" strokeWidth=".4" fill="none">
-              <rect width="100" height="70" />
-              <path d="M50 0v70 M0 15h16v40H0 M100 15H84v40h16 M0 25h5v20H0 M100 25h-5v20h5" />
-              <circle cx="50" cy="35" r="9" />
-            </g>
-            {view === "density"
-              ? bins.map((b) => (
-                  <rect
-                    key={`${b.x}:${b.y}`}
-                    x={b.x}
-                    y={b.y * 0.7}
-                    width={b.width}
-                    height={b.height * 0.7}
-                    fill="var(--accent)"
-                    opacity={0.15 + (0.75 * b.count) / maxCount}
-                  >
-                    <title>{b.count} tiros en esta celda</title>
-                  </rect>
-                ))
-              : visible.map((s) => {
-                  const key = `${s.matchId}:${s.key}`,
-                    goal = s.outcome === "goal" && !s.ownGoal;
-                  return (
-                    <g
-                      key={key}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={describe(s)}
-                      aria-pressed={selected === key}
-                      onClick={() => setSelected(key)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setSelected(key);
-                        }
-                      }}
-                      className="cursor-pointer focus:outline-2 focus:outline-accent"
-                    >
-                      <circle
-                        cx={s.x}
-                        cy={s.y * 0.7}
-                        r="3"
-                        fill="transparent"
-                      />
-                      {goal ? (
-                        <rect
-                          x={s.x - 1.4}
-                          y={s.y * 0.7 - 1.4}
-                          width="2.8"
-                          height="2.8"
-                          fill="var(--accent)"
-                          stroke="var(--fg)"
-                          strokeWidth={selected === key ? 0.7 : 0.2}
-                        />
-                      ) : (
-                        <circle
-                          cx={s.x}
-                          cy={s.y * 0.7}
-                          r={s.xg === null ? 1 : 1 + Math.sqrt(s.xg) * 1.8}
-                          fill={s.home ? "var(--fg)" : "var(--loss)"}
-                          fillOpacity=".75"
-                          stroke={
-                            selected === key ? "var(--accent)" : "var(--card)"
-                          }
-                          strokeWidth={selected === key ? 0.8 : 0.3}
-                        />
-                      )}
-                      <title>{describe(s)}</title>
-                    </g>
-                  );
-                })}
-          </svg>
-          {view === "density" && (
-            <p className="density-legend mt-3">
-              <span>Menos</span>
-              <i aria-hidden="true" />
-              <span>Más · máximo {maxCount} tiros/celda</span>
-            </p>
-          )}
-          <p className="mt-3 text-xs text-subtle">
-            {view === "density"
-              ? "Densidad = frecuencia de tiros por celda, no probabilidad de gol ni porcentaje de acierto. "
-              : "■ Gol · ● Otros tiros. Tinta: local · Rojo: visitante. Tamaño del círculo según xG; los goles usan un cuadrado fijo."}
-          </p>
+            <FootballPitch
+              ariaLabel={`Mapa de ${drawn.length} tiros sobre media pista; detalles en el selector y la tabla`}
+            >
+              {drawn.map(({ s, kind, path }) => (
+                <ShotMark
+                  key={keyOf(s)}
+                  shot={s}
+                  path={path}
+                  kind={kind}
+                  selected={activeKey === keyOf(s)}
+                  dimmed={activeKey !== "" && activeKey !== keyOf(s)}
+                  onSelect={() =>
+                    setSelected(activeKey === keyOf(s) ? "" : keyOf(s))
+                  }
+                />
+              ))}
+            </FootballPitch>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+            <li className="flex items-center gap-2">
+              <svg aria-hidden="true" viewBox="0 0 26 8" className="h-2 w-6">
+                <line x1="1" y1="4" x2="21" y2="4" stroke="#ffffff" strokeWidth="1.6" />
+                <circle cx="22" cy="4" r="2.5" fill="#ffffff" />
+              </svg>
+              Gol
+            </li>
+            <li className="flex items-center gap-2">
+              <svg aria-hidden="true" viewBox="0 0 26 8" className="h-2 w-6">
+                <line x1="1" y1="4" x2="20" y2="4" stroke={TARGET} strokeWidth="1.6" />
+                <circle cx="22" cy="4" r="2.2" fill="none" stroke={TARGET} strokeWidth="1" />
+              </svg>
+              Parado o al poste
+            </li>
+            <li className="flex items-center gap-2">
+              <svg aria-hidden="true" viewBox="0 0 26 8" className="h-2 w-6">
+                <line x1="1" y1="4" x2="25" y2="4" stroke="#ffffff" strokeOpacity=".75" strokeWidth="1.6" strokeDasharray="4 3" />
+              </svg>
+              Fuera o bloqueado
+            </li>
+            <li>El tamaño del punto indica el xG del tiro</li>
+          </ul>
           <label className="mt-4 flex flex-col gap-1 text-sm">
             Explorar un tiro
             <select
               className={input}
-              value={active ? selected : ""}
+              value={activeKey}
               onChange={(e) => setSelected(e.target.value)}
             >
               <option value="">Selecciona un punto o un tiro</option>
               {visible.map((s) => (
-                <option
-                  key={`${s.matchId}:${s.key}`}
-                  value={`${s.matchId}:${s.key}`}
-                >
+                <option key={keyOf(s)} value={keyOf(s)}>
                   {describe(s)}
                 </option>
               ))}
@@ -205,8 +273,22 @@ export function FootballShotMap({
             {active ? (
               <>
                 {describe(active)}
-                {active.playerHref && <Link className="entity-link ml-3 inline-flex min-h-11 items-center" href={active.playerHref}>Ver ficha de {active.playerName}</Link>}
-                {active.matchHref && <Link className="entity-link ml-3 inline-flex min-h-11 items-center" href={active.matchHref}>Ver partido</Link>}
+                {active.playerHref && (
+                  <Link
+                    className="entity-link ml-3 inline-flex min-h-11 items-center"
+                    href={active.playerHref}
+                  >
+                    Ver ficha de {active.playerName}
+                  </Link>
+                )}
+                {active.matchHref && (
+                  <Link
+                    className="entity-link ml-3 inline-flex min-h-11 items-center"
+                    href={active.matchHref}
+                  >
+                    Ver partido
+                  </Link>
+                )}
                 <span className="mt-1 block text-subtle">
                   {active.xg === null
                     ? "xG no disponible"
@@ -214,7 +296,7 @@ export function FootballShotMap({
                 </span>
               </>
             ) : (
-              "Pulsa un punto o usa el selector para ver su detalle."
+              "Pulsa un punto o usa el selector para ver su detalle. Escape quita la selección."
             )}
           </p>
         </>
@@ -225,13 +307,15 @@ export function FootballShotMap({
         </p>
       )}
       <p className="mt-3 text-xs text-subtle">
-        Coordenadas originales del proveedor, sin unificar la dirección de
-        ataque. Se excluyen las tandas de penaltis. El mapa puede ser parcial y
-        no sustituye al marcador ni al total de tiros.
+        Posiciones del proveedor pasadas a metros y orientadas hacia la
+        portería atacada. No se dibujan los tiros sin clasificar ni los lejanos
+        a más de 40 m, que sí figuran en la tabla. Se excluyen las tandas de
+        penaltis. El mapa puede ser parcial y no sustituye al marcador ni al
+        total de tiros.
       </p>
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer py-3 font-semibold">
-          Ver tabla de tiros ({visible.length})
+          Ver tiros en tabla
         </summary>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -241,12 +325,12 @@ export function FootballShotMap({
             <thead>
               <tr>
                 {[
-                  "Partido",
-                  "Jugador",
                   "Minuto",
+                  "Jugador",
+                  "Partido",
                   "Resultado",
                   "xG",
-                  "Origen xG",
+                  "Distancia (m)",
                 ].map((h) => (
                   <th className="p-2" key={h}>
                     {h}
@@ -256,24 +340,29 @@ export function FootballShotMap({
             </thead>
             <tbody>
               {visible.map((s) => (
-                <tr
-                  key={`${s.matchId}:${s.key}`}
-                  className="border-t border-border"
-                >
-                  <td className="p-2">{s.matchHref?<Link className="entity-link" href={s.matchHref}>{s.matchLabel}</Link>:s.matchLabel}</td>
-                  <td className="p-2">{s.playerHref?<Link className="entity-link" href={s.playerHref}>{s.playerName}</Link>:s.playerName}</td>
+                <tr key={keyOf(s)} className="border-t border-border">
                   <td className="p-2">{s.minute}′</td>
+                  <td className="p-2">
+                    {s.playerHref ? (
+                      <Link className="entity-link" href={s.playerHref}>
+                        {s.playerName}
+                      </Link>
+                    ) : (
+                      s.playerName
+                    )}
+                  </td>
+                  <td className="p-2">
+                    {s.matchHref ? (
+                      <Link className="entity-link" href={s.matchHref}>
+                        {s.matchLabel}
+                      </Link>
+                    ) : (
+                      s.matchLabel
+                    )}
+                  </td>
                   <td className="p-2">{shotOutcome(s)}</td>
                   <td className="num p-2">{fmt(s.xg, 2)}</td>
-                  <td className="p-2">
-                    {s.xg === null
-                      ? "—"
-                      : s.estimated === true
-                        ? "Estimado"
-                        : s.estimated === false
-                          ? "Proveedor"
-                          : "No indicado"}
-                  </td>
+                  <td className="num p-2">{fmt(metres(s), 1)}</td>
                 </tr>
               ))}
             </tbody>

@@ -608,6 +608,28 @@ summary {
   border-radius: 8px;
   background: linear-gradient(90deg, transparent, var(--accent));
 }
+/* Mapa de tiros sobre media pista: anillo blanco en el tiro enfocado o elegido. */
+.pitch-shot {
+  cursor: pointer;
+  outline: none;
+}
+.pitch-shot .shot-ring {
+  opacity: 0;
+}
+.pitch-shot:focus-visible .shot-ring,
+.pitch-shot[aria-pressed="true"] .shot-ring {
+  opacity: 1;
+}
+@media (pointer: fine) {
+  .pitch-shot .shot-hit {
+    r: 2.2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pitch-shot {
+    transition: opacity 0.15s ease;
+  }
+}
 .probability-track {
   height: 7px;
   overflow: hidden;

@@ -6,6 +6,7 @@ import { FootballShotMap } from "./FootballShotMap";
 import { FootballPlayerActivity } from "./FootballPlayerActivity";
 import { FootballMatchStats } from "./FootballMatchStats";
 import type { FootballActivity } from "@/lib/football-events";
+import type { MappedShot } from "./FootballShotMap";
 beforeAll(() => {
   globalThis.ResizeObserver = class {
     observe() {}
@@ -139,4 +140,100 @@ it("links passing chart selection to the player match filter", async () => {
   expect(
     (screen.getByLabelText("Filtrar por partido") as HTMLSelectElement).value,
   ).toBe("100");
+});
+
+const mapped = (over: Partial<MappedShot> & { key: string }): MappedShot => ({
+  ...activity[5].shots[0],
+  matchId: 105,
+  playerName: "P",
+  matchLabel: "A · B",
+  ...over,
+});
+const pair = [
+  mapped({ key: "g", outcome: "goal", minute: "12", gm: { y: 50, z: 10 } }),
+  mapped({
+    key: "m",
+    outcome: "miss",
+    minute: "40",
+    x: 20,
+    y: 30,
+    gm: { y: 60, z: 20 },
+  }),
+];
+
+it("draws each located shot on the pitch with its line to where it went", () => {
+  render(<FootballShotMap shots={pair} coverage="1/1" />);
+  const svg = screen.getByRole("group", { name: /Mapa de 2 tiros/ });
+  expect(within(svg).getAllByRole("button")).toHaveLength(2);
+  const goal = within(svg).getByRole("button", { name: "Minuto 12: Gol" });
+  const miss = within(svg).getByRole("button", { name: "Minuto 40: Fuera" });
+  expect(goal.querySelector("line")?.getAttribute("stroke")).toBe("#ffffff");
+  expect(miss.querySelector("line")?.hasAttribute("stroke-dasharray")).toBe(
+    true,
+  );
+  expect(screen.queryByText("Densidad de tiros")).toBeNull();
+});
+
+it("selects a shot with Enter and dims the rest; Escape clears it", async () => {
+  const user = userEvent.setup();
+  render(<FootballShotMap shots={pair} coverage="1/1" />);
+  const goal = screen.getByRole("button", { name: "Minuto 12: Gol" });
+  goal.focus();
+  await user.keyboard("{Enter}");
+  expect(goal.getAttribute("aria-pressed")).toBe("true");
+  expect(
+    screen
+      .getByRole("button", { name: "Minuto 40: Fuera" })
+      .getAttribute("opacity"),
+  ).toBe("0.25");
+  await user.keyboard("{Escape}");
+  expect(goal.getAttribute("aria-pressed")).toBe("false");
+});
+
+it("filters the pitch to goals only", async () => {
+  const user = userEvent.setup();
+  render(<FootballShotMap shots={pair} coverage="1/1" />);
+  await user.selectOptions(screen.getByLabelText("Resultado del tiro"), "Goles");
+  const svg = screen.getByRole("group", { name: /Mapa de 1 tiros/ });
+  expect(within(svg).getAllByRole("button")).toHaveLength(1);
+});
+
+it("shows the coverage text and no pitch when there are no shots", () => {
+  const { container } = render(
+    <FootballShotMap shots={[]} coverage="0/3 partidos" />,
+  );
+  expect(container.querySelector("svg")).toBeNull();
+  expect(screen.getByText(/0\/3 partidos/)).toBeTruthy();
+});
+
+it("lists an unclassified shot in the table but not on the pitch", () => {
+  render(
+    <FootballShotMap
+      shots={[...pair, mapped({ key: "u", outcome: "unknown", minute: "77" })]}
+      coverage="1/1"
+    />,
+  );
+  const svg = screen.getByRole("group", { name: /Mapa de 2 tiros/ });
+  expect(within(svg).queryByRole("button", { name: /Minuto 77/ })).toBeNull();
+  const table = screen.getByRole("table", {
+    name: "Detalle de los tiros localizados",
+  });
+  expect(within(table).getByText("77′")).toBeTruthy();
+});
+
+it("leaves own goals out of the player's shot map", async () => {
+  const user = userEvent.setup();
+  const withOwn = activity.map((r, i) =>
+    i === 5
+      ? {
+          ...r,
+          shots: [...r.shots, { ...r.shots[0], key: "1", ownGoal: true }],
+        }
+      : r,
+  );
+  render(
+    <FootballPlayerActivity activity={withOwn} name="Jugador" base="/pd/2026" />,
+  );
+  await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
+  expect(screen.getByText("1 tiros localizados")).toBeTruthy();
 });

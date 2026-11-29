@@ -4,7 +4,7 @@ import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";
 import type { FootballActivity } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
-import { FootballShotMap } from "./FootballShotMap";
+import { FootballShotMap, type MappedShot } from "./FootballShotMap";
 const control =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
 export function FootballPlayerActivity({
@@ -23,14 +23,20 @@ export function FootballPlayerActivity({
   );
   const recent = limit === "all" ? activity : activity.slice(0, Number(limit));
   const selected = recent.filter((r) => !match || String(r.matchId) === match);
-  const shots = selected.flatMap((r) =>
-    r.shots.map((s) => ({
-      ...s,
-      playerName: name,
-      matchHref: `${base}/partido/${r.matchId}`,
-      matchId: r.matchId,
-      matchLabel: `${r.home} · ${r.away} (${r.date.slice(0, 10)})`,
-    })),
+  // Los autogoles no son tiros del jugador: fuera del mapa. El lado del tiro
+  // (s.home) dice si su equipo jugaba en casa y, por tanto, quién era el rival.
+  const shots: MappedShot[] = selected.flatMap((r) =>
+    r.shots
+      .filter((s) => !s.ownGoal)
+      .map((s) => ({
+        ...s,
+        playerName: name,
+        matchHref: `${base}/partido/${r.matchId}`,
+        matchId: r.matchId,
+        matchLabel: `${r.home} · ${r.away} (${r.date.slice(0, 10)})`,
+        rival: s.home ? r.away : r.home,
+        venue: s.home ? "Casa" : "Fuera",
+      })),
   );
   const chart = [...selected].reverse(),
     max = Math.max(
