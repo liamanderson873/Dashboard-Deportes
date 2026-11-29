@@ -57,7 +57,7 @@ export function CompareForm({
       <TeamSelect name="b" label={es.compare.form.teamB} teams={teams} value={b} />
       <button
         type="submit"
-        className="min-h-11 rounded-control bg-accent px-6 text-sm font-semibold text-white transition-colors duration-150 hover:bg-fg"
+        className="min-h-11 rounded-control bg-accent px-6 text-sm font-semibold text-on-accent transition-colors duration-150 hover:bg-fg"
       >
         {es.compare.form.submit}
       </button>

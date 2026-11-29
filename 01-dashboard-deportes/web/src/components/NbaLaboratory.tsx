@@ -292,7 +292,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"
-                className={`${button} !border-accent !bg-accent !text-white`}
+                className={`${button} !border-accent !bg-accent !text-on-accent`}
                 disabled={busy}
                 onClick={recalculate}
               >

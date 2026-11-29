@@ -12,7 +12,11 @@ const baseTokens = css.match(/:root \{([^}]+)\}/)![1];
 const nbaTokens = css.match(
   /:root:has\(\[data-sport="nba"\]\) \{([^}]+)\}/,
 )![1];
-const panelTokens = css.match(/\.bg-card, \.rotulo \{([^}]+)\}/)![1];
+const panelRule = css.match(
+  /:is\(([^)]*)\):where\(:not\(\.analysis-panel \*\)\) \{([^}]+)\}/,
+)!;
+const panelSelectors = panelRule[1];
+const panelTokens = panelRule[2];
 
 // A token is a hex colour or var(--x, #hex); the hex fallback is what renders
 // when the page sets no club colour.
@@ -51,6 +55,35 @@ const TEXT_PAIRS: [string, string][] = [
 // Text inside white panels (.bg-card, .rotulo), which redefine the text tokens.
 const PANEL_TEXT = ["fg", "muted", "subtle", "accent"];
 const PANEL_BG = ["card", "surface-2", "accent-soft"];
+
+// Text on a filled accent (bg-accent text-on-accent), page and white panels.
+it("test_text_on_accent_fill_meets_wcag_aa_contrast", () => {
+  for (const theme of ["football", "nba"]) {
+    expect(
+      contrast(token("on-accent", theme), token("accent", theme)),
+      `page on-accent on accent (${theme})`,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(panelToken("on-accent", theme), panelToken("accent", theme)),
+      `panel on-accent on accent (${theme})`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+// Every surface that paints var(--card) must sit in the single scope rule, and
+// the rule must not apply inside the dark .analysis-panel.
+it("test_white_surfaces_share_one_scope_rule_and_skip_analysis_panel", () => {
+  for (const sel of [
+    ".bg-card",
+    ".rotulo",
+    ".evolution-chart",
+    ".selection-card",
+    ".chart-legend-button",
+    ".explore-dialog",
+  ])
+    expect(panelSelectors, sel).toContain(sel);
+  expect(css.match(/--on-accent: #ffffff/g)).toHaveLength(1);
+});
 
 // White letters on filled chips and buttons.
 const WHITE_ON = ["win", "draw", "loss"];

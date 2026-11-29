@@ -20,6 +20,7 @@
   --loss: #d23a3a;
   --zone-bottom: #d23a3a;
   --ink: #0f1113;
+  --on-accent: #121418;
   --on-ink: #f2f3f5;
   --on-ink-muted: #b4bac3;
   --hero-art: #80bf98;
@@ -34,10 +35,27 @@
   --accent-soft: #2e2320;
 }
 
-/* White panels redefine the text tokens so utilities such as text-muted stay
-   readable inside them. --club-ink is set by the page only when the club
+/* White surfaces redefine the text tokens so utilities such as text-muted stay
+   readable inside them. Covers bg-card, the label plate and the surfaces this
+   file paints white itself. Inside .analysis-panel --card is dark, so those
+   keep the dark-panel tokens. --club-ink is set by the page only when the club
    colour reads on white. */
-.bg-card, .rotulo {
+:is(
+    .bg-card,
+    .rotulo,
+    .tool-nav a,
+    .table-toolbar,
+    .table-footnote,
+    .ranking-card,
+    .evolution-chart,
+    .statistics-controls,
+    .statistics-empty,
+    .statistics-unit,
+    .chart-legend-button,
+    .selection-card,
+    .filter-summary > span,
+    .explore-dialog
+  ):where(:not(.analysis-panel *)) {
   --fg: #121418;
   --muted: #5c6470;
   --subtle: #5c6470;
@@ -46,30 +64,7 @@
   --surface-2: #f1f2f4;
   --accent-soft: #e9ebef;
   --accent: var(--club-ink, #121418);
-  color: var(--fg);
-}
-
-/* White surfaces painted by this file rather than by a bg-card class. */
-.tool-nav a,
-.table-toolbar,
-.table-footnote,
-.ranking-card,
-.evolution-chart,
-.statistics-controls,
-.statistics-empty,
-.statistics-unit,
-.chart-legend-button,
-.selection-card,
-.filter-summary > span,
-.explore-dialog {
-  --fg: #121418;
-  --muted: #5c6470;
-  --subtle: #5c6470;
-  --border: #d9dce1;
-  --border-strong: #b4bac3;
-  --surface-2: #f1f2f4;
-  --accent-soft: #e9ebef;
-  --accent: var(--club-ink, #121418);
+  --on-accent: #ffffff;
   color: var(--fg);
 }
 
@@ -89,6 +84,7 @@
   --color-loss: var(--loss);
   --color-zone-bottom: var(--zone-bottom);
   --color-ink: var(--ink);
+  --color-on-accent: var(--on-accent);
   --color-on-ink: var(--on-ink);
   --color-on-ink-muted: var(--on-ink-muted);
   --color-court: var(--court);
