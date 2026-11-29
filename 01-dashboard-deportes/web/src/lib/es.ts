@@ -280,6 +280,11 @@ export const es = {
       D: "empate",
       L: "derrota",
     },
+    bars: {
+      W: "Victoria",
+      D: "Empate",
+      L: "Derrota",
+    },
     letters: {
       W: "V",
       D: "E",

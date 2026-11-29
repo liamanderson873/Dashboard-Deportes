@@ -89,18 +89,18 @@ describe("clubVars", () => {
       "--on-accent": "#121418",
     });
   });
-  it("omits --club-ink when the colour does not read on white", () => {
+  it("resets --club-ink when the colour does not read on white", () => {
     const vars = clubVars("#d4a72c");
     expect(vars["--club"]).toBe("#d4a72c");
     expect(vars["--accent"]).toBe("#d4a72c");
-    expect(vars).not.toHaveProperty("--club-ink");
+    expect(vars["--club-ink"]).toBe("initial");
     expect(vars["--on-accent"]).toBe("#121418");
   });
   it("uses dark text on a light accent", () => {
     expect(clubVars("#6cabdd")["--on-accent"]).toBe("#121418");
     expect(clubVars("#ff4b44")["--on-accent"]).toBe("#121418");
   });
-  it("returns nothing without a colour", () => {
-    expect(clubVars(null)).toEqual({});
+  it("resets the club vars without a colour", () => {
+    expect(clubVars(null)).toEqual({ "--club": "initial", "--club-ink": "initial" });
   });
 });

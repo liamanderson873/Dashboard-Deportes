@@ -75,10 +75,11 @@ export type ClubVars = CSSProperties & Record<`--${string}`, string>;
 /**
  * The only way pages and components set club styling. --accent takes the club
  * colour only when it reads on graphite, --club-ink only when it reads on
- * white, and --on-accent is whichever text colour contrasts more with --accent.
+ * white (otherwise it resets, so nested rows do not inherit a neighbour's),
+ * and --on-accent is whichever text colour contrasts more with --accent.
  */
 export function clubVars(color: string | null): ClubVars {
-  if (!color) return {};
+  if (!color) return { "--club": "initial", "--club-ink": "initial" };
   const accent = readableOn(color, GRAPHITE) ? color : LIGHT_TEXT;
   const onAccent =
     contrastRatio(DARK_TEXT, accent) >= contrastRatio(WHITE, accent)
@@ -86,7 +87,7 @@ export function clubVars(color: string | null): ClubVars {
       : WHITE;
   return {
     "--club": color,
-    ...(readableOn(color, WHITE) ? { "--club-ink": color } : {}),
+    "--club-ink": readableOn(color, WHITE) ? color : "initial",
     "--accent": accent,
     "--on-accent": onAccent,
   };

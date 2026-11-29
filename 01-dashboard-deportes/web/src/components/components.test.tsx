@@ -81,11 +81,23 @@ const rows = (n: number) => Array.from({ length: n }, (_, i) => row(i + 1));
 describe("components", () => {
   test("test_form_dots_has_spanish_aria_label_and_letters", () => {
     const html = renderToStaticMarkup(<FormDots form={["W", "D", "L"]} />);
-    expect(html).toContain('role="img"');
     expect(html).toContain("victoria");
-    expect(html).toMatch(/>V</);
-    expect(html).toMatch(/>E</);
-    expect(html.match(/>D</g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Victoria"');
+    expect(html).toContain('aria-label="Empate"');
+    expect(html).toContain('aria-label="Derrota"');
+    expect(html.match(/role="img"/g)).toHaveLength(3);
+  });
+
+  test("standings_row_carries_the_club_colour", () => {
+    const html = renderToStaticMarkup(
+      <StandingsTable
+        slug="pd"
+        season={2024}
+        rows={[row(1, { teamId: 81, team: "FC Barcelona", shortName: "Barça" })]}
+      />,
+    );
+    expect(html).toContain("--club:#a50044");
+    expect(html).toContain("rotulo");
   });
 
   test("test_team_crest_without_url_shows_the_abbreviation", () => {
@@ -98,13 +110,13 @@ describe("components", () => {
 
   test("test_standings_table_has_caption_headers_and_one_row_per_team", () => {
     const html = renderToStaticMarkup(<StandingsTable slug="pd" season={2024} rows={rows(3)} />);
-    expect(html).toContain("<caption");
-    expect(html).toContain("sr-only");
+    expect(html).toContain('role="table"');
+    expect(html).toContain('aria-label="Clasificación');
     for (const h of ["#", "Equipo", "PJ", "DG", "Forma", "Puntos"]) {
       expect(html).toContain(`>${h}<`);
     }
-    const body = html.slice(html.indexOf("<tbody>"));
-    expect(body.match(/<tr/g)).toHaveLength(3);
+    const body = html.slice(html.lastIndexOf('role="rowgroup"'));
+    expect(body.match(/role="row"/g)).toHaveLength(3);
   });
 
   test("test_standings_table_marks_zones_in_big_tables", () => {

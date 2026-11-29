@@ -939,6 +939,60 @@ select {
   }
 }
 
+/* Standings: a header and one rotulo per club share the same grid. Columns are
+   listed per breakpoint because the hidden ones leave the flow. */
+.standings-grid {
+  display: grid;
+  align-items: center;
+  column-gap: 8px;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 2rem 3rem;
+}
+@media (min-width: 768px) {
+  .standings-grid {
+    grid-template-columns: 2rem minmax(0, 1fr) 2.5rem 3rem 6rem 5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .standings-grid {
+    grid-template-columns:
+      2rem minmax(0, 1fr) 2.5rem repeat(5, 2.25rem) 3rem 6rem 8rem;
+  }
+}
+.standings-head {
+  margin-inline: 14px;
+  padding: 0 14px 4px 20px;
+}
+.standings-row {
+  position: relative;
+  min-height: 48px;
+  padding: 4px 14px;
+}
+/* Whole row is the link: the anchor stretches over the rotulo. The cell must
+   not carry the counter-skew, or it would become the containing block. */
+.rotulo > .row-link-cell {
+  transform: none;
+}
+.row-link-cell a {
+  display: block;
+  min-height: 44px;
+  align-content: center;
+}
+.row-link-cell a > * {
+  transform: skewX(8deg);
+}
+.row-link-cell a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row-link-cell a:focus-visible {
+  outline: none;
+}
+.row-link-cell a:focus-visible::after {
+  outline: 3px solid var(--fg);
+  outline-offset: -3px;
+}
+
 /* Score bug: competition, the two clubs with their stripes and the score,
    then the status. Segments wrap on phones instead of overflowing. */
 .score-bug {
