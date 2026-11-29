@@ -218,6 +218,36 @@ it("does not dim the pitch when the chosen shot is not drawn", async () => {
   ).toBe(false);
 });
 
+it("opens the shooter-perspective replay for a drawn shot and returns focus on close", async () => {
+  const user = userEvent.setup();
+  render(
+    <FootballShotMap
+      shots={[{ ...pair[0], rival: "Elche", venue: "Fuera" }, pair[1]]}
+      coverage="1/1"
+    />,
+  );
+  const goal = screen.getByRole("button", { name: "Minuto 12: Gol" });
+  await user.click(goal);
+  const title = screen.getByRole("heading", { name: "Gol, minuto 12" });
+  expect(document.activeElement).toBe(title);
+  expect(
+    screen.getByRole("region", { name: "Gol, minuto 12" }).textContent,
+  ).toContain("Elche, fuera");
+  await user.click(screen.getByRole("button", { name: "Cerrar repetición" }));
+  expect(screen.queryByRole("heading", { name: "Gol, minuto 12" })).toBeNull();
+  expect(goal.getAttribute("aria-pressed")).toBe("false");
+  expect(document.activeElement).toBe(goal);
+});
+
+it("does not open a replay for a shot without an end point", async () => {
+  const user = userEvent.setup();
+  render(
+    <FootballShotMap shots={[mapped({ key: "n", minute: "5" })]} coverage="1/1" />,
+  );
+  await user.click(screen.getByRole("button", { name: "Minuto 5: Gol" }));
+  expect(screen.queryByRole("button", { name: "Repetir tiro" })).toBeNull();
+});
+
 it("filters the pitch to goals only", async () => {
   const user = userEvent.setup();
   render(<FootballShotMap shots={pair} coverage="1/1" />);

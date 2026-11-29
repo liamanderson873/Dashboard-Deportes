@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FootballShot } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
 import { distanceMetres, shotPath, type ShotPath } from "@/lib/shot-geometry";
 import { FootballPitch } from "./FootballPitch";
+import { ShotReplay } from "./ShotReplay";
 const LABELS: Record<string, string> = {
   goal: "Gol",
   save: "Parado",
@@ -81,6 +82,7 @@ function ShotMark({
       tabIndex={0}
       aria-pressed={selected}
       aria-label={label}
+      data-shot-key={keyOf(shot)}
       opacity={dimmed ? 0.25 : undefined}
       className="pitch-shot"
       onClick={onSelect}
@@ -191,13 +193,27 @@ export function FootballShotMap({
     .sort((a, b) => (b.s.xg ?? 0) - (a.s.xg ?? 0));
   const active = visible.find((s) => keyOf(s) === selected) ?? null;
   const activeKey = active ? selected : "";
+  const replayable = active !== null && shotPath(active).end !== null;
+  const root = useRef<HTMLDivElement>(null);
+  // Al cerrar la repetición el foco vuelve al tiro del campo, o al selector si no está dibujado.
+  const closeReplay = () => {
+    const key = activeKey;
+    setSelected("");
+    const mark = root.current?.querySelector<SVGGElement>(
+      `[data-shot-key=${JSON.stringify(key)}]`,
+    );
+    (mark ?? root.current?.querySelector<HTMLSelectElement>("[data-shot-picker]"))?.focus();
+  };
   // Solo se atenúa el resto si el tiro elegido está dibujado en el campo.
   const dimKey = drawn.some(({ s }) => keyOf(s) === activeKey) ? activeKey : "";
   const metres = (s: MappedShot) => distanceMetres(shotPath(s).start);
   const describe = (s: MappedShot) =>
     `${s.playerName} · ${s.matchLabel} · ${s.minute}′ · ${shotOutcome(s)} · xG ${fmt(s.xg, 2)} · ${fmt(metres(s), 1)} m`;
   return (
-    <div className="analysis-panel rounded-panel border border-border p-4 sm:p-5">
+    <div
+      ref={root}
+      className="analysis-panel rounded-panel border border-border p-4 sm:p-5"
+    >
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="display text-xl font-bold">
@@ -227,29 +243,47 @@ export function FootballShotMap({
       </div>
       {visible.length > 0 ? (
         <>
-          <div
-            className="mx-auto max-w-3xl"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setSelected("");
-            }}
-          >
-            <FootballPitch
-              ariaLabel={`Mapa de ${drawn.length} tiros sobre media pista; detalles en el selector y la tabla`}
+          {/* En pantallas anchas la repetición va al lado del campo; en móvil, debajo. */}
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div
+              className="mx-auto w-full max-w-3xl"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setSelected("");
+              }}
             >
-              {drawn.map(({ s, kind, path }) => (
-                <ShotMark
-                  key={keyOf(s)}
-                  shot={s}
-                  path={path}
-                  kind={kind}
-                  selected={activeKey === keyOf(s)}
-                  dimmed={dimKey !== "" && dimKey !== keyOf(s)}
-                  onSelect={() =>
-                    setSelected(activeKey === keyOf(s) ? "" : keyOf(s))
-                  }
-                />
-              ))}
-            </FootballPitch>
+              <FootballPitch
+                ariaLabel={`Mapa de ${drawn.length} tiros sobre media pista; detalles en el selector y la tabla`}
+              >
+                {drawn.map(({ s, kind, path }) => (
+                  <ShotMark
+                    key={keyOf(s)}
+                    shot={s}
+                    path={path}
+                    kind={kind}
+                    selected={activeKey === keyOf(s)}
+                    dimmed={dimKey !== "" && dimKey !== keyOf(s)}
+                    onSelect={() =>
+                      setSelected(activeKey === keyOf(s) ? "" : keyOf(s))
+                    }
+                  />
+                ))}
+              </FootballPitch>
+            </div>
+            {active && replayable ? (
+              <ShotReplay
+                key={activeKey}
+                shot={active}
+                rival={active.rival ?? null}
+                venue={active.venue ?? null}
+                onClose={closeReplay}
+              />
+            ) : (
+              <p className="hidden rounded-control border border-border p-4 text-sm text-muted lg:block">
+                {active
+                  ? "Este tiro no tiene datos de trayectoria para verlo desde la posición del jugador."
+                  : "Pulsa un tiro del campo para verlo desde la posición del jugador."}
+              </p>
+            )}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
             <li className="flex items-center gap-2">
@@ -277,6 +311,7 @@ export function FootballShotMap({
           <label className="mt-4 flex flex-col gap-1 text-sm">
             Explorar un tiro
             <select
+              data-shot-picker=""
               className={input}
               value={activeKey}
               onChange={(e) => setSelected(e.target.value)}
