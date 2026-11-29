@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useRef, useState } from "react";
 import type { PlayerData } from "@/lib/player-analytics";
@@ -16,8 +17,10 @@ export function LineupPitch({
   data,
   state,
   update,
+  base,
 }: {
   data: PlayerData;
+  base?: string;
   state: PersonalState;
   update: (fn: (state: PersonalState) => PersonalState) => void;
 }) {
@@ -129,6 +132,7 @@ export function LineupPitch({
             );
           }}
         />
+        {selected && base && data.players.some(p=>p.id===selected) && <Link className="entity-link mt-3 flex min-h-11 items-center text-sm font-semibold text-accent" href={`${base}/jugador/${selected}`}>Ver ficha de {data.players.find(p=>p.id===selected)!.name}</Link>}
         {selected && (
           <button
             type="button"

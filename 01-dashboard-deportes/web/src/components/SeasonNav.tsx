@@ -1,3 +1,4 @@
+import {StatisticsContextLink} from "./StatisticsContextLink";
 import Link from "next/link";
 import { formatSeason } from "@/lib/competitions";
 import { es } from "@/lib/es";
@@ -17,6 +18,7 @@ export function SeasonNav({
   section?: SectionId;
   hrefFor?: (season: number) => string;
 }) {
+  const Destination = section === "estadisticas" ? StatisticsContextLink : Link;
   return (
     <nav aria-label={es.nav.seasons} className="min-w-0 max-w-full shrink-0">
       <ul className="scroll-row m-0 inline-flex max-w-full list-none gap-0.5 rounded-control border border-border bg-card p-0.5">
@@ -24,7 +26,7 @@ export function SeasonNav({
           const isActive = s === active;
           return (
             <li key={s} className="shrink-0">
-              <Link
+              <Destination
                 href={hrefFor ? hrefFor(s) : sectionHref(slug, s, section)}
                 aria-current={isActive ? "page" : undefined}
                 className={`num inline-flex h-10 items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
@@ -34,7 +36,7 @@ export function SeasonNav({
                 }`}
               >
                 {formatSeason(s)}
-              </Link>
+              </Destination>
             </li>
           );
         })}

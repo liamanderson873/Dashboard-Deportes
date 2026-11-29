@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useRef, useState } from "react";
 import { type NbaData } from "@/lib/nba";
@@ -40,10 +41,10 @@ export function NbaFollowing({ data }: { data: NbaData }) {
               key={t.id}
               className="flex items-center justify-between gap-3 rounded-control border border-border p-3"
             >
-              <span className="flex min-w-0 items-center gap-3 text-sm font-medium">
+              <Link href={`/nba/${data.season}/equipo/${t.id}`} className="entity-link flex min-w-0 items-center gap-3 text-sm font-medium">
                 <Badge team={t} />
                 {t.name}
-              </span>
+              </Link>
               <NbaStar id={t.id} name={t.name} kind="teams" />
             </div>
           ))}
@@ -181,6 +182,7 @@ export function NbaLineup({ data }: { data: NbaData }) {
             )
           }
         />
+        {state.five[slot] && data.players.some(p=>p.id===state.five[slot]) && <Link className="entity-link mt-3 flex min-h-11 items-center text-sm text-accent" href={`/nba/${data.season}/jugador/${state.five[slot]}`}>Ver ficha de {data.players.find(p=>p.id===state.five[slot])?.name}</Link>}
         {state.five[slot] && (
           <button
             className="mt-3 min-h-11 text-sm font-semibold text-loss"

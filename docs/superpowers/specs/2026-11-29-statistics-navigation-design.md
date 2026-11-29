@@ -1,6 +1,6 @@
 # Estadísticas y navegación de entidades en Marcador
 
-Estado: propuesta para aprobación. Fecha: 2026-11-29.
+Estado: aprobado por el usuario («adelante»). Fecha: 2026-11-29.
 
 ## Intención
 
@@ -11,7 +11,7 @@ El usuario encuentra nombres de jugadores sin acceso a sus fichas y una sección
 1. Ampliar Jugadores para incluir todos los rankings: menor cambio, pero mezcla la búsqueda de personas con la exploración estadística.
 2. Crear Estadísticas: rankings por categoría, separados del directorio de jugadores. Recomendado por facilitar descubrimiento y admitir rankings de equipos.
 
-Se desarrolla la segunda opción como propuesta; «continúa» permite concretarla, pero este documento aún requiere aprobación antes del código. Conservar Next.js, PostgreSQL, componentes y paletas existentes es decisión del implementador.
+Se desarrolla la segunda opción, aprobada por el usuario. Conservar Next.js, PostgreSQL, componentes y paletas existentes es decisión del implementador.
 
 ## Alcance
 

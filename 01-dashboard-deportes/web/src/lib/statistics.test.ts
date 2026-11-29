@@ -30,6 +30,7 @@ it("weights pass accuracy by attempts, averages possession, and keeps xG origins
   expect(teamRanking([],data.teams,observations,state("xg")).rows[0].value).toBe(1);
   expect(teamRanking([],data.teams,observations,state("xga")).rows[0].value).toBe(4);
   expect(teamRanking([],data.teams,observations,state("xg","estimated")).rows[0].covered).toBe(1);
+  expect(teamRanking([],data.teams,observations,state("xg")).rows[0].localId).toBeNull();
 });
 it("rejects external or cross-season return URLs and repairs invalid filters",()=>{
   expect(safeStatisticsReturn("https://evil.test/pd/2026/estadisticas","/pd/2026")).toBeNull();

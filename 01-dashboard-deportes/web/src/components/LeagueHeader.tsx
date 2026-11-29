@@ -8,6 +8,7 @@ import { PageTrail } from "./PageTrail";
 import { sectionHref } from "@/lib/sections";
 import { es } from "@/lib/es";
 import { SiteBand } from "./SiteBand";
+import { StatisticsReturn } from "./StatisticsReturn";
 
 /**
  * Shell of every league page: the ink band with the league tabs, the page
@@ -80,6 +81,7 @@ export function LeagueHeader({
         />
         <SectionNav slug={competition.slug} season={season} active={section} />
       </div>
+      <StatisticsReturn />
     </>
   );
 }

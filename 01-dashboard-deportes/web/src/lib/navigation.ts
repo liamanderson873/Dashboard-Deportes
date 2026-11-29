@@ -55,7 +55,7 @@ export function navigationDestinations(
           "Recorre los resultados de cada jornada",
           "/resultados",
         ],
-        ["Goleadores", "Quién lidera la tabla de goles", "/goleadores"],
+        ["Estadísticas", "Rankings de goles, asistencias, xG, tarjetas y equipos", "/estadisticas"],
         [
           "Comparar equipos",
           "Estadísticas de dos equipos frente a frente",

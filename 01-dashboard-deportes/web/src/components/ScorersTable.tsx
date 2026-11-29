@@ -24,11 +24,13 @@ export function ScorersTable({
   season,
   rows,
   caption = es.scorers.defaultCaption,
+  historical = false,
 }: {
   slug: string;
   season: number;
   rows: ScorerRow[];
   caption?: string;
+  historical?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState("goals");
@@ -38,12 +40,12 @@ export function ScorersTable({
     <section className="scorers-experience">
       <div className="ranking-podium" aria-label="Líderes goleadores de la liga">{rows.slice(0,3).map((r, index) => <div key={r.playerId} className={`ranking-card ${index === 0 ? "ranking-card-leader" : ""}`}>
         <div className="ranking-card-top"><span className="eyebrow">{r.rank === 1 ? "Liderato goleador" : `Puesto ${r.rank}`}</span>{r.team && <TeamCrest crest={r.team.crest} tla={r.team.tla} size={36} />}</div>
-        <p className="display text-xl font-bold">{r.player}</p><p className="mt-1 text-xs text-muted">{r.team?.shortName || r.team?.name || "Equipo no disponible"}</p>
+        <Link className="entity-link display text-xl font-bold" href={`/${slug}/${season}/jugadores?q=${encodeURIComponent(r.player)}&min=0`}>{r.player}<span className="block text-xs font-normal">Buscar ficha →</span></Link><p className="mt-1 text-xs text-muted">{r.team?.shortName || r.team?.name || "Equipo no disponible"}</p>
         <div className="ranking-card-value"><strong className="score">{r.goals}</strong><span>goles</span></div>
         <p className="text-xs text-muted">{r.assists === null ? "Asistencias sin dato" : `${r.assists} asistencias`} · {r.playedMatches ?? "—"} partidos</p>
       </div>)}</div>
     <div className="data-table-shell overflow-hidden rounded-panel border border-border bg-card">
-      <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar goleador o equipo" order={order} onOrder={setOrder} options={[{value:"goals",label:"Más goles"},{value:"assists",label:"Más asistencias"}]} count={visible.length} total={rows.length} />
+      <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar goleador o equipo" order={order} onOrder={setOrder} options={historical ? [{value:"goals",label:"Más goles"}] : [{value:"goals",label:"Más goles"},{value:"assists",label:"Más asistencias"}]} count={visible.length} total={rows.length} />
       <table className="w-full table-fixed border-collapse text-[0.875rem] md:table-auto">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface-2">
@@ -90,9 +92,7 @@ export function ScorersTable({
                   {r.rank}
                 </td>
                 <td className={`${TD} min-w-0`}>
-                  <span className="block truncate font-semibold text-fg">
-                    {r.player}
-                  </span>
+                  <Link className="entity-link block truncate font-semibold text-fg" href={`/${slug}/${season}/jugadores?q=${encodeURIComponent(r.player)}&min=0`}>{r.player}<span className="block text-xs font-normal">Buscar ficha →</span></Link>
                   {r.position ? (
                     <span className="block truncate text-xs text-subtle">
                       {positionLabel(r.position)}

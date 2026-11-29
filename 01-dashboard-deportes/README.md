@@ -16,12 +16,12 @@ La base de datos contiene:
   Ligue 1 (FL1).
 - Partidos con los goles al descanso.
 - Fichas de equipo y plantillas por temporada (`squad_members`).
-- Goleadores por temporada con líderes destacados, búsqueda y orden; acceso visible desde todas las secciones de fútbol.
+- Centro de Estadísticas: rankings de jugadores y equipos, goles, asistencias, tarjetas, xG y métricas disponibles, con filtros y cobertura. La URL de goleadores se conserva mediante redirección.
 - Estadísticas por partido: xG, tiros, córners, faltas y tarjetas.
 
 ## Ampliación individual y navegación
 
-La web separa **Liga**, **Partidos**, **Jugadores**, **Seguimiento** y **Mi once**. Bzzoiro Sports Data aporta actuaciones individuales, alineaciones, eventos y tiros en tablas `bsd_*`. Las vistas consultan PostgreSQL, sin peticiones externas al navegar. La importación de 2026-27, las correspondencias entre equipos, los cálculos por 90 y los límites conocidos están en la [guía de integración](../docs/futbol/datos-de-jugadores.md).
+La web separa **Liga**, **Partidos**, **Estadísticas**, **Jugadores** y **Mi espacio** (Seguimiento y Mi once). Bzzoiro Sports Data aporta actuaciones individuales, alineaciones, eventos y tiros en tablas `bsd_*`. Las vistas consultan PostgreSQL, sin peticiones externas al navegar. La importación de 2026-27, las correspondencias entre equipos, los cálculos por 90 y los límites conocidos están en la [guía de integración](../docs/futbol/datos-de-jugadores.md).
 
 ```powershell
 # Después de cargar los datos base y configurar BZZOIRO_API_KEY en .env

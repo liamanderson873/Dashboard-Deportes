@@ -1,4 +1,5 @@
 import { es } from "@/lib/es";
+import Link from "next/link";
 import type { SquadPlayer } from "@/lib/queries/team";
 import { ageOn, positionGroup, type PositionGroup } from "@/lib/team";
 import { nationalityLabel } from "@/lib/translate";
@@ -12,7 +13,7 @@ const ORDER: PositionGroup[] = [
 ];
 
 /** Squad split by lines (goalkeepers to forwards), one column per line on wide screens. */
-export function SquadList({ players, on }: { players: SquadPlayer[]; on: Date }) {
+export function SquadList({ players, on, base }: { players: SquadPlayer[]; on: Date; base?: string }) {
   return (
     <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {ORDER.map((group) => {
@@ -39,7 +40,7 @@ export function SquadList({ players, on }: { players: SquadPlayer[]; on: Date })
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[0.875rem] font-medium text-fg">
-                        {p.name}
+                        {base?<Link className="entity-link" href={`${base}/jugadores?q=${encodeURIComponent(p.name)}&min=0`}>{p.name}<span className="block text-xs font-normal text-subtle">Buscar ficha →</span></Link>:p.name}
                       </span>
                       <span className="block truncate text-xs text-subtle">
                         {nationalityLabel(p.nationality) ?? es.team.squad.missing}

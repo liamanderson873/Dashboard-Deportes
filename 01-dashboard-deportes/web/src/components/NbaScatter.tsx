@@ -456,7 +456,7 @@ export function NbaScatter({
         absoluto; los mínimos de partidos y minutos ayudan a evitar conclusiones
         con muestras pequeñas.
       </p>
-      <ScatterLeaders x={x} y={y} leaderX={leaderX} leaderY={leaderY} />
+      <ScatterLeaders season={data.season} x={x} y={y} leaderX={leaderX} leaderY={leaderY} />
       <ScatterTable
         data={data}
         rows={rows}

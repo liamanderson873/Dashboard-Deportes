@@ -5,17 +5,19 @@ import { densityBins } from "@/lib/shot-density";
 import { shotDifficulty } from "@/lib/nba-visuals";
 import { shotZone, shotZoneLabels, zoneSummary } from "@/lib/nba-trends";
 import { useState } from "react";
-import { type NbaShot, nbaFormat } from "@/lib/nba";
+import { type NbaShot, type NbaPlayer, nbaFormat } from "@/lib/nba";
 
 export function NbaShotMap({
   shots,
   total,
   recentGameIds,
   season,
+  players = [],
 }: {
   shots: NbaShot[];
   total: number;
   season?: number;
+  players?: NbaPlayer[];
   recentGameIds?: string[];
 }) {
   const [mode, setMode] = useState<"outcome" | "quality" | "density">(
@@ -342,6 +344,7 @@ export function NbaShotMap({
                   ? "No disponible"
                   : `${nbaFormat(selected.probability * 100)}%`}
               </p>
+              {season && players.some(p=>p.id===selected.playerId) && <Link className="entity-link inline-flex min-h-11 items-center text-sm" href={`/nba/${season}/jugador/${selected.playerId}`}>Ver ficha de {players.find(p=>p.id===selected.playerId)!.name}</Link>}
               {season && (
                 <Link
                   className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent"

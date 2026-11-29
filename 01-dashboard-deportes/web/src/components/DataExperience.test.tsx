@@ -44,7 +44,8 @@ it("sorts NBA player metrics with missing values last and reverses the sort", as
 it.each(["jugadores", "seguimiento", "mi-once", "partidos"] as const)("keeps scorers and comparison reachable from %s", (active) => {
   render(<SectionNav slug="pl" season={2025} active={active} />);
   const tools = within(screen.getByRole("navigation", { name: "Herramientas de fútbol" }));
-  expect(tools.getByRole("link", { name: "Goleadores" }).getAttribute("href")).toBe("/pl/2025/goleadores");
+  const primary = within(screen.getByRole("navigation", {name:"Secciones"}));
+  expect(primary.getByRole("link", { name: "Estadísticas" }).getAttribute("href")).toBe("/pl/2025/estadisticas");
   expect(tools.getByRole("link", { name: "Comparar jugadores" }).getAttribute("href")).toBe("/pl/2025/jugadores?tab=comparar");
 });
 

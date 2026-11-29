@@ -28,12 +28,14 @@ export function Comparison({
   per90,
   cohort,
   minimum,
+  base,
 }: {
   one: Aggregate;
   two: Aggregate;
   per90: boolean;
   cohort: Aggregate[];
   minimum: number;
+  base?: string;
 }) {
   const [group, setGroup] = useState("all");
   const groups: Record<string, Metric[]> = {
@@ -63,8 +65,8 @@ export function Comparison({
           <thead>
             <tr className="bg-surface-2">
               <th className="p-3">Estadística</th>
-              <th className="p-3">{one.player.name}</th>
-              <th className="p-3">{two.player.name}</th>
+              <th className="p-3">{base?<Link className="entity-link" href={`${base}/jugador/${one.player.id}`}>{one.player.name}</Link>:one.player.name}</th>
+              <th className="p-3">{base?<Link className="entity-link" href={`${base}/jugador/${two.player.id}`}>{two.player.name}</Link>:two.player.name}</th>
             </tr>
           </thead>
           <tbody>

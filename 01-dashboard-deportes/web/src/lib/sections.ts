@@ -1,8 +1,9 @@
-export type SectionId = "clasificacion" | "resultados" | "goleadores" | "comparar" | "jugadores" | "partidos" | "seguimiento" | "mi-once";
+export type SectionId = "estadisticas" | "clasificacion" | "resultados" | "goleadores" | "comparar" | "jugadores" | "partidos" | "seguimiento" | "mi-once";
 
 export const SECTIONS: readonly { id: SectionId; path: string }[] = [
   { id: "clasificacion", path: "" },
   { id: "resultados", path: "/resultados" },
+  { id: "estadisticas", path: "/estadisticas" },
   { id: "goleadores", path: "/goleadores" },
   { id: "comparar", path: "/comparar" },
   { id: "jugadores", path: "/jugadores" },
@@ -13,7 +14,9 @@ export const SECTIONS: readonly { id: SectionId; path: string }[] = [
 
 export function primarySection(section: SectionId | null) {
   if (section === 'resultados' || section === 'partidos') return 'partidos';
-  if (section === 'jugadores' || section === 'seguimiento' || section === 'mi-once') return section;
+  if (section === 'estadisticas' || section === 'goleadores') return 'estadisticas';
+  if (section === 'mi-once') return 'seguimiento';
+  if (section === 'jugadores' || section === 'seguimiento') return section;
   return 'liga';
 }
 

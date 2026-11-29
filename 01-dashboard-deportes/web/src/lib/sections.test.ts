@@ -16,7 +16,7 @@ describe("sections", () => {
   it("keeps tools independent and groups match details with matches", () => {
     for (const section of ['partidos', 'seguimiento', 'mi-once', 'jugadores'] as const) {
       expect(sectionHref('pd', 2026, section)).toBe(`/pd/2026/${section}`);
-      expect(primarySection(section)).toBe(section);
+      expect(primarySection(section)).toBe(section === "mi-once" ? "seguimiento" : section);
     }
     expect(primarySection('resultados')).toBe('partidos');
     expect(primarySection('comparar')).toBe('liga');

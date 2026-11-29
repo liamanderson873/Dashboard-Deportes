@@ -134,11 +134,13 @@ export function ScatterRuleBuilder({
 
 /** Leader of each axis in the filtered sample, plus how to read the chart. */
 export function ScatterLeaders({
+  season,
   x,
   y,
   leaderX,
   leaderY,
 }: {
+  season?: number;
   x: ScatterMetric;
   y: ScatterMetric;
   leaderX: ScatterPoint | undefined;
@@ -163,7 +165,7 @@ export function ScatterLeaders({
           <div className="stat-card bg-card p-4" key={i}>
             <p className="eyebrow">{String(label)} · muestra filtrada</p>
             <p className="display mt-3 text-xl font-bold">
-              {p?.player.name ?? "—"}
+              {p && season ? <Link className="entity-link" href={`/nba/${season}/jugador/${p.player.id}`}>{p.player.name}</Link> : p?.player.name ?? "—"}
             </p>
             <p className="num mt-2 text-accent">
               {p

@@ -301,9 +301,9 @@ export function NbaPlayers({
           ) : (
             <div className="analysis-panel rounded-panel border border-border p-4 sm:p-6">
               <div className="mb-6 grid grid-cols-2 gap-4">
-                <h2 className="display text-xl font-bold">{one.name}</h2>
+                <h2 className="display text-xl font-bold"><Link className="entity-link" href={`/nba/${data.season}/jugador/${one.id}`}>{one.name}</Link></h2>
                 <h2 className="display text-right text-xl font-bold">
-                  {two.name}
+                  <Link className="entity-link" href={`/nba/${data.season}/jugador/${two.id}`}>{two.name}</Link>
                 </h2>
               </div>
               <label className="mb-5 flex max-w-xs flex-col gap-2 text-xs">

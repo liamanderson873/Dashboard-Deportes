@@ -5,7 +5,7 @@ import { navigationDestinations } from "@/lib/navigation";
 export function ToolNav({ base, nba = false, current }: { base: string; nba?: boolean; current?: string }) {
   const labels = nba
     ? ["Comparar jugadores", "Mapa de jugadores", "Mi quinteto"]
-    : ["Goleadores", "Comparar equipos", "Comparar jugadores", "Resultados por jornada"];
+    : ["Comparar equipos", "Comparar jugadores", "Resultados por jornada"];
   return <nav aria-label={nba ? "Herramientas NBA" : "Herramientas de fútbol"} className="tool-nav">
     <span className="tool-nav-label">Explora más</span>
     <ul>{navigationDestinations(base, nba).filter(d => labels.includes(d.label)).map(d =>

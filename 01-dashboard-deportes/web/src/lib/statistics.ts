@@ -62,7 +62,7 @@ export function teamRanking(standings:StandingRow[],teams:PlayerTeam[],observati
       total=Math.max(total,matches.length);
     }
     if(value===null){missing++;return [];}
-    return [{id:t.id,name:t.name,value,localId:t.localId,teamIds:[],teamLabel:resultKeys[s.metric]?"Resultados de liga":"Análisis BSD",minutes:null,covered,matches:total}];
+    return [{id:t.id,name:t.name,value,localId:source?t.localId:null,teamIds:[],teamLabel:resultKeys[s.metric]?"Resultados de liga":"Análisis BSD",minutes:null,covered,matches:total}];
   });
   return {rows:ranked(rows,s.order),missing,eligible:candidates.length};
 }

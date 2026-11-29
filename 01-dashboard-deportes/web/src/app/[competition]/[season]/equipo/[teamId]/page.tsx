@@ -253,6 +253,7 @@ export default async function TeamPage({ params }: Props) {
           </p>
         ) : (
           <SquadList
+            base={`/${context.competition.slug}/${context.season}`}
             players={squad}
             on={new Date(Date.UTC(context.season, 8, 1))}
           />

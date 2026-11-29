@@ -336,6 +336,7 @@ export function PlayerWorkbench({
             <p role="status">{pe.samePlayer}</p>
           ) : (
             <Comparison
+              base={base}
               one={one}
               two={two}
               per90={per90}
@@ -413,7 +414,7 @@ export function PlayerWorkbench({
         </>
       )}
       {tab === "once" && (
-        <LineupPitch data={data} state={state} update={update} />
+        <LineupPitch base={base} data={data} state={state} update={update} />
       )}
     </>
   );

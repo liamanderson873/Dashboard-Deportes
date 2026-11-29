@@ -18,6 +18,7 @@ export const es = {
     clasificacion: "Clasificación",
     resultados: "Resultados",
     goleadores: "Goleadores",
+    estadisticas: "Estadísticas",
     comparar: "Comparador",
     jugadores: "Jugadores",
     partidos: "Partidos",

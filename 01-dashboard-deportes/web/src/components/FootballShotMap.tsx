@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { densityBins } from "@/lib/shot-density";
 import { useState } from "react";
 import type { FootballShot } from "@/lib/football-events";
@@ -15,6 +16,8 @@ export const shotOutcome = (s: FootballShot) =>
       }[s.outcome] ?? "Sin clasificar");
 export type MappedShot = FootballShot & {
   playerName: string;
+  playerHref?: string;
+  matchHref?: string;
   matchLabel: string;
   matchId: number;
 };
@@ -202,6 +205,8 @@ export function FootballShotMap({
             {active ? (
               <>
                 {describe(active)}
+                {active.playerHref && <Link className="entity-link ml-3 inline-flex min-h-11 items-center" href={active.playerHref}>Ver ficha de {active.playerName}</Link>}
+                {active.matchHref && <Link className="entity-link ml-3 inline-flex min-h-11 items-center" href={active.matchHref}>Ver partido</Link>}
                 <span className="mt-1 block text-subtle">
                   {active.xg === null
                     ? "xG no disponible"
@@ -255,8 +260,8 @@ export function FootballShotMap({
                   key={`${s.matchId}:${s.key}`}
                   className="border-t border-border"
                 >
-                  <td className="p-2">{s.matchLabel}</td>
-                  <td className="p-2">{s.playerName}</td>
+                  <td className="p-2">{s.matchHref?<Link className="entity-link" href={s.matchHref}>{s.matchLabel}</Link>:s.matchLabel}</td>
+                  <td className="p-2">{s.playerHref?<Link className="entity-link" href={s.playerHref}>{s.playerName}</Link>:s.playerName}</td>
                   <td className="p-2">{s.minute}′</td>
                   <td className="p-2">{shotOutcome(s)}</td>
                   <td className="num p-2">{fmt(s.xg, 2)}</td>

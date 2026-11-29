@@ -462,6 +462,7 @@ export async function NbaProfile({
       </div>
       <div id="ficha-tiros">
         <NbaShotMap
+          players={data.players}
           season={season}
           shots={shotData.shots}
           total={shotData.total}

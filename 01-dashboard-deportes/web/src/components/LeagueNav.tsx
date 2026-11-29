@@ -1,3 +1,4 @@
+import {StatisticsContextLink} from "./StatisticsContextLink";
 import Link from "next/link";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
 import { es } from "@/lib/es";
@@ -39,9 +40,10 @@ export function LeagueNav({
               </li>
             );
           }
+          const Destination = section === "estadisticas" ? StatisticsContextLink : Link;
           return (
             <li key={c.code} className="shrink-0">
-              <Link
+              <Destination
                 href={sectionHref(c.slug, target, section)}
                 aria-current={active ? "page" : undefined}
                 className={`${TAB} ${
@@ -51,7 +53,7 @@ export function LeagueNav({
                 }`}
               >
                 {c.name}
-              </Link>
+              </Destination>
             </li>
           );
         })}

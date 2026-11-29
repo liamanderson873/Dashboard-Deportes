@@ -160,6 +160,8 @@ export function MatchCentre({
             matchId: match.id,
             matchLabel: `${match.home} · ${match.away}`,
             playerName: playerName(s.playerId),
+            playerHref: data.players.some(p=>p.id===s.playerId)?`${base}/jugador/${s.playerId}`:undefined,
+            matchHref: `${base}/partido/${match.id}`,
           }))}
           coverage={
             allShots.length

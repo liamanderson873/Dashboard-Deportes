@@ -27,6 +27,7 @@ export function FootballPlayerActivity({
     r.shots.map((s) => ({
       ...s,
       playerName: name,
+      matchHref: `${base}/partido/${r.matchId}`,
       matchId: r.matchId,
       matchLabel: `${r.home} · ${r.away} (${r.date.slice(0, 10)})`,
     })),

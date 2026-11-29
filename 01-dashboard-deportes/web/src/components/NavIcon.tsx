@@ -1,4 +1,5 @@
 const paths = {
+  estadisticas: "M4 21V3m0 18h17M8 17v-5m5 5V7m5 10V4",
   modelos: "M4 3v18h17M8 16l4-5 4 2 5-8M16 5h5v5",
   liga: "M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v6m-4 2h8",
   partidos: "M4 5h16v16H4V5Zm4-3v6m8-6v6M4 11h16m-12 4h2m4 0h2m-8 3h2",
