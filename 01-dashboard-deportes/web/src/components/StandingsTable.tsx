@@ -14,8 +14,8 @@ import { TeamCrest } from "./TeamCrest";
 // 3px mark on the left edge of the position cell (inset shadow, so it does not
 // shift the column).
 const ZONE_MARK = {
-  top: "shadow-[inset_3px_0_0_var(--accent)]",
-  bottom: "shadow-[inset_3px_0_0_var(--zone-bottom)]",
+  top: "zone-mark zone-solid",
+  bottom: "zone-mark zone-danger",
 } as const;
 
 const TH = "text-[0.75rem] font-semibold text-muted";
@@ -150,17 +150,15 @@ export function StandingsLegend({ showZones }: { showZones: boolean }) {
       {showZones ? (
         <>
           <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-[3px] rounded-[1px] bg-accent"
-            />
+            <span aria-hidden="true" className="zone-chip">
+              <span className="zone-key zone-solid" />
+            </span>
             {es.standings.legendTop}
           </span>
           <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-[3px] rounded-[1px] bg-zone-bottom"
-            />
+            <span aria-hidden="true" className="zone-chip">
+              <span className="zone-key zone-danger" />
+            </span>
             {es.standings.legendBottom}
           </span>
         </>

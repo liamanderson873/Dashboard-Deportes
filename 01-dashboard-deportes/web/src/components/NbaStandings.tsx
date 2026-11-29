@@ -11,8 +11,8 @@ const LG = "hidden lg:block";
 const MD = "hidden md:block";
 // 3px mark on the left edge of the position cell: direct access or play-in.
 const ZONE_MARK = {
-  direct: "shadow-[inset_3px_0_0_var(--accent)]",
-  playin: "shadow-[inset_3px_0_0_var(--muted)]",
+  direct: "zone-mark zone-solid",
+  playin: "zone-mark zone-dashed",
 } as const;
 const ZONE_LABEL = { direct: "acceso directo", playin: "play-in" } as const;
 // [text, title, visibility, alignment]
@@ -96,11 +96,11 @@ export function NbaStandings({ data }: { data: NbaData }) {
         </div>
         <span className="inline-flex items-center gap-x-4 text-xs text-muted">
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="h-3.5 w-[3px] rounded-[1px] bg-accent" />
+            <span aria-hidden="true" className="zone-chip"><span className="zone-key zone-solid" /></span>
             1 a 6 acceso directo
           </span>
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="h-3.5 w-[3px] rounded-[1px] bg-muted" />
+            <span aria-hidden="true" className="zone-chip"><span className="zone-key zone-dashed" /></span>
             7 a 10 play-in
           </span>
         </span>

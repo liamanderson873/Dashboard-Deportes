@@ -1022,6 +1022,54 @@ select {
       2rem minmax(0, 1fr) 2.5rem 2.25rem 2.25rem 3.5rem repeat(4, 4rem);
   }
 }
+/* Zone marks: fixed colours that do not follow the club or the surface scope,
+   and different in shape (solid or dashed), so they never read as a second
+   club stripe and do not rely on colour alone. The legend draws the same
+   marks on a white chip. */
+.zone-mark {
+  position: relative;
+}
+.zone-mark::before,
+.zone-key {
+  content: "";
+  width: 3px;
+  background: var(--zone-fill);
+}
+.zone-mark::before {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+}
+.zone-key {
+  display: block;
+  height: 14px;
+}
+.zone-solid {
+  --zone-fill: #121418;
+}
+.zone-dashed {
+  --zone-fill: repeating-linear-gradient(
+    180deg,
+    #5c6470 0 4px,
+    transparent 4px 7px
+  );
+}
+.zone-danger {
+  --zone-fill: repeating-linear-gradient(
+    180deg,
+    #d23a3a 0 4px,
+    transparent 4px 7px
+  );
+}
+.zone-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: #ffffff;
+}
 .standings-head {
   margin-inline: 14px;
   padding: 0 14px 4px 20px;

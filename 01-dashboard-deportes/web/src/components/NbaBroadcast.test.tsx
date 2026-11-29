@@ -52,6 +52,36 @@ it("tints the key with the team colour at 35 percent", () => {
   expect(zone?.getAttribute("fill")).toContain("var(--club");
 });
 
+it("marks play-in and direct-access rows with fixed, shape-distinct marks", async () => {
+  const team = (id: number, w: number) => ({
+    id,
+    name: `Equipo ${id}`,
+    abbreviation: "XXX",
+    conference: "Este",
+    metrics: { w, l: 0, gp: w, w_pct: w / 100 },
+  });
+  const data = {
+    season: 2026,
+    seasons: [2026],
+    teams: Array.from({ length: 12 }, (_, i) => team(i + 1, 100 - i)),
+    players: [],
+    games: [],
+    models: {},
+    sources: [],
+    shotCount: 0,
+    playerGameCount: 0,
+  } as unknown as NbaData;
+  const { container } = render(<NbaStandings data={data} />);
+  const cells = (zone: string) =>
+    [...container.querySelectorAll(`[data-zone="${zone}"] > [role="cell"]:first-child`)];
+  expect(cells("direct")).toHaveLength(6);
+  expect(cells("playin")).toHaveLength(4);
+  for (const c of cells("direct")) expect(c.className).toContain("zone-solid");
+  for (const c of cells("playin")) expect(c.className).toContain("zone-dashed");
+  expect(container.innerHTML).not.toContain("var(--accent)");
+  expect(container.querySelectorAll(".zone-chip .zone-key")).toHaveLength(2);
+});
+
 it("renders NBA standings as club-coloured plates linking to each team", async () => {
   const lakers = 1610612747;
   const color = clubColor("nba", { id: lakers });

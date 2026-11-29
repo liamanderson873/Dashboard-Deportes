@@ -123,6 +123,10 @@ describe("components", () => {
     const html = renderToStaticMarkup(<StandingsTable slug="pd" season={2024} rows={rows(20)} />);
     expect(html.match(/data-zone="top"/g)).toHaveLength(4);
     expect(html.match(/data-zone="bottom"/g)).toHaveLength(3);
+    // Fixed marks, different in shape, never following --accent or the club.
+    expect(html.match(/zone-mark zone-solid/g)).toHaveLength(4);
+    expect(html.match(/zone-mark zone-danger/g)).toHaveLength(3);
+    expect(html).not.toContain("inset_3px_0_0_var(--accent)");
     // Zones are also named in text, not only by the coloured mark.
     expect(html.match(/\(zona alta\)/g)).toHaveLength(4);
     expect(html.match(/\(descenso\)/g)).toHaveLength(3);
