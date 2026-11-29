@@ -1,26 +1,14 @@
 import type { Metadata } from "next";
-import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
+import { Saira } from "next/font/google";
 import { es } from "@/lib/es";
 import Link from "next/link";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-// Narrow scoreboard figures and titles use the width axis (font-stretch 75%).
-const archivo = Archivo({
+// One family for everything; the width axis gives the condensed broadcast look.
+const saira = Saira({
   subsets: ["latin"],
   axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-saira",
   display: "swap",
 });
 
@@ -35,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${archivo.variable} ${jetbrainsMono.variable}`}
+      className={saira.variable}
     >
       <body>
         <a

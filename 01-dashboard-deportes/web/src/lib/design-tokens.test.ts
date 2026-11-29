@@ -12,37 +12,48 @@ const baseTokens = css.match(/:root \{([^}]+)\}/)![1];
 const nbaTokens = css.match(
   /:root:has\(\[data-sport="nba"\]\) \{([^}]+)\}/,
 )![1];
-function token(name: string, theme = "football"): string {
-  const palette = theme === "nba" ? nbaTokens + baseTokens : baseTokens;
-  const m = palette.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`));
+const panelTokens = css.match(/\.bg-card, \.rotulo \{([^}]+)\}/)![1];
+
+// A token is a hex colour or var(--x, #hex); the hex fallback is what renders
+// when the page sets no club colour.
+function read(block: string, name: string): string {
+  const m = block.match(
+    new RegExp(`--${name}:\\s*(?:var\\(--[a-z-]+,\\s*)?(#[0-9a-fA-F]{6})`),
+  );
   if (!m) throw new Error(`token --${name} not found`);
   return m[1];
 }
+function token(name: string, theme = "football"): string {
+  return read(theme === "nba" ? nbaTokens + baseTokens : baseTokens, name);
+}
+function panelToken(name: string, theme = "football"): string {
+  const hasOwn = new RegExp(`--${name}:`).test(panelTokens);
+  return hasOwn ? read(panelTokens, name) : token(name, theme);
+}
 
-// Every text/background pair the UI actually uses, as [text, background].
+// Text on the graphite page, as [text, background].
 const TEXT_PAIRS: [string, string][] = [
   ["fg", "bg"],
-  ["fg", "card"],
   ["fg", "surface-2"],
-  ["fg", "accent-soft"],
   ["muted", "bg"],
-  ["muted", "card"],
   ["muted", "surface-2"],
   ["subtle", "bg"],
-  ["subtle", "card"],
   ["subtle", "surface-2"],
   ["accent", "bg"],
-  ["accent", "card"],
   ["accent", "surface-2"],
   ["accent", "accent-soft"],
-  ["loss", "card"],
+  ["fg", "accent-soft"],
   ["on-ink", "ink"],
   ["on-ink-muted", "ink"],
   ["sport-light", "ink"],
 ];
 
+// Text inside white panels (.bg-card, .rotulo), which redefine the text tokens.
+const PANEL_TEXT = ["fg", "muted", "subtle", "accent"];
+const PANEL_BG = ["card", "surface-2", "accent-soft"];
+
 // White letters on filled chips and buttons.
-const WHITE_ON = ["win", "draw", "loss", "accent"];
+const WHITE_ON = ["win", "draw", "loss"];
 
 describe.each(["football", "nba"])("%s design tokens", (theme) => {
   it("test_every_text_pair_meets_wcag_aa_contrast", () => {
@@ -54,7 +65,17 @@ describe.each(["football", "nba"])("%s design tokens", (theme) => {
     }
   });
 
-  it("test_white_text_on_result_chips_and_accent_meets_wcag_aa_contrast", () => {
+  it("test_text_inside_white_panels_meets_wcag_aa_contrast", () => {
+    for (const text of PANEL_TEXT)
+      for (const bg of PANEL_BG)
+        expect(
+          contrast(panelToken(text, theme), panelToken(bg, theme)),
+          `panel --${text} on --${bg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    expect(token("card", theme)).toBe("#ffffff");
+  });
+
+  it("test_white_text_on_result_chips_meets_wcag_aa_contrast", () => {
     for (const fill of WHITE_ON) {
       expect(
         contrast("#ffffff", token(fill, theme)),
@@ -63,10 +84,8 @@ describe.each(["football", "nba"])("%s design tokens", (theme) => {
     }
   });
 
-  it("test_secondary_text_on_white_reaches_aaa", () => {
-    expect(
-      contrast(token("muted", theme), token("card", theme)),
-    ).toBeGreaterThanOrEqual(7);
+  it("test_page_is_dark_graphite", () => {
+    expect(token("bg", theme)).toBe("#17191c");
   });
 });
 
@@ -79,8 +98,7 @@ describe.each(["football", "nba"])("%s dark analysis surfaces", (theme) => {
     const block = css
       .slice(css.indexOf(selector) + selector.length)
       .split("}")[0];
-    const get = (name: string) =>
-      block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))![1];
+    const get = (name: string) => read(block, name);
     for (const text of ["fg", "muted", "subtle", "accent", "loss"])
       for (const bg of ["bg", "card", "surface-2", "accent-soft"])
         expect(

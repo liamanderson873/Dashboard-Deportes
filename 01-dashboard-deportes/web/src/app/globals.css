@@ -5,45 +5,72 @@
    for both palettes in design-tokens.test.ts. :has scopes the server-rendered
    route without waiting for JavaScript or changing personal browser state. */
 :root {
-  --bg: #f1f5f0;
+  --bg: #17191c;
   --card: #ffffff;
-  --surface-2: #e7eee7;
-  --border: #d1ddd3;
-  --border-strong: #a8bbae;
-  --fg: #122d24;
-  --muted: #40534b;
-  --subtle: #54685e;
-  --accent: #126344;
-  --accent-soft: #dceee2;
-  --win: #0d6b4c;
-  --draw: #646b66;
-  --loss: #b42318;
-  --zone-bottom: #b42318;
-  --ink: #082d25;
-  --on-ink: #f5faf4;
-  --on-ink-muted: #bfd3c7;
+  --surface-2: #202328;
+  --border: #2a2e34;
+  --border-strong: #3d424a;
+  --fg: #f2f3f5;
+  --muted: #9aa1ab;
+  --subtle: #9aa1ab;
+  --accent: var(--club, #ff4b44);
+  --accent-soft: #2e2224;
+  --win: #1a8748;
+  --draw: #6b717a;
+  --loss: #d23a3a;
+  --zone-bottom: #d23a3a;
+  --ink: #0f1113;
+  --on-ink: #f2f3f5;
+  --on-ink-muted: #b4bac3;
   --hero-art: #80bf98;
   --sport-light: #adf0b7;
   --court: #eed4aa;
   --court-line: #85552c;
 }
 
+/* The NBA keeps the graphite palette; only the fallback competition colour changes. */
 :root:has([data-sport="nba"]) {
-  --bg: #f6f2ed;
-  --card: #fffcf8;
-  --surface-2: #eee8df;
-  --border: #ddd4c8;
-  --border-strong: #b8aa9a;
-  --fg: #172434;
-  --muted: #435060;
-  --subtle: #5c626d;
-  --accent: #a24416;
-  --accent-soft: #f8e3d3;
-  --ink: #111f33;
-  --on-ink: #fff9f0;
-  --on-ink-muted: #c4cbd5;
-  --hero-art: #dd8b59;
-  --sport-light: #ffc08c;
+  --accent: var(--club, #ff5a36);
+  --accent-soft: #2e2320;
+}
+
+/* White panels redefine the text tokens so utilities such as text-muted stay
+   readable inside them. --club-ink is set by the page only when the club
+   colour reads on white. */
+.bg-card, .rotulo {
+  --fg: #121418;
+  --muted: #5c6470;
+  --subtle: #5c6470;
+  --border: #d9dce1;
+  --border-strong: #b4bac3;
+  --surface-2: #f1f2f4;
+  --accent-soft: #e9ebef;
+  --accent: var(--club-ink, #121418);
+  color: var(--fg);
+}
+
+/* White surfaces painted by this file rather than by a bg-card class. */
+.tool-nav a,
+.table-toolbar,
+.table-footnote,
+.ranking-card,
+.evolution-chart,
+.statistics-controls,
+.statistics-empty,
+.statistics-unit,
+.chart-legend-button,
+.selection-card,
+.filter-summary > span,
+.explore-dialog {
+  --fg: #121418;
+  --muted: #5c6470;
+  --subtle: #5c6470;
+  --border: #d9dce1;
+  --border-strong: #b4bac3;
+  --surface-2: #f1f2f4;
+  --accent-soft: #e9ebef;
+  --accent: var(--club-ink, #121418);
+  color: var(--fg);
 }
 
 @theme inline {
@@ -71,9 +98,9 @@
   --radius-panel: 12px;
   --radius-control: 8px;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-saira), system-ui, sans-serif;
+  --font-display: var(--font-saira), system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
 }
 
 html {
@@ -85,7 +112,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-saira), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -146,33 +173,35 @@ summary {
   cursor: pointer;
 }
 
-/* Tabular figures in Inter: table cells and inline numbers. */
+/* Tabular figures in Saira: table cells and inline numbers. */
 .num {
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-saira), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum", "cv11";
 }
 
-/* Scoreboard figures and display titles: narrow Archivo, heavy, tabular. */
+/* Scoreboard figures and display titles: Saira, heavy, tabular. */
 .score {
-  font-family: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
-  font-stretch: 75%;
+  font-family: var(--font-saira), system-ui, sans-serif;
+  font-stretch: 87%;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
   line-height: 1;
 }
 
-/* Narrow Archivo for headings (same face as the scoreboard figures). */
+/* Saira italic for headings (same face as the scoreboard figures). */
 .display {
-  font-family: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
-  font-stretch: 75%;
+  font-family: var(--font-saira), system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  font-stretch: 87%;
   line-height: 1.05;
 }
 
 /* Precision metadata: match dates and times, codes (TLA), axis labels. */
 .mono {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -284,7 +313,7 @@ summary {
   gap: 10px;
   margin-bottom: 16px;
   color: var(--sport-light);
-  font-family: var(--font-jetbrains-mono), monospace;
+  font-family: ui-monospace, monospace;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -350,7 +379,7 @@ summary {
   border-radius: 50%;
   background: var(--surface-2);
   color: var(--muted);
-  font-family: var(--font-jetbrains-mono), monospace;
+  font-family: ui-monospace, monospace;
   font-weight: 600;
 }
 @media (max-width: 639px) {
@@ -514,34 +543,34 @@ summary {
   letter-spacing: -0.04em;
 }
 .analysis-panel {
-  --bg: #0b3028;
-  --card: #103b31;
-  --surface-2: #214b3e;
-  --fg: #effaf1;
-  --muted: #cadbd1;
-  --subtle: #adcbba;
-  --border: #365a4c;
-  --border-strong: #779c87;
-  --accent: #b0efbc;
-  --accent-soft: #244c3c;
-  --loss: #ffaca0;
+  --bg: #17191c;
+  --card: #202328;
+  --surface-2: #2a2e34;
+  --fg: #f2f3f5;
+  --muted: #c4c9d1;
+  --subtle: #b0b6bf;
+  --border: #3d424a;
+  --border-strong: #6b717a;
+  --accent: var(--club, #ff7a74);
+  --accent-soft: #33292b;
+  --loss: #ff9a94;
   color: var(--fg);
   background: var(--bg);
   border-color: var(--border);
   border-radius: 18px;
 }
 :root:has([data-sport="nba"]) .analysis-panel {
-  --bg: #111f33;
-  --card: #192b41;
-  --surface-2: #28384d;
-  --fg: #fff9f0;
-  --muted: #d3dce5;
-  --subtle: #b7c5d4;
-  --border: #3c4b60;
-  --border-strong: #8996a9;
-  --accent: #ffc08c;
-  --accent-soft: #3c3540;
-  --loss: #ffaca0;
+  --bg: #17191c;
+  --card: #202328;
+  --surface-2: #2a2e34;
+  --fg: #f2f3f5;
+  --muted: #c4c9d1;
+  --subtle: #b0b6bf;
+  --border: #3d424a;
+  --border-strong: #6b717a;
+  --accent: var(--club, #ff8a6e);
+  --accent-soft: #342a28;
+  --loss: #ff9a94;
 }
 .analysis-panel :focus-visible {
   outline-color: var(--accent);
@@ -708,7 +737,7 @@ select {
     color: var(--on-ink-muted);
   }
   .sidebar-sport {
-    font-family: var(--font-archivo), sans-serif;
+    font-family: var(--font-saira), sans-serif;
     font-size: 40px;
     font-weight: 800;
     color: #ffffff16;
@@ -783,7 +812,7 @@ select {
 .table-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:14px; padding:20px; background:var(--card); border-bottom:1px solid var(--border); }
 .table-toolbar label { display:flex; flex-direction:column; gap:7px; min-width:150px; color:var(--muted); font-size:12px; font-weight:600; }
 .table-toolbar .table-search { flex:1; }
-.table-toolbar input, .table-toolbar select { min-height:44px; min-width:0; width:100%; padding:9px 12px; border:1px solid var(--border-strong); border-radius:8px; background:var(--bg); color:var(--fg); font-size:14px; font-weight:400; }
+.table-toolbar input, .table-toolbar select { min-height:44px; min-width:0; width:100%; padding:9px 12px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--fg); font-size:14px; font-weight:400; }
 .table-toolbar-status { display:flex; flex-direction:column; align-items:end; gap:4px; font-size:12px; color:var(--subtle); }
 .table-toolbar-status button { min-height:44px; color:var(--accent); font-size:12px; text-decoration:underline; text-underline-offset:4px; }
 .table-toolbar-status button:disabled { opacity:.5; cursor:default; text-decoration:none; }
@@ -817,7 +846,7 @@ select {
 .statistics-unit { flex-shrink:0; padding:9px 14px; border:1px solid var(--border); border-radius:24px; background:var(--card); color:var(--accent); font-size:12px; font-weight:700; }
 .statistics-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; padding:20px; margin-bottom:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); align-items:end; }
 .statistics-controls label { display:flex; flex-direction:column; gap:8px; min-width:0; font-size:12px; font-weight:600; color:var(--muted); }
-.statistics-controls input,.statistics-controls select { width:100%; background:var(--bg); font-weight:400; }
+.statistics-controls input,.statistics-controls select { width:100%; background:var(--surface-2); font-weight:400; }
 .statistics-controls select:disabled { opacity:.65; }
 .statistics-bars { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
 .statistics-bars li { display:grid; align-items:center; grid-template-columns:minmax(130px,1fr) minmax(40px,2fr) minmax(45px,auto); gap:16px; font-size:13px; }
