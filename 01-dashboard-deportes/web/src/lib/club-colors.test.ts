@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import logos from "./team-logos.json";
+import {
+  accentFor,
+  clubColor,
+  competitionColor,
+  contrastRatio,
+  readableOn,
+} from "./club-colors";
+import { CLUB_COLORS, COMPETITION_COLORS } from "./club-colors-data";
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+describe("clubColor", () => {
+  it("finds a club by football-data id and by name", () => {
+    expect(clubColor("football", { id: 81 })).toBe("#a50044");
+    expect(clubColor("football", { id: "81" })).toBe("#a50044");
+    expect(clubColor("football", { name: "FC Barcelona" })).toBe("#a50044");
+    expect(clubColor("football", { name: "Barcelona" })).toBe("#a50044");
+    expect(clubColor("football", { name: "Atlético de Madrid" })).toBe("#cb3524");
+    expect(clubColor("football", { name: "Atletico Madrid" })).toBe("#cb3524");
+    expect(clubColor("football", { name: "Athletic Bilbao" })).toBe(
+      clubColor("football", { id: 77 }),
+    );
+  });
+
+  it("finds an NBA team by id and name", () => {
+    expect(clubColor("nba", { id: 1610612747 })).toBe("#fdb927");
+    expect(clubColor("nba", { name: "Los Angeles Lakers" })).toBe("#fdb927");
+  });
+
+  it("returns null for unknown clubs", () => {
+    expect(clubColor("football", { id: 999999 })).toBeNull();
+    expect(clubColor("football", { name: "Nadie FC" })).toBeNull();
+    expect(clubColor("football", {})).toBeNull();
+  });
+
+  it("covers every entry of team-logos.json", () => {
+    for (const sport of ["football", "nba"] as const)
+      for (const id of Object.keys(logos[sport]))
+        expect(clubColor(sport, { id }), `${sport} ${id}`).not.toBeNull();
+  });
+
+  it("only holds valid six-digit hex values", () => {
+    for (const c of [
+      ...Object.values(CLUB_COLORS.football),
+      ...Object.values(CLUB_COLORS.nba),
+    ])
+      expect(c[0]).toMatch(HEX);
+    for (const c of Object.values(COMPETITION_COLORS)) expect(c).toMatch(HEX);
+  });
+});
+
+describe("accentFor", () => {
+  it("falls back to the competition colour", () => {
+    expect(accentFor("football", { id: 999999 }, "pd")).toBe(competitionColor("pd"));
+    expect(accentFor("football", null, "pl")).toBe(competitionColor("pl"));
+    expect(accentFor("football", { id: 81 }, "pd")).toBe("#a50044");
+  });
+});
+
+describe("competitionColor", () => {
+  it("has a distinct colour for every competition", () => {
+    const slugs = ["pd", "pl", "sa", "bl1", "fl1", "nba"];
+    const colors = slugs.map(competitionColor);
+    for (const c of colors) expect(c).toMatch(HEX);
+    expect(new Set(colors).size).toBe(slugs.length);
+  });
+});
+
+describe("contrast helpers", () => {
+  it("computes WCAG contrast", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#ffffff", "#ffffff")).toBeCloseTo(1, 5);
+  });
+  it("readableOn needs 4.5", () => {
+    expect(readableOn("#d4a72c", "#ffffff")).toBe(false);
+    expect(readableOn("#d4a72c", "#17191c")).toBe(true);
+  });
+});
