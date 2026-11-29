@@ -375,6 +375,7 @@ export function PlayerWorkbench({
             teams={data.teams}
             per90={per90}
             extraMetric={sort === "minutes" ? undefined : sort}
+            sort={sort}
             starred={state.players}
             onStar={star}
           />

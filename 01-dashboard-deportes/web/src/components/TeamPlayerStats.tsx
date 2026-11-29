@@ -76,6 +76,7 @@ export function TeamPlayerStats({
         teams={data.teams}
         per90={false}
         extraMetric={sort === "minutes" ? undefined : sort}
+        sort={sort}
         starred={state.players}
         onStar={(id) => update((s) => togglePersonal(s, "players", id))}
       />

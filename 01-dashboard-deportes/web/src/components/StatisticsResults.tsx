@@ -7,6 +7,19 @@ import type {
 } from "@/lib/statistics";
 import { statisticsQuery } from "@/lib/statistics";
 import { fmt } from "@/lib/players-es";
+import { clubColor, clubVars } from "@/lib/club-colors";
+
+/** Right-aligned numeric columns and the column the ranking is ordered by. */
+const NUMERIC = [1, 3, 4, 5];
+const SORTED = 3;
+
+/** Team rows use their own name; player rows the first club of their label. */
+function rowColor(r: RankingRow, state: StatisticsState): string | null {
+  return state.view === "teams"
+    ? clubColor("football", { id: r.localId, name: r.name })
+    : clubColor("football", { name: r.teamLabel.split(" · ")[0] });
+}
+
 export function StatisticsResults({
   result,
   state,
@@ -89,7 +102,8 @@ export function StatisticsResults({
           </p>
         )}
       </figure>
-      <div className="data-table-shell player-data-table overflow-x-auto border border-border bg-card">
+      <div className="data-table-shell player-data-table border border-border bg-card">
+        <div className="table-scroll">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Ranking de {label}</caption>
           <thead>
@@ -102,7 +116,18 @@ export function StatisticsResults({
                 "Minutos cubiertos",
                 "Partidos cubiertos",
               ].map((h, i) => (
-                <th scope="col" className="px-4 py-3" key={i}>
+                <th
+                  scope="col"
+                  key={i}
+                  aria-sort={
+                    i === SORTED
+                      ? state.order === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : undefined
+                  }
+                  className={`px-4 py-3 ${NUMERIC.includes(i) ? "text-right" : ""}`}
+                >
                   {h}
                 </th>
               ))}
@@ -110,7 +135,7 @@ export function StatisticsResults({
           </thead>
           <tbody>
             {result.rows.slice(0, limit).map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} style={clubVars(rowColor(r, state))}>
                 <th scope="row" className="min-w-40 px-4 py-3">
                   <Link href={href(r)} className="entity-link">
                     {r.name}
@@ -121,21 +146,24 @@ export function StatisticsResults({
                     </span>
                   )}
                 </th>
-                <td className="num px-4">{r.rank}</td>
+                <td className="num px-4 text-right">{r.rank}</td>
                 <td className="min-w-36 px-4 text-xs text-muted">
                   {r.teamLabel}
                 </td>
-                <td className="table-key-metric num px-4">{value(r)}</td>
-                <td className="num px-4">
+                <td className="table-key-metric is-sorted num px-4 text-right">
+                  {value(r)}
+                </td>
+                <td className="num px-4 text-right">
                   {r.minutes === null ? "—" : fmt(r.minutes, 0)}
                 </td>
-                <td className="num whitespace-nowrap px-4">
+                <td className="num whitespace-nowrap px-4 text-right">
                   {r.covered} / {r.matches}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
         {result.rows.length > limit && (
           <button
             type="button"
