@@ -35,6 +35,9 @@ const activity: FootballActivity[] = Array.from({ length: 6 }, (_, i) => ({
             xg: 0.2,
             estimated: false,
             body: "head",
+            gm: null,
+            block: null,
+            situation: null,
           },
         ]
       : [],

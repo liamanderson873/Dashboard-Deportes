@@ -47,6 +47,39 @@ describe("football event data", () => {
     });
     expect(footballShots({})).toEqual([]);
   });
+  it("exposes goal-mouth and block points and situation, null when missing or not finite", () => {
+    const base = {
+      pos: { x: 90, y: 40 },
+      home: true,
+      player_id: 7,
+      type: "miss",
+      min: 33,
+    };
+    expect(
+      footballShots([
+        {
+          ...base,
+          gm: { y: 47, z: 10 },
+          block: { x: 3, y: 52 },
+          sit: "corner",
+        },
+      ])[0],
+    ).toMatchObject({
+      gm: { y: 47, z: 10 },
+      block: { x: 3, y: 52 },
+      situation: "corner",
+    });
+    expect(
+      footballShots([
+        { ...base, gm: { y: null, z: 10 }, block: { x: Infinity, y: 5 } },
+      ])[0],
+    ).toMatchObject({ gm: null, block: null, situation: null });
+    expect(footballShots([base])[0]).toMatchObject({
+      gm: null,
+      block: null,
+      situation: null,
+    });
+  });
   it("derives accuracy from valid pass counts without treating absence as zero", () => {
     expect(passing({ total_pass: 10, accurate_pass: 8 })).toEqual({
       attempted: 10,
