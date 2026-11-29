@@ -832,6 +832,8 @@ select {
 .chart-legend-button { display:inline-flex; gap:8px; align-items:center; min-height:44px; padding:7px 12px; border:1px solid var(--border); border-radius:8px; background:var(--card); }
 .chart-legend-button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--border-strong); }
 .chart-legend-button[aria-pressed="false"] { color:var(--subtle); text-decoration:line-through; }
+.side-toggle[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--fg); }
+.side-toggle:focus-visible { outline:3px solid var(--fg); outline-offset:2px; }
 .chart-legend-button:disabled { cursor:default; }
 .stat-card { border:1px solid var(--border); background-image:linear-gradient(135deg,transparent 70%,color-mix(in srgb,var(--accent-soft) 55%,transparent)); }
 .stat-card::before { top:18px; left:auto; right:18px; width:6px; height:6px; border-radius:50%; }

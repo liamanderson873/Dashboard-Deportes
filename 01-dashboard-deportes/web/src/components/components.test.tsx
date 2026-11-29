@@ -784,6 +784,28 @@ describe("header titles", () => {
     expect(html).toMatch(/<h1[^>]*class="[^"]*display/);
   });
 
+  test("league header with a bug keeps a single meaningful h1", () => {
+    const context = {
+      competition: COMPETITIONS[0],
+      season: 2026,
+      seasons: [2026],
+      seasonsByCompetition: { PD: [2026] },
+    };
+    const html = renderToStaticMarkup(
+      <LeagueHeader
+        context={context}
+        section="partidos"
+        title="A – B"
+        subtitle="s"
+        bug={<div className="score-bug">bug</div>}
+      />,
+    );
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(h1(html)).toBe("A – B");
+    expect(html).toMatch(/<h1[^>]*class="sr-only"/);
+    expect(html).toContain('class="score-bug"');
+  });
+
   test("no header h1 contains a middle dot", () => {
     const files: string[] = [];
     const walk = (dir: string) => {

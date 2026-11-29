@@ -26,15 +26,21 @@ export type MappedShot = FootballShot & {
 };
 export type Side = { name: string; color: string | null };
 type Kind = "goal" | "target" | "off";
-// Gol; a puerta sin gol (parado o poste); fuera o bloqueado. null: no se dibuja.
+// Gol (el autogol cuenta como gol del rival); a puerta sin gol (parado o poste);
+// fuera o bloqueado. null: no se dibuja.
 const kindOf = (s: FootballShot): Kind | null =>
-  s.ownGoal || !(s.outcome in LABELS)
-    ? null
-    : s.outcome === "goal"
-      ? "goal"
-      : s.outcome === "save" || s.outcome === "post"
-        ? "target"
-        : "off";
+  s.ownGoal
+    ? "goal"
+    : !(s.outcome in LABELS)
+      ? null
+      : s.outcome === "goal"
+        ? "goal"
+        : s.outcome === "save" || s.outcome === "post"
+          ? "target"
+          : "off";
+// Lado al que cuenta el tiro: un autogol suma para el rival de quien lo marca.
+const sideOf = (s: FootballShot): "home" | "away" =>
+  s.home !== s.ownGoal ? "home" : "away";
 const FILTERS = [
   { value: "", label: "Todos", kinds: ["goal", "target", "off"] },
   { value: "Gol", label: "Goles", kinds: ["goal"] },
@@ -60,6 +66,7 @@ function ShotMark({
   shot,
   path,
   kind,
+  fill,
   selected,
   dimmed,
   onSelect,
@@ -67,6 +74,7 @@ function ShotMark({
   shot: MappedShot;
   path: ShotPath;
   kind: Kind;
+  fill: string | null;
   selected: boolean;
   dimmed: boolean;
   onSelect: () => void;
@@ -121,10 +129,10 @@ function ShotMark({
         cx={start.x}
         cy={start.d}
         r={r}
-        fill={colour}
-        fillOpacity={kind === "off" ? 0.55 : 1}
-        stroke={OUTLINE}
-        strokeWidth=".15"
+        fill={fill ?? colour}
+        fillOpacity={kind === "off" ? 0.7 : 1}
+        stroke={fill ? "#ffffff" : OUTLINE}
+        strokeWidth={fill ? ".2" : ".15"}
       />
       <circle
         className="shot-ring"
@@ -168,14 +176,16 @@ function ShotMark({
 export function FootballShotMap({
   shots,
   coverage,
+  sides,
 }: {
   shots: MappedShot[];
   coverage: string;
-  // Colores por equipo y selector de lado: tarea 10.
+  // Colores por equipo y selector de lado (partido).
   sides?: { home: Side; away: Side };
 }) {
   const [outcome, setOutcome] = useState(""),
     [selected, setSelected] = useState(""),
+    [sideFilter, setSideFilter] = useState<"" | "home" | "away">(""),
     // El título de la repetición solo recibe el foco si se abrió desde el campo.
     [fromPitch, setFromPitch] = useState(false);
   // Un filtro sin tiros en la selección actual (p. ej. al cambiar de partido) vuelve a "Todos".
@@ -184,7 +194,11 @@ export function FootballShotMap({
   )
     ? outcome
     : "";
-  const visible = shots.filter((s) => matches(effectiveOutcome, s));
+  const visible = shots.filter(
+    (s) =>
+      matches(effectiveOutcome, s) &&
+      (!sides || !sideFilter || sideOf(s) === sideFilter),
+  );
   const drawn = visible
     .flatMap((s) => {
       const kind = kindOf(s),
@@ -232,6 +246,34 @@ export function FootballShotMap({
             </span>
           </p>
         </div>
+        {sides && (
+          <div role="group" aria-label="Equipo" className="flex flex-wrap gap-2">
+            {(
+              [
+                ["", "Ambos", null],
+                ["home", sides.home.name, sides.home.color],
+                ["away", sides.away.name, sides.away.color],
+              ] as const
+            ).map(([value, label, color]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={sideFilter === value}
+                onClick={() => setSideFilter(value)}
+                className="side-toggle inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-card px-3 text-sm font-semibold"
+              >
+                {color && (
+                  <i
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 rounded-full border border-white"
+                    style={{ background: color }}
+                  />
+                )}
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <label className="flex flex-col gap-1 text-sm">
           Resultado del tiro
           <select
@@ -266,6 +308,7 @@ export function FootballShotMap({
                     shot={s}
                     path={path}
                     kind={kind}
+                    fill={sides ? sides[sideOf(s)].color : null}
                     selected={activeKey === keyOf(s)}
                     dimmed={dimKey !== "" && dimKey !== keyOf(s)}
                     onSelect={() => {

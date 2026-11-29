@@ -307,3 +307,60 @@ it("leaves own goals out of the player's shot map", async () => {
   await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
   expect(screen.getByText("1 tiros localizados")).toBeTruthy();
 });
+
+const sides = {
+  home: { name: "Local FC", color: "#d81920" },
+  away: { name: "Visita CF", color: "#1d4ed8" },
+};
+const twoSided = [
+  mapped({ key: "h", outcome: "goal", minute: "12", home: true, gm: { y: 50, z: 10 } }),
+  mapped({ key: "a", outcome: "goal", minute: "30", home: false, gm: { y: 50, z: 10 } }),
+];
+const fills = (label: string) =>
+  [...screen.getByRole("button", { name: label }).querySelectorAll("circle")].map(
+    (c) => c.getAttribute("fill"),
+  );
+
+it("filters by side with a pressed-state button group", async () => {
+  const user = userEvent.setup();
+  render(<FootballShotMap shots={twoSided} coverage="1/1" sides={sides} />);
+  const svg = () => screen.getByRole("group", { name: /Mapa de/ });
+  expect(within(svg()).getAllByRole("button")).toHaveLength(2);
+  const homeBtn = screen.getByRole("button", { name: "Local FC" });
+  expect(
+    screen.getByRole("button", { name: "Ambos" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  await user.click(homeBtn);
+  expect(homeBtn.getAttribute("aria-pressed")).toBe("true");
+  const marks = within(svg()).getAllByRole("button");
+  expect(marks).toHaveLength(1);
+  expect(marks[0].getAttribute("aria-label")).toBe("Minuto 12: Gol");
+  await user.click(screen.getByRole("button", { name: "Visita CF" }));
+  expect(
+    within(svg()).getByRole("button", { name: "Minuto 30: Gol" }),
+  ).toBeTruthy();
+});
+
+it("shows no side buttons without sides", () => {
+  render(<FootballShotMap shots={twoSided} coverage="1/1" />);
+  expect(screen.queryByRole("button", { name: "Ambos" })).toBeNull();
+});
+
+it("fills each shot dot with its side colour", () => {
+  render(<FootballShotMap shots={twoSided} coverage="1/1" sides={sides} />);
+  expect(fills("Minuto 12: Gol")).toContain("#d81920");
+  expect(fills("Minuto 30: Gol")).toContain("#1d4ed8");
+});
+
+it("draws an own goal towards goal in the colour of the side that benefits", () => {
+  const own = mapped({
+    key: "o",
+    outcome: "goal",
+    minute: "55",
+    home: false,
+    ownGoal: true,
+    gm: { y: 50, z: 10 },
+  });
+  render(<FootballShotMap shots={[own]} coverage="1/1" sides={sides} />);
+  expect(fills("Minuto 55: Autogol")).toContain("#d81920");
+});

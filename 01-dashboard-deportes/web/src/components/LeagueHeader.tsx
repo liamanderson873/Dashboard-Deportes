@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LeagueContext } from "@/lib/league-context";
 import type { SectionId } from "@/lib/sections";
 import { LeagueNav } from "./LeagueNav";
@@ -20,6 +21,7 @@ export function LeagueHeader({
   title,
   subtitle,
   seasonNav,
+  bug,
 }: {
   context: LeagueContext;
   section: SectionId | null;
@@ -27,6 +29,8 @@ export function LeagueHeader({
   subtitle: string;
   /** Overrides the season links (the team page keeps the same team). */
   seasonNav?: { seasons: number[]; hrefFor: (season: number) => string };
+  /** Score bug shown in place of the visible title; the h1 stays for screen readers. */
+  bug?: ReactNode;
 }) {
   const { competition, season, seasons, seasonsByCompetition } = context;
   const navSection = section ?? "clasificacion";
@@ -46,9 +50,16 @@ export function LeagueHeader({
       >
         <SportScene sport="football" />
         <div className="relative min-w-0">
-          <h1 className="display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl">
+          <h1
+            className={
+              bug
+                ? "sr-only"
+                : "display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl"
+            }
+          >
             {title ?? competition.name}
           </h1>
+          {bug}
           <p className="num mt-2 text-[0.9375rem] text-muted">
             {subtitle}
           </p>
