@@ -190,6 +190,34 @@ it("selects a shot with Enter and dims the rest; Escape clears it", async () => 
   expect(goal.getAttribute("aria-pressed")).toBe("false");
 });
 
+it("selects a shot with Space and a second click deselects it", async () => {
+  const user = userEvent.setup();
+  render(<FootballShotMap shots={pair} coverage="1/1" />);
+  const miss = screen.getByRole("button", { name: "Minuto 40: Fuera" });
+  miss.focus();
+  await user.keyboard(" ");
+  expect(miss.getAttribute("aria-pressed")).toBe("true");
+  await user.click(miss);
+  expect(miss.getAttribute("aria-pressed")).toBe("false");
+  expect(miss.querySelector(".shot-focus")).toBeTruthy();
+});
+
+it("does not dim the pitch when the chosen shot is not drawn", async () => {
+  const user = userEvent.setup();
+  render(
+    <FootballShotMap
+      shots={[...pair, mapped({ key: "u", outcome: "unknown", minute: "77" })]}
+      coverage="1/1"
+    />,
+  );
+  await user.selectOptions(screen.getByLabelText("Explorar un tiro"), "105:u");
+  expect(
+    screen
+      .getByRole("button", { name: "Minuto 12: Gol" })
+      .hasAttribute("opacity"),
+  ).toBe(false);
+});
+
 it("filters the pitch to goals only", async () => {
   const user = userEvent.setup();
   render(<FootballShotMap shots={pair} coverage="1/1" />);

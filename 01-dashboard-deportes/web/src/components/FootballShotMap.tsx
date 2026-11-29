@@ -133,6 +133,24 @@ function ShotMark({
         stroke="#ffffff"
         strokeWidth=".3"
       />
+      {/* Foco de teclado: halo oscuro y anillo discontinuo, distinto del anillo de selección. */}
+      <g className="shot-focus" fill="none">
+        <circle
+          cx={start.x}
+          cy={start.d}
+          r={r + 1.4}
+          stroke="#0b1a0f"
+          strokeWidth=".9"
+        />
+        <circle
+          cx={start.x}
+          cy={start.d}
+          r={r + 1.4}
+          stroke="#ffffff"
+          strokeWidth=".35"
+          strokeDasharray=".8 .5"
+        />
+      </g>
       {/* Zona táctil invisible: radio 5 m ≈ 45 px de diámetro a 375 px; más pequeña con ratón (CSS). */}
       <circle
         className="shot-hit"
@@ -173,6 +191,8 @@ export function FootballShotMap({
     .sort((a, b) => (b.s.xg ?? 0) - (a.s.xg ?? 0));
   const active = visible.find((s) => keyOf(s) === selected) ?? null;
   const activeKey = active ? selected : "";
+  // Solo se atenúa el resto si el tiro elegido está dibujado en el campo.
+  const dimKey = drawn.some(({ s }) => keyOf(s) === activeKey) ? activeKey : "";
   const metres = (s: MappedShot) => distanceMetres(shotPath(s).start);
   const describe = (s: MappedShot) =>
     `${s.playerName} · ${s.matchLabel} · ${s.minute}′ · ${shotOutcome(s)} · xG ${fmt(s.xg, 2)} · ${fmt(metres(s), 1)} m`;
@@ -223,7 +243,7 @@ export function FootballShotMap({
                   path={path}
                   kind={kind}
                   selected={activeKey === keyOf(s)}
-                  dimmed={activeKey !== "" && activeKey !== keyOf(s)}
+                  dimmed={dimKey !== "" && dimKey !== keyOf(s)}
                   onSelect={() =>
                     setSelected(activeKey === keyOf(s) ? "" : keyOf(s))
                   }

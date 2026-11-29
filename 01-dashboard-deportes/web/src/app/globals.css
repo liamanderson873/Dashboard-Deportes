@@ -613,11 +613,16 @@ summary {
   cursor: pointer;
   outline: none;
 }
-.pitch-shot .shot-ring {
+.pitch-shot .shot-ring,
+.pitch-shot .shot-focus {
   opacity: 0;
 }
-.pitch-shot:focus-visible .shot-ring,
-.pitch-shot[aria-pressed="true"] .shot-ring {
+.pitch-shot[aria-pressed="true"] .shot-ring,
+.pitch-shot:focus-visible .shot-focus {
+  opacity: 1;
+}
+/* Un tiro atenuado que recibe el foco vuelve a opacidad completa (pisa el atributo). */
+.pitch-shot:focus-visible {
   opacity: 1;
 }
 @media (pointer: fine) {
