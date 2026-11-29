@@ -9,7 +9,7 @@ import {
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe, fmt, positionLabel } from "@/lib/players-es";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { FootballTeamLogo } from "./TeamCrest";
 import { button } from "./PlayerShared";
 
@@ -66,7 +66,7 @@ export function PlayerTable({
   ];
   return (
     <div className="data-table-shell player-data-table rounded-panel border border-border bg-card">
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label={pe.title} tabIndex={0}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{pe.title}</caption>
         <thead>
@@ -87,7 +87,7 @@ export function PlayerTable({
           {rows.slice(0, limit).map((r) => (
             <tr
               key={r.player.id}
-              style={clubVars(rowColor(r, teams))}
+              style={clubStripeVars(rowColor(r, teams))}
               className="border-t border-border"
             >
               <th scope="row" className="min-w-40 px-3 py-2">

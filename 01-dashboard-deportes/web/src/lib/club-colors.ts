@@ -92,3 +92,15 @@ export function clubVars(color: string | null): ClubVars {
     "--on-accent": onAccent,
   };
 }
+
+/**
+ * For rows inside white surfaces: only the stripe colour and its readable ink.
+ * Never --accent/--on-accent, so row text keeps the surface own accent.
+ */
+export function clubStripeVars(color: string | null): ClubVars {
+  if (!color) return { "--club": "initial", "--club-ink": "initial" };
+  return {
+    "--club": color,
+    "--club-ink": readableOn(color, WHITE) ? color : "initial",
+  };
+}

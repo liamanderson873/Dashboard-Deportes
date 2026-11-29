@@ -8,7 +8,7 @@ import type { ScorerRow } from "@/lib/queries/scorers";
 import { teamHref } from "@/lib/sections";
 import { positionLabel } from "@/lib/translate";
 import { TeamCrest } from "./TeamCrest";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 
 const TH =
   "h-9 px-2 text-xs font-semibold first:pl-4 last:pr-4";
@@ -47,7 +47,7 @@ export function ScorersTable({
       </div>)}</div>
     <div className="data-table-shell overflow-hidden rounded-panel border border-border bg-card">
       <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar goleador o equipo" order={order} onOrder={setOrder} options={historical ? [{value:"goals",label:"Más goles"}] : [{value:"goals",label:"Más goles"},{value:"assists",label:"Más asistencias"}]} count={visible.length} total={rows.length} />
-      <div className="table-scroll"><table className="w-full table-fixed border-collapse text-[0.875rem] md:table-auto">
+      <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}><table className="w-full table-fixed border-collapse text-[0.875rem] md:table-auto">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
@@ -81,7 +81,7 @@ export function ScorersTable({
             return (
               <tr
                 key={r.playerId}
-                style={clubVars(clubColor("football", { id: r.team?.id, name: r.team?.name }))}
+                style={clubStripeVars(clubColor("football", { id: r.team?.id, name: r.team?.name }))}
                 className="border-t border-border"
               >
                 <td

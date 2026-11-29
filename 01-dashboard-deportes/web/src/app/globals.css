@@ -1083,3 +1083,4 @@ select {
   border-left: 1px solid var(--border);
   font-size: 0.8125rem;
 }
+.table-scroll:focus-visible { outline:3px solid var(--fg); outline-offset:-3px; }

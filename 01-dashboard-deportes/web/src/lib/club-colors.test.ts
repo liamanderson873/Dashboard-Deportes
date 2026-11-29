@@ -3,6 +3,7 @@ import logos from "./team-logos.json";
 import {
   accentFor,
   clubColor,
+  clubStripeVars,
   clubVars,
   competitionColor,
   contrastRatio,
@@ -102,5 +103,18 @@ describe("clubVars", () => {
   });
   it("resets the club vars without a colour", () => {
     expect(clubVars(null)).toEqual({ "--club": "initial", "--club-ink": "initial" });
+  });
+});
+
+describe("clubStripeVars", () => {
+  it("sets only the stripe colour and ink, never accent", () => {
+    expect(clubStripeVars("#a50044")).toEqual({ "--club": "#a50044", "--club-ink": "#a50044" });
+    expect(clubStripeVars("#fde100")).toEqual({ "--club": "#fde100", "--club-ink": "initial" });
+    const v = clubStripeVars("#a50044");
+    expect(v).not.toHaveProperty("--accent");
+    expect(v).not.toHaveProperty("--on-accent");
+  });
+  it("resets both when there is no colour", () => {
+    expect(clubStripeVars(null)).toEqual({ "--club": "initial", "--club-ink": "initial" });
   });
 });

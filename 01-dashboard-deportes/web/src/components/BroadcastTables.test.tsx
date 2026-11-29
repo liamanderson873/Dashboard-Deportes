@@ -64,4 +64,20 @@ it("sets the club colour on rows through custom properties only", () => {
   render(<PlayerTable rows={rows} base="/pd/2026" teams={data.teams} per90={false} starred={[]} onStar={() => {}} sort="goals" />);
   const row = screen.getByRole("link", { name: "Ana" }).closest("tr")!;
   expect(row.getAttribute("style")).toMatch(/--club/);
+  expect(row.getAttribute("style")).not.toMatch(/--accent|--on-accent/);
+});
+
+it("labels the player scroller so keyboards can reach it", () => {
+  const rows = aggregatePlayers(data.players, data.appearances);
+  render(<PlayerTable rows={rows} base="/pd/2026" teams={data.teams} per90={false} starred={[]} onStar={() => {}} sort="goals" />);
+  const region = screen.getByRole("region");
+  expect(region.getAttribute("aria-label")).toBeTruthy();
+  expect(region.getAttribute("tabindex")).toBe("0");
+});
+
+it("labels the statistics scroller and keeps accent off its rows", () => {
+  render(<StatisticsResults result={result} state={state} base="/pd/2026" label="Goles" />);
+  expect(screen.getByRole("region", { name: "Ranking de Goles" })).toBeTruthy();
+  const row = screen.getByRole("table").querySelector("tbody tr")!;
+  expect(row.getAttribute("style")).not.toMatch(/--accent/);
 });

@@ -7,7 +7,7 @@ import type {
 } from "@/lib/statistics";
 import { statisticsQuery } from "@/lib/statistics";
 import { fmt } from "@/lib/players-es";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 
 /** Right-aligned numeric columns and the column the ranking is ordered by. */
 const NUMERIC = [1, 3, 4, 5];
@@ -103,7 +103,7 @@ export function StatisticsResults({
         )}
       </figure>
       <div className="data-table-shell player-data-table border border-border bg-card">
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label={`Ranking de ${label}`} tabIndex={0}>
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Ranking de {label}</caption>
           <thead>
@@ -135,7 +135,7 @@ export function StatisticsResults({
           </thead>
           <tbody>
             {result.rows.slice(0, limit).map((r) => (
-              <tr key={r.id} style={clubVars(rowColor(r, state))}>
+              <tr key={r.id} style={clubStripeVars(rowColor(r, state))}>
                 <th scope="row" className="min-w-40 px-4 py-3">
                   <Link href={href(r)} className="entity-link">
                     {r.name}
