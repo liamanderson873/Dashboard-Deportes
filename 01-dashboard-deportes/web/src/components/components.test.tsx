@@ -79,7 +79,7 @@ function matchRow(id: number, over: Partial<MatchRow> = {}): MatchRow {
 const rows = (n: number) => Array.from({ length: n }, (_, i) => row(i + 1));
 
 describe("components", () => {
-  test("test_form_dots_has_spanish_aria_label_and_letters", () => {
+  test("test_form_dots_label_each_result_bar_in_spanish", () => {
     const html = renderToStaticMarkup(<FormDots form={["W", "D", "L"]} />);
     expect(html).toContain("victoria");
     expect(html).toContain('aria-label="Victoria"');

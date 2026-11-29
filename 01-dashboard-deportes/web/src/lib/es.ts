@@ -66,7 +66,7 @@ export const es = {
     legendTop: "Zona alta: puestos 1–4",
     legendBottom: "Descenso: últimos 3",
     legendForm:
-      "Forma: últimos 5 partidos, del más antiguo al más reciente (V victoria, E empate, D derrota)",
+      "Forma: últimos 5 partidos, del más antiguo al más reciente (barra alta victoria, media empate, baja derrota)",
   },
 
   results: {

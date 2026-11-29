@@ -981,6 +981,7 @@ select {
   transform: skewX(8deg);
 }
 .row-link-cell a::after {
+  z-index: 1;
   content: "";
   position: absolute;
   inset: 0;
