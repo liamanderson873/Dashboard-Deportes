@@ -175,7 +175,9 @@ export function FootballShotMap({
   sides?: { home: Side; away: Side };
 }) {
   const [outcome, setOutcome] = useState(""),
-    [selected, setSelected] = useState("");
+    [selected, setSelected] = useState(""),
+    // El título de la repetición solo recibe el foco si se abrió desde el campo.
+    [fromPitch, setFromPitch] = useState(false);
   // Un filtro sin tiros en la selección actual (p. ej. al cambiar de partido) vuelve a "Todos".
   const effectiveOutcome = shots.some(
     (s) => outcome && matches(outcome, s),
@@ -199,8 +201,12 @@ export function FootballShotMap({
   const closeReplay = () => {
     const key = activeKey;
     setSelected("");
+    const quoted =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? `"${CSS.escape(key)}"`
+        : JSON.stringify(key);
     const mark = root.current?.querySelector<SVGGElement>(
-      `[data-shot-key=${JSON.stringify(key)}]`,
+      `[data-shot-key=${quoted}]`,
     );
     (mark ?? root.current?.querySelector<HTMLSelectElement>("[data-shot-picker]"))?.focus();
   };
@@ -262,9 +268,10 @@ export function FootballShotMap({
                     kind={kind}
                     selected={activeKey === keyOf(s)}
                     dimmed={dimKey !== "" && dimKey !== keyOf(s)}
-                    onSelect={() =>
-                      setSelected(activeKey === keyOf(s) ? "" : keyOf(s))
-                    }
+                    onSelect={() => {
+                      setFromPitch(true);
+                      setSelected(activeKey === keyOf(s) ? "" : keyOf(s));
+                    }}
                   />
                 ))}
               </FootballPitch>
@@ -276,6 +283,7 @@ export function FootballShotMap({
                 rival={active.rival ?? null}
                 venue={active.venue ?? null}
                 onClose={closeReplay}
+                focusTitle={fromPitch}
               />
             ) : (
               <p className="hidden rounded-control border border-border p-4 text-sm text-muted lg:block">
@@ -314,7 +322,10 @@ export function FootballShotMap({
               data-shot-picker=""
               className={input}
               value={activeKey}
-              onChange={(e) => setSelected(e.target.value)}
+              onChange={(e) => {
+                setFromPitch(false);
+                setSelected(e.target.value);
+              }}
             >
               <option value="">Selecciona un punto o un tiro</option>
               {visible.map((s) => (

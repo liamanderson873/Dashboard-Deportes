@@ -99,3 +99,36 @@ it("cancels the animation frame on unmount", () => {
   unmount();
   expect(cancel).toHaveBeenCalledWith(7);
 });
+
+it.each([
+  ["assisted", "Jugada con asistencia"],
+  ["some-new-value", "Otra situación"],
+])("translates the situation %s without leaking provider values", (sit, text) => {
+  const { container } = render(
+    <ShotReplay shot={{ ...penalty, situation: sit }} rival={null} venue={null} onClose={() => {}} />,
+  );
+  const card = container.querySelector("dl")!.textContent!;
+  expect(card).toContain(text);
+  expect(card).not.toContain(sit);
+});
+
+it("describes a post hit as 'Al palo' instead of its geometric trajectory", () => {
+  const { container } = render(
+    <ShotReplay
+      shot={{ ...penalty, outcome: "post", gm: { y: 44.9, z: 10 } }}
+      rival={null}
+      venue={null}
+      onClose={() => {}}
+    />,
+  );
+  const card = container.querySelector("dl")!.textContent!;
+  expect(card).toContain("Al palo");
+  expect(card).not.toContain("Fuera por un lado");
+});
+
+it("leaves focus alone when asked not to take it", () => {
+  render(
+    <ShotReplay shot={penalty} rival={null} venue={null} onClose={() => {}} focusTitle={false} />,
+  );
+  expect(document.activeElement).toBe(document.body);
+});

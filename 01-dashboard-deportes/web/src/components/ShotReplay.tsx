@@ -25,7 +25,9 @@ const SITUATIONS: Record<string, string> = {
   "fast-break": "Contraataque",
   penalty: "Penalti",
   "free-kick": "Falta directa",
+  assisted: "Jugada con asistencia",
 };
+const OTHER_SITUATION = "Otra situación";
 const TRAJECTORIES: Record<Trajectory, string> = {
   raso: "Raso",
   "media-altura": "A media altura",
@@ -223,11 +225,14 @@ export function ShotReplay({
   rival,
   venue,
   onClose,
+  focusTitle = true,
 }: {
   shot: MappedShot;
   rival: string | null;
   venue: "Casa" | "Fuera" | null;
   onClose: () => void;
+  // Falso cuando se elige desde el selector: el foco se queda en él para seguir navegando.
+  focusTitle?: boolean;
 }) {
   const { start, end, trajectory, cam, scene } = useMemo(() => {
     const path = shotPath(shot);
@@ -239,8 +244,8 @@ export function ShotReplay({
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    title.current?.focus();
-  }, []);
+    if (focusTitle) title.current?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- solo al abrir
 
   useEffect(() => {
     if (!canAnimate()) return;
@@ -266,8 +271,10 @@ export function ShotReplay({
   const r = Math.min(14, Math.max(3.5, screenSize(cam, ball, 0.22) / 2));
   const colour =
     shot.outcome === "goal" ? "#ffffff" : shot.outcome === "save" || shot.outcome === "post" ? "#ffd35a" : "#ff8a7a";
-  const trajectoryText = trajectory ? TRAJECTORIES[trajectory] : pe.missing;
-  const sit = shot.situation ? (SITUATIONS[shot.situation] ?? shot.situation) : pe.missing;
+  // Un tiro al palo se describe por su resultado, no por la clasificación geométrica.
+  const trajectoryText =
+    shot.outcome === "post" ? "Al palo" : trajectory ? TRAJECTORIES[trajectory] : pe.missing;
+  const sit = shot.situation ? (SITUATIONS[shot.situation] ?? OTHER_SITUATION) : pe.missing;
   const body = shot.body ? (pe.bodyParts[shot.body] ?? shot.body) : pe.missing;
   const rows: [string, string][] = [
     ["Resultado", shotOutcome(shot)],
@@ -295,7 +302,7 @@ export function ShotReplay({
     >
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h4 id={titleId} ref={title} tabIndex={-1} className="display text-lg font-bold">
+          <h4 id={titleId} ref={title} tabIndex={-1} className="display scroll-mt-52 text-lg font-bold">
             {shotOutcome(shot)}, minuto {shot.minute}
           </h4>
           <p className="text-sm text-muted">Repetición desde detrás de {shot.playerName}</p>

@@ -239,6 +239,18 @@ it("opens the shooter-perspective replay for a drawn shot and returns focus on c
   expect(document.activeElement).toBe(goal);
 });
 
+it("keeps focus on the shot picker when a replay opens from it", async () => {
+  const user = userEvent.setup();
+  render(<FootballShotMap shots={pair} coverage="1/1" />);
+  const picker = screen.getByLabelText("Explorar un tiro");
+  await user.selectOptions(picker, "105:g");
+  expect(screen.getByRole("heading", { name: "Gol, minuto 12" })).toBeTruthy();
+  expect(document.activeElement).toBe(picker);
+  await user.selectOptions(picker, "105:m");
+  expect(screen.getByRole("heading", { name: "Fuera, minuto 40" })).toBeTruthy();
+  expect(document.activeElement).toBe(picker);
+});
+
 it("does not open a replay for a shot without an end point", async () => {
   const user = userEvent.setup();
   render(
