@@ -104,3 +104,14 @@ export function clubStripeVars(color: string | null): ClubVars {
     "--club-ink": readableOn(color, WHITE) ? color : "initial",
   };
 }
+
+/**
+ * For a match plate inside a white surface: the home club takes the left
+ * stripe (and the ink, as in clubStripeVars), the away club the right stripe.
+ */
+export function matchStripeVars(
+  home: string | null,
+  away: string | null,
+): ClubVars {
+  return { ...clubStripeVars(home), "--club-away": away ?? "initial" };
+}

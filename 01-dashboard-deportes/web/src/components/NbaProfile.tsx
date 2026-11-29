@@ -107,7 +107,7 @@ export async function NbaProfile({
         title={title}
         subtitle={
           kind === "player" && player
-            ? `${name(player.teamId)} · ${player.position ?? "Posición no disponible"} · ${nbaValue(player.metrics, "age")} años`
+            ? `${name(player.teamId)}${player.position ? `, posición ${player.position}` : ""}, ${nbaValue(player.metrics, "age")} años`
             : undefined
         }
         actions={
@@ -343,10 +343,10 @@ export async function NbaProfile({
             className="rounded-panel bg-ink p-5 text-on-ink sm:p-8"
           >
             <p className="mono mb-6 text-xs text-on-ink-muted">
-              {nbaDate(game.date)} ·{" "}
+              {nbaDate(game.date)},{" "}
               {game.status === "finished"
-                ? "Final"
-                : "Programado; hora no disponible"}
+                ? "partido terminado"
+                : "programado, hora no disponible"}
             </p>
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-7">
               <Link

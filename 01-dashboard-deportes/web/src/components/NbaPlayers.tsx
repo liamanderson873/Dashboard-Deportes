@@ -110,7 +110,7 @@ export function NbaPlayersTable({
           className={`${button} m-3`}
           onClick={() => setLimit((n) => n + 50)}
         >
-          Mostrar más jugadores · {players.length - limit} restantes
+          Mostrar más jugadores ({players.length - limit} restantes)
         </button>
       )}
     </div>

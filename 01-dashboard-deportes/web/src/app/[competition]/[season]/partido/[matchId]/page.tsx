@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { ScoreBug } from "@/components/ScoreBug";
@@ -80,12 +79,6 @@ export default async function MatchPage({
           />
         }
       />
-      <Link
-        className="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"
-        href={`${base}/partidos`}
-      >
-        ← {pe.tabs.partidos}
-      </Link>
       <MatchCentre
         match={match}
         data={{

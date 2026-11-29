@@ -170,7 +170,7 @@ export function StatisticsResults({
             className="m-4 min-h-11 rounded-control border border-border px-4 text-sm"
             onClick={() => setLimit((n) => n + 50)}
           >
-            Mostrar 50 más · {result.rows.length - limit} restantes
+            Mostrar 50 más ({result.rows.length - limit} restantes)
           </button>
         )}
       </div>

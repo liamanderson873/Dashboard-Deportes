@@ -427,10 +427,10 @@ export function PlayerWorkbench({
             className="mb-6 rounded-panel border border-border bg-card p-4"
             open={state.teams.length === 0}
           >
-            <summary className="min-h-8 cursor-pointer font-semibold">
-              Gestionar equipos ·{" "}
+            <summary className="min-h-11 cursor-pointer font-semibold">
+              Gestionar equipos (
               {data.teams.filter((t) => state.teams.includes(t.id)).length}{" "}
-              seguidos en esta liga
+              seguidos en esta liga)
             </summary>
             <div className="mb-8 flex flex-wrap gap-2">
               {data.teams.map((t) => (

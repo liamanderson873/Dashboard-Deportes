@@ -58,7 +58,7 @@ export function SiteBand({
             className="site-brand flex min-h-11 shrink-0 items-center gap-2.5 self-start text-on-ink md:self-auto"
           >
             <BrandMark sport={sport} />
-            <span className="display text-[1.0625rem] font-bold tracking-[0.01em]">
+            <span className="display text-[1.0625rem] font-bold">
               {es.appTitle}
             </span>
           </Link>

@@ -110,7 +110,7 @@ export function NbaGameCards({
         </button>
       </div>
       <p role="status" className="mb-4 text-sm text-muted">
-        {games.length} partidos ·{" "}
+        {games.length} partidos.{" "}
         {view === "upcoming"
           ? "El siguiente encuentro aparece primero."
           : view === "results"
@@ -185,7 +185,7 @@ export function NbaGameCards({
           className={`${button} mt-4`}
           onClick={() => setLimit((n) => n + 12)}
         >
-          Mostrar más partidos · {games.length - limit} restantes
+          Mostrar más partidos ({games.length - limit} restantes)
         </button>
       )}
     </section>

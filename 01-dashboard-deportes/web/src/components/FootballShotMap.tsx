@@ -231,7 +231,7 @@ export function FootballShotMap({
   const dimKey = drawn.some(({ s }) => keyOf(s) === activeKey) ? activeKey : "";
   const metres = (s: MappedShot) => distanceMetres(shotPath(s).start);
   const describe = (s: MappedShot) =>
-    `${s.playerName} · ${s.matchLabel} · ${s.minute}′ · ${shotOutcome(s)} · xG ${fmt(s.xg, 2)} · ${fmt(metres(s), 1)} m`;
+    `${s.playerName}, ${s.matchLabel}, minuto ${s.minute}: ${shotOutcome(s)}, xG ${fmt(s.xg, 2)}, a ${fmt(metres(s), 1)} m`;
   return (
     <div
       ref={root}

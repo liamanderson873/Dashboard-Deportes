@@ -59,8 +59,8 @@ export function NbaHeader({
               {title}
             </h1>
             <p className="num mt-2 text-[0.9375rem] text-muted">
-              {subtitle ?? `Temporada ${nbaSeason(data.season)}`}
-              {team && `, ${team.abbreviation}, Conferencia ${team.conference}`}
+              {subtitle ??
+                `Temporada ${nbaSeason(data.season)}${team ? `, Conferencia ${team.conference}` : ""}`}
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export function NbaHeader({
       <PageTrail
         base={base}
         sport="NBA"
-        league={`NBA · ${nbaSeason(data.season)}`}
+        league={`NBA ${nbaSeason(data.season)}`}
         title={title}
         section={sections.find((s) => s[0] === active)![1]}
         sectionPath={sections.find((s) => s[0] === active)![2]}
@@ -130,17 +130,17 @@ export function NbaCoverage({ data }: { data: NbaData }) {
   const source = data.sources.find((s) => s.dataset === "schedules");
   return (
     <details className="mb-6 rounded-panel border border-border bg-card px-4 py-3 text-sm text-muted">
-      <summary className="cursor-pointer">
-        <strong className="text-accent">NBA Stats · SportsDataverse</strong> ·{" "}
-        {nbaFormat(finished, 0)} partidos terminados ·{" "}
-        {nbaFormat(data.shotCount, 0)} tiros
+      <summary className="min-h-11 cursor-pointer">
+        Datos de <strong className="text-accent">NBA Stats</strong> vía
+        SportsDataverse: {nbaFormat(finished, 0)} partidos terminados y{" "}
+        {nbaFormat(data.shotCount, 0)} tiros.
         {source && (
-          <span className="mt-1 block text-xs sm:ml-2 sm:mt-0 sm:inline">
+          <span className="mt-1 block text-xs">
             Calendario descargado el{" "}
             {new Date(source.fetched).toLocaleDateString("es-ES", {
               timeZone: "Europe/Madrid",
-            })}{" "}
-            · Sin directo
+            })}
+            , sin directo.
           </span>
         )}
       </summary>

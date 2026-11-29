@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { PlayerProfile } from "@/components/PlayerWorkbench";
@@ -7,7 +6,6 @@ import { getSql } from "@/lib/db";
 import { loadLeagueContext } from "@/lib/league-context";
 import { getPlayerData, getPlayerActivity } from "@/lib/queries/players";
 import { resolveRoute } from "@/lib/route-params";
-import { pe } from "@/lib/players-es";
 export const dynamic = "force-dynamic";
 export default async function PlayerPage({
   params,
@@ -49,12 +47,6 @@ export default async function PlayerPage({
         title={player.name}
         subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season + 1).slice(-2)}`}
       />
-      <Link
-        className="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"
-        href={`${base}/jugadores`}
-      >
-        ← {pe.back}
-      </Link>
       <PlayerProfile
         activity={activity}
         data={data}

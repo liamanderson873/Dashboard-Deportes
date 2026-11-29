@@ -217,14 +217,12 @@ export default async function TeamPage({ params }: Props) {
       </PanelSection>
 
       <PanelSection title={evo.title}>
-        <div className="rounded-panel border border-border bg-card p-3 sm:p-4">
-          <LineChart
-            series={chartSeries}
-            ariaLabel={evo.chartLabel(profile.name)}
-            xLabel={evo.xLabel}
-            yLabel={evo.yLabel}
-          />
-        </div>
+        <LineChart
+          series={chartSeries}
+          ariaLabel={evo.chartLabel(profile.name)}
+          xLabel={evo.xLabel}
+          yLabel={evo.yLabel}
+        />
         <TeamSeasonsTable rows={seasonRows} />
       </PanelSection>
 

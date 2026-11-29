@@ -32,8 +32,8 @@ export function NbaFollowing({ data }: { data: NbaData }) {
         className="mb-6 rounded-panel border border-border bg-card p-5"
         open={!state.teams.length}
       >
-        <summary className="cursor-pointer font-semibold">
-          Gestionar equipos · {state.teams.length} seguidos
+        <summary className="min-h-11 cursor-pointer font-semibold">
+          Gestionar equipos ({state.teams.length} seguidos)
         </summary>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.teams.map((t) => (
@@ -41,7 +41,7 @@ export function NbaFollowing({ data }: { data: NbaData }) {
               key={t.id}
               className="flex items-center justify-between gap-3 rounded-control border border-border p-3"
             >
-              <Link href={`/nba/${data.season}/equipo/${t.id}`} className="entity-link flex min-w-0 items-center gap-3 text-sm font-medium">
+              <Link href={`/nba/${data.season}/equipo/${t.id}`} className="entity-link flex min-h-11 min-w-0 items-center gap-3 text-sm font-medium">
                 <Badge team={t} />
                 {t.name}
               </Link>

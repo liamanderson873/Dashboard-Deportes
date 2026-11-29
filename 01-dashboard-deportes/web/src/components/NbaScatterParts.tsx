@@ -402,7 +402,7 @@ export function ScatterTable({
         </table>
         {rows.length > limit && (
           <button type="button" className={`${button} m-3`} onClick={onMore}>
-            Mostrar más · {rows.length - limit} restantes
+            Mostrar más ({rows.length - limit} restantes)
           </button>
         )}
       </div>

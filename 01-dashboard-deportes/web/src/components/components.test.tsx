@@ -30,6 +30,7 @@ import { TeamSeasonsTable } from "./TeamSeasonsTable";
 import { CompareForm } from "./CompareForm";
 import { CompareTable } from "./CompareTable";
 import { toTeamMatches } from "@/lib/team";
+import { es } from "@/lib/es";
 import type { SquadPlayer, TeamProfile } from "@/lib/queries/team";
 
 function row(position: number, over: Partial<StandingRow> = {}): StandingRow {
@@ -274,7 +275,7 @@ describe("components", () => {
         ]}
       />,
     );
-    expect(html).toContain("2 - 1");
+    expect(html).toContain("2–1");
     expect(html).toContain("(1-0)");
     expect(html).toContain("21:30");
     expect(html).toContain("Sáb, 17 ago 2024");
@@ -317,7 +318,7 @@ describe("components", () => {
       />,
     );
     expect(html).toContain("Aplazado");
-    expect(html).not.toContain("0 - 0");
+    expect(html).not.toContain("0–0");
   });
 
   test("test_matchday_nav_marks_active_and_links_previous_and_next", () => {
@@ -470,7 +471,7 @@ describe("team components", () => {
     const html = renderToStaticMarkup(
       <TeamMatchList slug="pd" season={2024} matches={tm} />,
     );
-    expect(html).toContain("2 - 1");
+    expect(html).toContain("2–1");
     expect(html).toContain(">V<");
     expect(html).toContain("victoria");
     expect(html).toContain("Aplazado");
@@ -832,5 +833,43 @@ describe("header titles", () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  test("no component shouts labels in capitals or wide tracking", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (path.endsWith(".tsx") && !path.includes(".test.")) {
+          if (/\buppercase\b|tracking-\[/.test(readFileSync(path, "utf8")))
+            offenders.push(path);
+        }
+      }
+    };
+    walk(join(__dirname, ".."));
+    expect(offenders).toEqual([]);
+  });
+
+  test("page subtitles read as sentences, without middle dots", () => {
+    for (const subtitle of [
+      es.team.subtitle("LaLiga", "2026-27"),
+      es.results.subtitle("2026-27", 3),
+      es.scorers.subtitle("2026-27"),
+      es.compare.subtitle("2026-27"),
+    ])
+      expect(subtitle).not.toContain("·");
+    expect(es.team.subtitle("LaLiga", "2026-27")).toBe(
+      "LaLiga, temporada 2026-27",
+    );
+  });
+
+  test("match plates carry both club stripes and the score as a dash", () => {
+    const html = renderToStaticMarkup(
+      <MatchList slug="pd" season={2024} matches={[matchRow(1)]} />,
+    );
+    expect(html).toContain('class="rotulo match-rotulo"');
+    expect(html).toContain("--club-away");
+    expect(html).toContain("2–1");
   });
 });

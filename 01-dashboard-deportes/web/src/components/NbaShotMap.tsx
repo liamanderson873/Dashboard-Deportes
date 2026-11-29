@@ -265,7 +265,7 @@ export function NbaShotMap({
                     fill="var(--accent)"
                     opacity={0.15 + (0.75 * b.count) / maxDensity}
                   >
-                    <title>{b.count} tiros en la celda</title>
+                    <title>{`${b.count} tiros en la celda`}</title>
                   </rect>
                 ))
               : drawn.map((s) => {

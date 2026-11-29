@@ -164,7 +164,7 @@ export function PlayerTable({
           className={`${button} m-3`}
           onClick={() => setLimit((n) => n + 50)}
         >
-          Mostrar más jugadores · {rows.length - limit} restantes
+          Mostrar más jugadores ({rows.length - limit} restantes)
         </button>
       )}
     </div>

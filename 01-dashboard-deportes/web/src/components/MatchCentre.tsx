@@ -61,20 +61,24 @@ export function MatchCentre({
     );
   return (
     <>
-      <p className="mono mb-6 text-xs text-subtle">
-        {new Date(match.date).toLocaleString("es-ES", {
-          timeZone: "Europe/Madrid",
-        })}
-        {" · "}
-        {pe.source}
+      <p className="num mb-6 flex flex-wrap gap-x-5 gap-y-1 text-xs text-subtle">
+        <span>
+          {new Date(match.date).toLocaleString("es-ES", {
+            timeZone: "Europe/Madrid",
+            dateStyle: "long",
+            timeStyle: "short",
+          })}
+        </span>
+        <span>{pe.source}</span>
         {match.imported && (
-          <>
-            {" · "}
+          <span>
             {pe.updated}:{" "}
             {new Date(match.imported).toLocaleString("es-ES", {
               timeZone: "Europe/Madrid",
+              dateStyle: "long",
+              timeStyle: "short",
             })}
-          </>
+          </span>
         )}
       </p>
       <ProfileNav
@@ -94,6 +98,7 @@ export function MatchCentre({
         stats={enrichment.stats}
         home={match.home}
         away={match.away}
+        colors={{ home: sides.home.color, away: sides.away.color }}
       />
       <section id="ficha-tiros" className="mb-8">
         <h2 className="display mb-4 text-2xl font-bold">Mapa de tiros</h2>
@@ -160,7 +165,7 @@ export function MatchCentre({
                 className="rounded-panel border border-border bg-card p-4"
               >
                 <h3 className="mb-3 font-bold">
-                  {side === "home" ? match.home : match.away} ·{" "}
+                  {side === "home" ? match.home : match.away},{" "}
                   {String(lineup.formation ?? "—")}
                 </h3>
                 <ul className="space-y-2">
@@ -215,8 +220,8 @@ export function MatchCentre({
                     {i.type === "substitution"
                       ? `Cambio: ${i.player_out ?? playerName(i.player_out_id)} → ${i.player_in ?? playerName(i.player_in_id)}`
                       : i.type === "goal"
-                        ? `Gol · ${i.player ?? playerName(i.player_id)}`
-                        : `${i.card_type === "red" ? "Roja" : i.card_type === "yellowRed" ? "Segunda amarilla" : "Amarilla"} · ${i.player ?? playerName(i.player_id)}`}
+                        ? `Gol de ${i.player ?? playerName(i.player_id)}`
+                        : `${i.card_type === "red" ? "Roja" : i.card_type === "yellowRed" ? "Segunda amarilla" : "Amarilla"} para ${i.player ?? playerName(i.player_id)}`}
                   </span>
                 </li>
               ))}

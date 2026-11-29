@@ -10,7 +10,6 @@ export function ProfileNav({
   return (
     <div className="profile-navigation mb-4">
       <nav aria-label="En esta ficha">
-        <p className="eyebrow sr-only">En esta ficha</p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1">
           {sections.map((item) => (
             <li key={item.href}>
@@ -19,9 +18,6 @@ export function ProfileNav({
                 href={item.href}
               >
                 {item.label}
-                <span aria-hidden="true" className="ml-1">
-                  ↓
-                </span>
               </a>
             </li>
           ))}

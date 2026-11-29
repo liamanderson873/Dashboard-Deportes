@@ -40,7 +40,7 @@ export function SquadList({ players, on, base }: { players: SquadPlayer[]; on: D
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[0.875rem] font-medium text-fg">
-                        {base?<Link className="entity-link" href={`${base}/jugadores?q=${encodeURIComponent(p.name)}&min=0`}>{p.name}<span className="block text-xs font-normal text-subtle">Buscar ficha</span></Link>:p.name}
+                        {base?<Link className="entity-link inline-flex min-h-11 flex-col justify-center" href={`${base}/jugadores?q=${encodeURIComponent(p.name)}&min=0`}>{p.name}<span className="block text-xs font-normal text-subtle">Buscar ficha</span></Link>:p.name}
                       </span>
                       <span className="block truncate text-xs text-subtle">
                         {nationalityLabel(p.nationality) ?? es.team.squad.missing}

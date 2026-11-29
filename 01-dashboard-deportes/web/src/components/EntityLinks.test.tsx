@@ -26,7 +26,7 @@ it("offers a filtered ranking return in the shared header used by team profiles"
  const target='/pd/2026/estadisticas?view=teams&metric=xg';
  window.history.pushState(null,'',`/pd/2026/equipo/81?from=${encodeURIComponent(target)}`);
  render(<LeagueHeader context={{competition:COMPETITIONS[0],season:2026,seasons:[2026],seasonsByCompetition:{PD:[2026]}}} section={null} title="Equipo" subtitle="Perfil de equipo" />);
- expect(screen.getByRole('link',{name:'← Volver al ranking filtrado'}).getAttribute('href')).toBe(target);
+ expect(screen.getByRole('link',{name:'Volver al ranking filtrado'}).getAttribute('href')).toBe(target);
 });
 it("offers search for a legacy squad name instead of guessing a BSD profile id",()=>{
  render(<SquadList base="/pd/2026" on={new Date('2026-11-01')} players={[{id:45,name:'Jugador conocido',position:'Goalkeeper',nationality:null,dateOfBirth:null}]} />);

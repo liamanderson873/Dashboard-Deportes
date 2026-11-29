@@ -1,14 +1,20 @@
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { es } from "@/lib/es";
 import { duelBars, type CompareRow } from "@/lib/compare";
 import type { StandingRow } from "@/lib/standings";
 import { TeamCrest } from "./TeamCrest";
 
+const colorOf = (team: StandingRow) =>
+  clubColor("football", { id: team.teamId, name: team.team });
+
+/** Team header with its club stripe on the outer edge, like a score bug. */
 function TeamHead({ team, side }: { team: StandingRow; side: "a" | "b" }) {
   const right = side === "b";
   return (
     <th
       scope="col"
-      className={`relative w-1/2 px-3 py-4 font-semibold text-fg sm:px-5 ${right ? "text-right" : "text-left"}`}
+      style={clubStripeVars(colorOf(team))}
+      className={`duel-head relative w-1/2 px-3 py-4 font-semibold text-fg sm:px-5 ${right ? "duel-head-b text-right" : "text-left"}`}
     >
       <span
         className={`flex min-w-0 items-center gap-2.5 ${right ? "flex-row-reverse" : ""}`}
@@ -22,7 +28,7 @@ function TeamHead({ team, side }: { team: StandingRow; side: "a" | "b" }) {
       {right ? (
         <span
           aria-hidden="true"
-          className="mono absolute left-0 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-card px-1.5 py-0.5 text-[0.6875rem] font-medium text-subtle"
+          className="score absolute left-0 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-sm text-on-ink-muted"
         >
           {es.compare.vs}
         </span>
@@ -38,17 +44,20 @@ function Duel({
   pct,
   side,
   tie,
+  color,
 }: {
   text: string;
   best: boolean;
   pct: number | null;
   side: "a" | "b";
   tie: boolean;
+  color: string | null;
 }) {
   const left = side === "a";
   const unavailable = text === es.team.unavailable;
   return (
     <td
+      style={clubStripeVars(color)}
       className={`px-3 pb-3 pt-1 sm:px-5 ${left ? "border-r border-border-strong text-right" : "text-left"}`}
     >
       <span
@@ -70,7 +79,7 @@ function Duel({
           className={`mt-1.5 flex h-2 rounded-[2px] bg-surface-2 ${left ? "justify-end" : "justify-start"}`}
         >
           <span
-            className={`block h-full rounded-[2px] ${best ? "bg-accent" : tie ? "bg-accent/60" : "bg-border-strong"}`}
+            className={`block h-full rounded-[2px] ${best || tie ? "club-bar" : "bg-border-strong"} ${tie ? "opacity-60" : ""}`}
             style={{ width: `${Math.round(pct * 10) / 10}%`, minWidth: pct > 0 ? 3 : 0 }}
           />
         </span>
@@ -93,6 +102,8 @@ export function CompareTable({
   b: StandingRow;
   rows: CompareRow[];
 }) {
+  const colorA = colorOf(a);
+  const colorB = colorOf(b);
   return (
     <div className="data-table-shell overflow-hidden rounded-panel border border-border bg-card">
       <table className="w-full table-fixed border-collapse">
@@ -112,14 +123,14 @@ export function CompareTable({
                 <th
                   scope="rowgroup"
                   colSpan={2}
-                  className="eyebrow px-3 pb-0 pt-3 text-center sm:px-5"
+                  className="px-3 pb-0 pt-3 text-center text-xs font-semibold text-muted sm:px-5"
                 >
                   {r.label}
                 </th>
               </tr>
               <tr>
-                <Duel text={r.a} best={r.better === "a"} pct={bars?.a ?? null} side="a" tie={tie} />
-                <Duel text={r.b} best={r.better === "b"} pct={bars?.b ?? null} side="b" tie={tie} />
+                <Duel text={r.a} best={r.better === "a"} pct={bars?.a ?? null} side="a" tie={tie} color={colorA} />
+                <Duel text={r.b} best={r.better === "b"} pct={bars?.b ?? null} side="b" tie={tie} color={colorB} />
               </tr>
             </tbody>
           );

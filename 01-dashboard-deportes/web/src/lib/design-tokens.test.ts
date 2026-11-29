@@ -49,7 +49,6 @@ const TEXT_PAIRS: [string, string][] = [
   ["fg", "accent-soft"],
   ["on-ink", "ink"],
   ["on-ink-muted", "ink"],
-  ["sport-light", "ink"],
 ];
 
 // Text inside white panels (.bg-card, .rotulo), which redefine the text tokens.
@@ -83,6 +82,20 @@ it("test_white_surfaces_share_one_scope_rule_and_skip_analysis_panel", () => {
   ])
     expect(panelSelectors, sel).toContain(sel);
   expect(css.match(/--on-accent: #ffffff/g)).toHaveLength(1);
+});
+
+// Labels stay in sentence case and key figures share the italic display face.
+it("test_labels_are_never_uppercase_and_figures_are_italic", () => {
+  expect(css).not.toMatch(/text-transform:\s*uppercase/);
+  const score = css.match(/\n\.score \{([^}]+)\}/)![1];
+  expect(score).toContain("font-style: italic");
+  expect(score).toContain("font-weight: 800");
+});
+
+// Tokens of the old light theme are gone.
+it("test_old_theme_tokens_are_removed", () => {
+  for (const name of ["hero-art", "sport-light", "court", "court-line", "zone-bottom"])
+    expect(css, name).not.toMatch(new RegExp(`--${name}:`));
 });
 
 // White letters on filled chips and buttons.

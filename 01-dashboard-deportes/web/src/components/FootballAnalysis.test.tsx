@@ -78,6 +78,7 @@ it("shows exact zero, missing half data and actual half values separately", asyn
     <FootballMatchStats
       home="A"
       away="B"
+      colors={{ home: "#a50044", away: null }}
       stats={{
         stats: {
           home: { passes: 0 },
@@ -381,4 +382,18 @@ it("reports side changes to the parent", async () => {
   );
   await user.click(screen.getByRole("button", { name: "Visita CF" }));
   expect(seen).toEqual(["away"]);
+});
+it("fills each side of the comparison bars with its club colour", () => {
+  const { container } = render(
+    <FootballMatchStats
+      home="A"
+      away="B"
+      colors={{ home: "#a50044", away: "#004d98" }}
+      stats={{ stats: { home: { passes: 10 }, away: { passes: 30 } } }}
+    />,
+  );
+  const bars = container.querySelectorAll(".club-bar");
+  expect(bars).toHaveLength(2);
+  expect(bars[0].getAttribute("style")).toContain("--club: #a50044");
+  expect(bars[1].getAttribute("style")).toContain("--club: #004d98");
 });

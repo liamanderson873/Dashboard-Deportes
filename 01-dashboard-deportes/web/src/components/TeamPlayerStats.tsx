@@ -89,17 +89,20 @@ export function Coverage({ data }: { data: PlayerData }) {
   const covered = new Set(data.appearances.map((a) => a.matchId)).size;
   return (
     <details className="mb-6 rounded-panel border border-border bg-card px-4 py-3 text-sm">
-      <summary className="cursor-pointer text-muted">
-        <span className="font-semibold text-accent">Bzzoiro Sports Data</span> ·{" "}
-        {covered}/{finished} partidos con registros individuales{" "}
-        <span className="ml-2 text-xs">Ver cobertura</span>
+      <summary className="min-h-11 cursor-pointer text-muted">
+        Datos de{" "}
+        <span className="font-semibold text-accent">Bzzoiro Sports Data</span>:{" "}
+        {covered} de {finished} partidos con registros individuales.{" "}
+        <span className="ml-2 text-xs underline underline-offset-4">
+          Ver cobertura
+        </span>
         {data.imported && (
           <span className="mt-1 block text-xs">
-            Importación individual:{" "}
+            Importados el{" "}
             {new Date(data.imported).toLocaleDateString("es-ES", {
               timeZone: "Europe/Madrid",
-            })}{" "}
-            · Sin directo
+            })}
+            , sin directo.
           </span>
         )}
       </summary>

@@ -739,8 +739,8 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
               className={`${button} mt-4`}
               onClick={() => setHistoryLimit((n) => n + 150)}
             >
-              Mostrar más pronósticos · {historyRows.length - historyLimit}{" "}
-              restantes
+              Mostrar más pronósticos ({historyRows.length - historyLimit}{" "}
+              restantes)
             </button>
           )}
         </>

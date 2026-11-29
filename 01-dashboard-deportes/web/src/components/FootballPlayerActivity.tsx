@@ -33,7 +33,7 @@ export function FootballPlayerActivity({
         playerName: name,
         matchHref: `${base}/partido/${r.matchId}`,
         matchId: r.matchId,
-        matchLabel: `${r.home} · ${r.away} (${r.date.slice(0, 10)})`,
+        matchLabel: `${r.home} – ${r.away} (${r.date.slice(0, 10)})`,
         rival: s.home ? r.away : r.home,
         venue: s.home ? "Casa" : "Fuera",
       })),
@@ -59,7 +59,6 @@ export function FootballPlayerActivity({
   return (
     <section id="ficha-actividad" className="mb-8">
       <div className="mb-4">
-        <p className="eyebrow">Acciones con balón</p>
         <h2 className="display text-2xl font-bold">Tiros y pases</h2>
         <p className="mt-2 text-sm text-muted">
           Explora partidos jugados de esta temporada. Estos filtros afectan a
@@ -92,7 +91,7 @@ export function FootballPlayerActivity({
             <option value="">Todos los seleccionados</option>
             {recent.map((r) => (
               <option key={r.matchId} value={r.matchId}>
-                {r.date.slice(0, 10)} · {r.home} – {r.away}
+                {r.date.slice(0, 10)}, {r.home} – {r.away}
               </option>
             ))}
           </select>
@@ -110,7 +109,7 @@ export function FootballPlayerActivity({
         <h3 className="text-lg font-semibold">Pases por partido</h3>
         <p className="mt-2 text-sm text-muted">
           {fmt(total ? (100 * complete) / total : null, 1)}% de precisión
-          conjunta · {covered.length}/{selected.length} partidos con ambos
+          conjunta en {covered.length} de {selected.length} partidos con ambos
           contadores. Calculada como completados / intentados de esos partidos.
         </p>
         {chart.length > 0 ? (
@@ -151,7 +150,7 @@ export function FootballPlayerActivity({
                   key={r.matchId}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} · ${r.away}`}
+                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} – ${r.away}`}
                   onClick={() => setMatch(String(r.matchId))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -211,7 +210,7 @@ export function FootballPlayerActivity({
         )}
         <p className="text-xs text-subtle">
           Pulsa una barra para filtrar los dos gráficos por ese partido. Barra
-          clara: intentados · Verde: completados · ?: sin dato. Eje vertical:
+          clara: intentados. Verde: completados. ?: sin dato. Eje vertical:
           número de pases. No son trayectorias: el proveedor no facilita origen
           y destino de cada pase. Los contadores dependen de la cobertura de la
           fuente.
@@ -238,7 +237,7 @@ export function FootballPlayerActivity({
                       className="text-accent hover:underline"
                       href={`${base}/partido/${r.matchId}`}
                     >
-                      {r.home} · {r.away}
+                      {r.home} – {r.away}
                     </Link>
                     <span className="block text-xs font-normal text-subtle">
                       {r.date.slice(0, 10)}

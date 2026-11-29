@@ -18,15 +18,10 @@
   --win: #1a8748;
   --draw: #6b717a;
   --loss: #d23a3a;
-  --zone-bottom: #d23a3a;
   --ink: #0f1113;
   --on-accent: #121418;
   --on-ink: #f2f3f5;
   --on-ink-muted: #b4bac3;
-  --hero-art: #80bf98;
-  --sport-light: #adf0b7;
-  --court: #eed4aa;
-  --court-line: #85552c;
 }
 
 /* The NBA keeps the graphite palette; only the fallback competition colour changes. */
@@ -81,13 +76,10 @@
   --color-win: var(--win);
   --color-draw: var(--draw);
   --color-loss: var(--loss);
-  --color-zone-bottom: var(--zone-bottom);
   --color-ink: var(--ink);
   --color-on-accent: var(--on-accent);
   --color-on-ink: var(--on-ink);
   --color-on-ink-muted: var(--on-ink-muted);
-  --color-court: var(--court);
-  --color-court-line: var(--court-line);
 
   --radius-card: 10px;
   --radius-panel: 12px;
@@ -95,7 +87,6 @@
 
   --font-sans: var(--font-saira), system-ui, sans-serif;
   --font-display: var(--font-saira), system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
 }
 
 html {
@@ -151,13 +142,14 @@ body {
 }
 
 .lineup-pitch {
-  background-color: var(--accent);
+  /* Same mown grass as the shot map; white labels read on it (5.6:1). */
+  background-color: #2f7439;
   background-image: repeating-linear-gradient(
     0deg,
     transparent,
     transparent 60px,
-    rgb(255 255 255 / 4%) 60px,
-    rgb(255 255 255 / 4%) 120px
+    #347c40 60px,
+    #347c40 120px
   );
 }
 .nba-court {
@@ -177,12 +169,13 @@ summary {
 .num {
   font-family: var(--font-saira), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum", "cv11";
+  font-feature-settings: "tnum";
 }
 
-/* Scoreboard figures and display titles: Saira, heavy, tabular. */
+/* Key figures: Saira italic 800 like .display, with tabular figures. */
 .score {
   font-family: var(--font-saira), system-ui, sans-serif;
+  font-style: italic;
   font-stretch: 87%;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -199,18 +192,17 @@ summary {
   line-height: 1.05;
 }
 
-/* Precision metadata: match dates and times, codes (TLA), axis labels. */
+/* Precision metadata (dates, times, codes, axis labels): Saira with tabular
+   figures; the site has a single typeface. */
 .mono {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-saira), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
-/* Small-caps style section labels. */
+/* Small labels over figures and blocks, in sentence case. */
 .eyebrow {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--subtle);
 }
 
@@ -293,20 +285,6 @@ summary {
   background: var(--ink);
   box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 10%, transparent);
 }
-.football-hero {
-  background-image: linear-gradient(
-    115deg,
-    transparent 55%,
-    rgb(72 130 87 / 17%)
-  );
-}
-.nba-hero {
-  background-image: linear-gradient(
-    115deg,
-    transparent 45%,
-    rgb(190 97 44 / 19%)
-  );
-}
 .sport-scene {
   position: absolute;
   pointer-events: none;
@@ -315,7 +293,7 @@ summary {
   top: -36px;
   width: 440px;
   height: 270px;
-  color: var(--hero-art);
+  color: var(--accent);
   opacity: 0.18;
   transform: rotate(-13deg);
 }
@@ -325,9 +303,6 @@ summary {
 }
 .sport-primary-nav {
   box-shadow: 0 3px 14px color-mix(in srgb, var(--ink) 4%, transparent);
-}
-.sport-primary-nav a[aria-current="location"] {
-  box-shadow: inset 0 -3px 0 var(--sport-light);
 }
 .stat-card {
   position: relative;
@@ -366,7 +341,7 @@ summary {
   border-radius: 50%;
   background: var(--surface-2);
   color: var(--muted);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-saira), system-ui, sans-serif;
   font-weight: 600;
 }
 @media (max-width: 639px) {
@@ -461,8 +436,7 @@ summary {
   box-shadow: none;
 }
 .sidebar-heading,
-.sidebar-foot,
-.nav-active-dot {
+.sidebar-foot {
   display: none;
 }
 .sport-hero {
@@ -701,15 +675,6 @@ select {
     display: block;
     padding: 0 12px 34px;
   }
-  .sidebar-heading p {
-    margin-top: 9px;
-    font-size: 8px;
-    letter-spacing: 0.12em;
-    color: var(--on-ink-muted);
-  }
-  .sidebar-dot {
-    color: var(--sport-light);
-  }
   .sport-primary-nav ul {
     display: flex;
     flex-direction: column;
@@ -730,36 +695,13 @@ select {
   .sport-primary-nav li a[aria-current] {
     color: var(--on-ink);
     background: #ffffff12;
-    box-shadow: inset 3px 0 0 var(--sport-light);
-  }
-  .sport-primary-nav li a[aria-current] .nav-active-dot {
-    display: block;
-    width: 5px;
-    height: 5px;
-    margin-left: auto;
-    border-radius: 50%;
-    background: var(--sport-light);
+    box-shadow: inset 4px 0 0 var(--accent);
   }
   .sidebar-foot {
     display: block;
     margin-top: auto;
     padding: 44px 12px 0;
     color: var(--on-ink-muted);
-  }
-  .sidebar-sport {
-    font-family: var(--font-saira), sans-serif;
-    font-size: 40px;
-    font-weight: 800;
-    color: #ffffff16;
-    letter-spacing: -0.04em;
-  }
-  .sidebar-foot p {
-    margin: 18px 0;
-    font-size: 12px;
-    line-height: 1.7;
-  }
-  .sidebar-foot > span:last-child {
-    font-size: 9px;
   }
   .shell:has(.sport-primary-nav) .site-brand {
     display: none;
@@ -827,8 +769,7 @@ select {
 .ranking-card-value > span { font-size:13px; }
 .ranking-card-leader { background:var(--ink); color:var(--on-ink); border-color:var(--ink); }
 .ranking-card-leader .eyebrow, .ranking-card-leader .text-muted { color:var(--on-ink-muted); }
-.ranking-card-leader .ranking-card-value { color:var(--sport-light); }
-.ranking-card-leader::after { content:""; position:absolute; width:180px; height:180px; border:1px solid #ffffff12; border-radius:50%; right:-90px; bottom:-70px; pointer-events:none; }
+.ranking-card-leader .ranking-card-value { color:var(--on-ink); }
 .evolution-chart { border:1px solid var(--border); border-radius:16px; padding:20px; background:var(--card); }
 .evolution-chart svg[role="img"] { background:linear-gradient(180deg,color-mix(in srgb,var(--accent-soft) 25%,transparent),transparent); border-radius:8px; }
 .chart-overline { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:12px; color:var(--subtle); margin-bottom:8px; }
@@ -868,7 +809,6 @@ select {
 }
 @media(max-width:767px) { .statistics-controls { grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px; gap:12px; } .statistics-heading { flex-wrap:wrap; } .statistics-bars li { grid-template-columns:minmax(90px,1.3fr) minmax(30px,1fr) minmax(40px,auto); gap:10px; font-size:12px; } }
 .data-table-shell .table-sort { display:inline-flex; align-items:center; gap:10px; min-height:44px; color:inherit; }
-.data-table-shell .table-sort span { color:var(--sport-light); }
 .data-table-shell th[aria-sort] { color:var(--on-ink); }
 @media (max-width:639px) {
  .table-toolbar { padding:16px; gap:10px; }
@@ -930,8 +870,6 @@ select {
 }
 
 /* Cleanup pass: content first, quieter chrome. */
-/* Labels read as sentence case, not shouted. */
-.eyebrow { text-transform: none; letter-spacing: 0; font-size: 0.75rem; }
 /* Phones: the five sections live in a bottom bar, so each page opens on its content. */
 @media (max-width: 639px) {
   .sport-primary-nav {
@@ -983,6 +921,54 @@ select {
   .rotulo:focus-within {
     transform: skewX(-8deg);
   }
+}
+
+/* Match plates: home club stripe on the left, away club on the right
+   (matchStripeVars), names either side of the score. */
+.match-rotulo {
+  padding: 6px 14px;
+  border-right: 6px solid var(--club-away, var(--border-strong));
+}
+.match-rotulo-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+/* Next fixture: a dark leaning plate with both club stripes. */
+.next-match {
+  margin-inline: 14px;
+  border-left: 6px solid var(--club, var(--border-strong));
+  border-right: 6px solid var(--club-away, var(--border-strong));
+  transform: skewX(-8deg);
+}
+.next-match > * {
+  transform: skewX(8deg);
+}
+/* Whole-plate links: the outline sits inside the plate, where it reads. */
+a.rotulo:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: -3px;
+}
+/* Team comparison: each club keeps its stripe on its outer edge and colours
+   the bar of the figures it leads (bars are decoration; figures carry it).
+   .club-bar is any bar filled with the club of its row or cell. */
+.duel-head {
+  box-shadow: inset 6px 0 0 var(--club, transparent);
+}
+.duel-head-b {
+  box-shadow: inset -6px 0 0 var(--club, transparent);
+}
+.club-bar {
+  background: var(--club, var(--fg));
+}
+/* Team page fixtures: matchday, opponent (its stripe), result. */
+.team-match-rotulo {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 6px 14px;
 }
 
 /* Standings: a header and one rotulo per club share the same grid. Columns are

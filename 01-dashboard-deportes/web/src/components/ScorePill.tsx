@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * The centre of a match row: result in scoreboard figures inside a pill, or
- * (pending) the kick-off time in precision type. Used by Results and the team page.
+ * The centre of a match plate: the result in scoreboard figures on a dark
+ * block, as in a TV caption, or (pending) the kick-off time on a quiet one.
+ * Used by Results, the head-to-head list and the team page.
  */
 export function ScorePill({
   children,
@@ -13,8 +14,10 @@ export function ScorePill({
 }) {
   return (
     <span
-      className={`inline-flex min-h-10 min-w-[4.75rem] items-center justify-center rounded-control bg-surface-2 px-3 py-1.5 text-center ${
-        pending ? "mono text-[0.6875rem] leading-tight text-muted" : "score text-[1.5rem] text-fg"
+      className={`inline-flex min-h-10 min-w-[4.75rem] items-center justify-center px-3 py-1.5 text-center ${
+        pending
+          ? "num bg-surface-2 text-xs leading-tight text-muted"
+          : "score bg-ink text-[1.5rem] text-on-ink"
       }`}
     >
       {children}

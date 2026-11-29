@@ -7,6 +7,7 @@ import {
   clubVars,
   competitionColor,
   contrastRatio,
+  matchStripeVars,
   readableOn,
 } from "./club-colors";
 import { CLUB_COLORS, COMPETITION_COLORS } from "./club-colors-data";
@@ -116,5 +117,22 @@ describe("clubStripeVars", () => {
   });
   it("resets both when there is no colour", () => {
     expect(clubStripeVars(null)).toEqual({ "--club": "initial", "--club-ink": "initial" });
+  });
+});
+
+describe("matchStripeVars", () => {
+  it("puts the home club on the left stripe and the away club on the right", () => {
+    expect(matchStripeVars("#a50044", "#fde100")).toEqual({
+      "--club": "#a50044",
+      "--club-ink": "#a50044",
+      "--club-away": "#fde100",
+    });
+  });
+  it("resets a side without a colour", () => {
+    expect(matchStripeVars(null, null)).toEqual({
+      "--club": "initial",
+      "--club-ink": "initial",
+      "--club-away": "initial",
+    });
   });
 });

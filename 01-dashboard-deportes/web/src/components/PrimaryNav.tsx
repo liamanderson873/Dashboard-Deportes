@@ -19,9 +19,7 @@ export function PrimaryNav({
   return (
     <nav aria-label={label} className="sport-primary-nav" data-sport={sport}>
       <div className="sidebar-heading">
-        <span className="display text-2xl font-extrabold">
-          Marcador<span className="sidebar-dot">.</span>
-        </span>
+        <span className="display text-2xl">Marcador</span>
       </div>
       <ul>
         {items.map((item) => (
@@ -32,9 +30,6 @@ export function PrimaryNav({
             >
               <NavIcon name={item.icon} />
               <span>{item.label}</span>
-              {item.active && (
-                <span className="nav-active-dot" aria-hidden="true" />
-              )}
             </Link>
           </li>
         ))}
