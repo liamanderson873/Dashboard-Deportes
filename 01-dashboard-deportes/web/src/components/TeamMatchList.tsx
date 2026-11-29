@@ -66,7 +66,7 @@ function Item({
             href={`/${slug}/${season}/partido/${detailId}`}
             className="inline-flex min-h-11 items-center text-xs font-semibold text-accent hover:underline"
           >
-            Ver análisis →
+            Ver análisis
           </Link>
         )}
         {label ? <span className="text-xs text-subtle">{label}</span> : null}

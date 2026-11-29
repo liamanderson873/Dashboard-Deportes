@@ -156,10 +156,10 @@ export function NbaGameCards({
                 })}
                 <p className="mt-4 border-t border-border pt-3 text-xs text-muted">
                   {game.status === "finished"
-                    ? "Final · Ver estadísticas →"
+                    ? "Final. Ver estadísticas"
                     : prediction
-                      ? `${nbaFormat(prediction.home_win * 100)}% victoria local estimada · Ver previa →`
-                      : "Fecha programada · Ver previa →"}
+                      ? `${nbaFormat(prediction.home_win * 100)}% de victoria local estimada. Ver previa`
+                      : "Fecha programada. Ver previa"}
                 </p>
               </Link>
             </li>

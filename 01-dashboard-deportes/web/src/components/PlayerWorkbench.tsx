@@ -57,7 +57,9 @@ export function PlayerWorkbench({
     [sort, setSort] = useState<Metric | "minutes">(
       Object.hasOwn(pe.metrics, initial.sort ?? "")
         ? (initial.sort as Metric)
-        : "minutes",
+        : initial.sort === "minutes"
+          ? "minutes"
+          : "goals",
     );
   const [period, setPeriod] = useState<"season" | "five">(
       initial.period === "five" ? "five" : "season",
@@ -167,9 +169,9 @@ export function PlayerWorkbench({
           {pe.storageError}
         </p>
       )}
-      {(tab === "explorar" || tab === "comparar") && (
+      {tab === "comparar" && (
         <>
-          <div className="mb-5 grid grid-cols-2 gap-3 rounded-panel border border-border bg-surface-2 p-4 md:grid-cols-4">
+          <div className="statistics-controls">
             <Field label={pe.period}>
               <select
                 className={control}
@@ -234,37 +236,14 @@ export function PlayerWorkbench({
       ) : null}
       {tab === "explorar" && (
         <>
-          <div className="mb-5 grid grid-cols-2 items-end gap-3 md:grid-cols-5">
+          {/* Same filter pattern as Estadísticas: the essentials stay visible, the rest folds away. */}
+          <div className="statistics-controls">
             <Field label={pe.search}>
               <input
                 className={control}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-              />
-            </Field>
-            <Field label={pe.position}>
-              <select
-                className={control}
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-              >
-                <option value="">{pe.all}</option>
-                {Object.entries(pe.positions).map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={pe.maxAge}>
-              <input
-                className={control}
-                type="number"
-                min="15"
-                max="60"
-                value={maxAge}
-                onChange={(e) => setMaxAge(e.target.value)}
               />
             </Field>
             <Field label={pe.order}>
@@ -281,25 +260,114 @@ export function PlayerWorkbench({
                 ))}
               </select>
             </Field>
-            <button
-              className={button}
-              onClick={() => {
-                setQuery("");
-                setTeam("");
-                setPosition("");
-                setMinimum("180");
-                setMaxAge("");
-                setSort("minutes");
-                setPeriod("season");
-                setPer90(false);
-              }}
+            <Field label={pe.mode}>
+              <select
+                className={control}
+                value={per90 ? "90" : "total"}
+                onChange={(e) => setPer90(e.target.value === "90")}
+              >
+                <option value="total">{pe.totals}</option>
+                <option value="90">{pe.per90}</option>
+              </select>
+            </Field>
+            <Field label={pe.team}>
+              <select
+                className={control}
+                value={team}
+                onChange={(e) => setTeam(e.target.value)}
+              >
+                <option value="">{pe.all}</option>
+                {data.teams.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <details
+              className="statistics-more"
+              open={Boolean(
+                position || maxAge || period === "five" || minimum !== "180",
+              )}
             >
-              {pe.reset}
-            </button>
+              <summary>Más filtros</summary>
+              <div className="statistics-more-grid">
+                <Field label={pe.period}>
+                  <select
+                    className={control}
+                    value={period}
+                    onChange={(e) =>
+                      setPeriod(e.target.value as "season" | "five")
+                    }
+                  >
+                    <option value="season">{pe.season}</option>
+                    <option value="five">{pe.five}</option>
+                  </select>
+                </Field>
+                <Field label={pe.minMinutes}>
+                  <input
+                    className={control}
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="30"
+                    value={minimum}
+                    onChange={(e) => setMinimum(e.target.value)}
+                  />
+                </Field>
+                <Field label={pe.position}>
+                  <select
+                    className={control}
+                    value={position}
+                    onChange={(e) => setPosition(e.target.value)}
+                  >
+                    <option value="">{pe.all}</option>
+                    {Object.entries(pe.positions).map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={pe.maxAge}>
+                  <input
+                    className={control}
+                    type="number"
+                    min="15"
+                    max="60"
+                    value={maxAge}
+                    onChange={(e) => setMaxAge(e.target.value)}
+                  />
+                </Field>
+                <button
+                  className={button}
+                  onClick={() => {
+                    setQuery("");
+                    setTeam("");
+                    setPosition("");
+                    setMinimum("180");
+                    setMaxAge("");
+                    setSort("goals");
+                    setPeriod("season");
+                    setPer90(false);
+                  }}
+                >
+                  {pe.reset}
+                </button>
+              </div>
+            </details>
           </div>
+          <p className="mb-5 max-w-4xl text-xs leading-relaxed text-subtle">
+            {pe.formula}
+          </p>
+          {per90 && min < (period === "five" ? 90 : 180) && (
+            <p role="status" className="mb-4 text-sm text-loss">
+              {pe.smallSample}
+            </p>
+          )}
           <p role="status" className="mb-3 text-sm text-muted">
-            {filtered.length} jugadores · {data.players.length} en el catálogo ·{" "}
-            {pe.age}: {today}
+            {filtered.length} jugadores de {data.players.length} en el catálogo.{" "}
+            {pe.age}: {today}.
           </p>
           <PlayerTable
             rows={filtered}

@@ -7,7 +7,6 @@ import { NbaTeamLogo } from "./TeamCrest";
 import type { NbaTeam } from "@/lib/nba";
 import { SiteBand } from "./SiteBand";
 import { PageTrail } from "./PageTrail";
-import { ToolNav } from "./ToolNav";
 import { PrimaryNav } from "./PrimaryNav";
 
 export type NbaSection =
@@ -39,7 +38,7 @@ export function NbaHeader({
     <>
       <SiteBand sport="nba">
         <span className="mono inline-flex min-h-11 items-center text-xs text-on-ink-muted">
-          NBA · {nbaSeason(data.season)} · Datos de NBA Stats
+          NBA {nbaSeason(data.season)}, datos de NBA Stats
         </span>
       </SiteBand>
       <header
@@ -56,18 +55,17 @@ export function NbaHeader({
             />
           )}
           <div className="min-w-0">
-            <p className="sport-kicker">
-              <span className="sport-kicker-line" />
-              NBA{" "}
-              {team
-                ? `· ${team.abbreviation} · ${team.conference}`
-                : "· El juego, en perspectiva"}
-            </p>
+            {team && (
+              <p className="sport-kicker">
+                <span className="sport-kicker-line" />
+                {team.abbreviation}, Conferencia {team.conference}
+              </p>
+            )}
             <h1 className="display break-words font-extrabold text-on-ink">
               {title}
             </h1>
             <p className="mt-2 text-xs text-on-ink-muted">
-              {subtitle ?? `NBA · Temporada ${nbaSeason(data.season)}`}
+              {subtitle ?? `Temporada ${nbaSeason(data.season)}`}
             </p>
           </div>
         </div>
@@ -110,7 +108,6 @@ export function NbaHeader({
           active: active === id,
         }))}
       />
-      <ToolNav base={base} nba />
       {active === "personal" && (
         <nav
           aria-label="Mi espacio NBA"

@@ -194,13 +194,14 @@ describe("components", () => {
     const html = renderToStaticMarkup(
       <SectionNav slug="pd" season={2024} active="resultados" />,
     );
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain('href="/pd/2024/resultados"');
+    // Results by matchday belong to Partidos: only that section is marked as the current location.
     expect(html).toContain('href="/pd/2024"');
     expect(html).toContain('href="/pd/2024/partidos"');
     expect(html).toContain('href="/pd/2024/estadisticas"');
-    expect(html).toMatch(/aria-current="page"[^>]*>Resultados por jornada<span/);
     expect(html.match(/aria-current="location"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /<a(?=[^>]*href="\/pd\/2024\/partidos")(?=[^>]*aria-current="location")[^>]*>/,
+    );
   });
 
   test("team_details_keep_the_league_group_without_marking_a_view", () => {

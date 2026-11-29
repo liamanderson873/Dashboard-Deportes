@@ -33,7 +33,7 @@ export const es = {
     caption: (league: string, season: string) =>
       `Clasificación de ${league}, temporada ${season}`,
     subtitle: (season: string, played: number) =>
-      `Temporada ${season} · ${played} ${played === 1 ? "partido jugado" : "partidos jugados"}`,
+      `Temporada ${season}, ${played} ${played === 1 ? "partido jugado" : "partidos jugados"}`,
     columns: {
       position: "#",
       team: "Equipo",

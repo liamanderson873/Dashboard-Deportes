@@ -20,8 +20,10 @@ export function PageTrail({
 }) {
   const pathname = usePathname();
   const deep = pathname.replace(/\/$/, "") !== `${base}${sectionPath}`;
+  // On a section page the header already says where you are; the trail only helps on deeper pages.
+  if (!deep) return null;
   const items = [
-    { label: sport === "NBA" ? league : `${sport} · ${league}`, href: base },
+    { label: sport === "NBA" ? league : `${sport}, ${league}`, href: base },
   ];
   if (sectionPath)
     items.push({ label: section, href: `${base}${sectionPath}` });

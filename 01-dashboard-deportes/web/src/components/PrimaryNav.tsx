@@ -17,16 +17,11 @@ export function PrimaryNav({
   sport: "football" | "nba";
 }) {
   return (
-    <nav aria-label={label} className="sport-primary-nav">
+    <nav aria-label={label} className="sport-primary-nav" data-sport={sport}>
       <div className="sidebar-heading">
         <span className="display text-2xl font-extrabold">
           Marcador<span className="sidebar-dot">.</span>
         </span>
-        <p>
-          {sport === "nba"
-            ? "BASKETBALL INTELLIGENCE"
-            : "EL FÚTBOL, EN PERSPECTIVA"}
-        </p>
       </div>
       <ul>
         {items.map((item) => (
@@ -45,15 +40,7 @@ export function PrimaryNav({
         ))}
       </ul>
       <div className="sidebar-foot">
-        <span className="sidebar-sport">
-          {sport === "nba" ? "NBA" : "FÚTBOL"}
-        </span>
-        <p>
-          Explora el juego.
-          <br />
-          Encuentra tu perspectiva.
-        </p>
-        <span className="text-xs">Datos importados · Sin directo</span>
+        <span className="text-xs">Datos importados, sin directo</span>
       </div>
     </nav>
   );

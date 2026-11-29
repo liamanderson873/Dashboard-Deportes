@@ -66,7 +66,7 @@ export function TeamPlayerStats({
           className={button}
           href={`${base}/jugadores?team=${teamId}&min=0`}
         >
-          Explorar esta plantilla →
+          Explorar esta plantilla
         </Link>
       </div>
       {failed && <p role="status">{pe.storageError}</p>}

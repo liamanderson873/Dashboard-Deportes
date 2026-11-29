@@ -9,7 +9,7 @@ export default function AboutPage() {
   return <>
     <SiteBand />
     <header id="contenido" className="mb-8 mt-8 max-w-3xl">
-      <p className="mono text-xs font-semibold uppercase tracking-wider text-accent">Proyecto personal · Ingeniería y análisis deportivo</p>
+      <p className="text-sm font-semibold text-accent">Proyecto personal de ingeniería y análisis deportivo</p>
       <h1 className="display mt-3 text-4xl font-extrabold tracking-tight">El deporte, con contexto</h1>
       <p className="mt-4 text-lg leading-relaxed text-muted">Marcador reúne fútbol y NBA para explorar estadísticas, comparar jugadores y entender qué pueden aportar los modelos predictivos. Desarrollado con Python, PostgreSQL y Next.js.</p>
       <div className="mt-5 flex flex-wrap gap-3">

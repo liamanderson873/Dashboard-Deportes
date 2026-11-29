@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { es } from "@/lib/es";
 import { primarySection, sectionHref, type SectionId } from "@/lib/sections";
-import { ToolNav } from "./ToolNav";
 import { PrimaryNav } from "./PrimaryNav";
 
 const primary = [
@@ -35,7 +34,6 @@ export function SectionNav({
         }))}
       />
       {current === "seguimiento" && <nav aria-label="Mi espacio" className="tool-nav"><ul>{(["seguimiento","mi-once"] as const).map(id=><li key={id}><Link href={sectionHref(slug,season,id)} aria-current={active===id?"page":undefined}>{id==="seguimiento"?"Seguimiento":"Mi once"}</Link></li>)}</ul></nav>}
-      <ToolNav base={`/${slug}/${season}`} current={active ? sectionHref(slug, season, active) : undefined} />
     </>
   );
 }

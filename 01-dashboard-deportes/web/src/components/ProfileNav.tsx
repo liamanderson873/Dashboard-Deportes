@@ -39,9 +39,6 @@ export function ProfileNav({
               className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-muted hover:text-accent"
             >
               {item.label}
-              <span className="ml-2" aria-hidden="true">
-                →
-              </span>
             </Link>
           ))}
         </nav>

@@ -36,7 +36,7 @@ export default async function MatchPage({
         context={context}
         section="partidos"
         title={`${match.home} · ${match.away}`}
-        subtitle={`${context.competition.name} · ${context.season}-${String(context.season + 1).slice(-2)}`}
+        subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season + 1).slice(-2)}`}
       />
       <Link
         className="mb-5 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"

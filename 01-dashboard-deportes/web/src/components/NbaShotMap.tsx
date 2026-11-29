@@ -350,7 +350,7 @@ export function NbaShotMap({
                   className="mt-2 inline-flex min-h-11 items-center font-semibold text-accent"
                   href={`/nba/${season}/partido/${selected.gameId}`}
                 >
-                  Ver partido →
+                  Ver partido
                 </Link>
               )}
             </div>

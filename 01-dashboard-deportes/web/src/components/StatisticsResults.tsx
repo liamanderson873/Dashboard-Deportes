@@ -1,27 +1,151 @@
 import Link from "next/link";
 import { useState } from "react";
-import type { RankingResult, RankingRow, StatisticsState } from "@/lib/statistics";
+import type {
+  RankingResult,
+  RankingRow,
+  StatisticsState,
+} from "@/lib/statistics";
 import { statisticsQuery } from "@/lib/statistics";
 import { fmt } from "@/lib/players-es";
-export function StatisticsResults({result,state,base,label}:{result:RankingResult;state:StatisticsState;base:string;label:string}) {
- const [limit,setLimit]=useState(50);
- const back=`${base}/estadisticas?${statisticsQuery(state)}`;
- const href=(r:RankingRow)=>state.view==="players"?`${base}/jugador/${r.id}?from=${encodeURIComponent(back)}`:r.localId!==null?`${base}/equipo/${r.localId}?from=${encodeURIComponent(back)}`:`${base}/jugadores?team=${r.id}&min=0`;
- const value=(r:RankingRow)=>`${fmt(r.value,state.mode==="total"&&!['xg','xa','xga','accuracy','possession'].includes(state.metric)?0:2)}${['accuracy','possession'].includes(state.metric)?'%':''}`;
- const max=Math.max(1,...result.rows.slice(0,10).map(r=>Math.abs(r.value)));
- return <>
-  <section aria-label="Líderes de la muestra" className="ranking-podium statistics-podium">{result.rows.slice(0,3).map((r,i)=><div className={`ranking-card ${i===0?'ranking-card-leader':''}`} key={r.id}>
-   <p className="eyebrow">Puesto {r.rank} · {state.order==='asc'?'Menor a mayor':'Mayor a menor'}</p>
-   <Link href={href(r)} className="entity-link display mt-4 block text-xl font-bold">{r.name}</Link>
-   <p className="mt-2 text-xs opacity-80">{r.teamLabel}</p><div className="ranking-card-value"><strong className="score">{value(r)}</strong></div><p className="text-xs opacity-80">{label}</p>
-  </div>)}</section>
-  <figure aria-label="Primeros diez del ranking" className="analysis-panel mb-6 p-4 sm:p-6">
-   <figcaption className="mb-5 flex flex-wrap justify-between gap-2"><strong>La muestra, en perspectiva</strong><span className="text-xs text-muted">Primeros diez · {label} · {state.order==='asc'?'menor a mayor':'mayor a menor'}</span></figcaption>
-   <ol className="statistics-bars">{result.rows.slice(0,10).map(r=><li key={r.id}><Link href={href(r)} className="entity-link">{r.name}</Link><span className="statistics-bar-track" aria-hidden="true"><i style={{width:`${100*Math.abs(r.value)/max}%`}} /></span><strong className="num">{value(r)}</strong></li>)}</ol>
-   {result.rows.some(r=>r.value<0)&&<p className="mt-4 text-xs text-muted">La longitud representa magnitud absoluta; el signo se indica en el valor.</p>}
-  </figure>
-  <div className="data-table-shell player-data-table overflow-x-auto border border-border bg-card"><table className="w-full text-left text-sm"><caption className="sr-only">Ranking de {label}</caption><thead><tr>{['Nombre','Puesto','Equipo / fuente',label,'Minutos cubiertos','Partidos cubiertos'].map((h,i)=><th scope="col" className="px-4 py-3" key={i}>{h}</th>)}</tr></thead><tbody>{result.rows.slice(0,limit).map(r=><tr key={r.id}><th scope="row" className="min-w-40 px-4 py-3"><Link href={href(r)} className="entity-link">{r.name}</Link>{state.view==='teams'&&r.localId===null&&<span className="block text-xs text-subtle">Explorar plantilla · sin ficha vinculada</span>}</th><td className="num px-4">{r.rank}</td><td className="min-w-36 px-4 text-xs text-muted">{r.teamLabel}</td><td className="table-key-metric num px-4">{value(r)}</td><td className="num px-4">{r.minutes===null?'—':fmt(r.minutes,0)}</td><td className="num whitespace-nowrap px-4">{r.covered} / {r.matches}</td></tr>)}</tbody></table>
-   {result.rows.length>limit&&<button type="button" className="m-4 min-h-11 rounded-control border border-border px-4 text-sm" onClick={()=>setLimit(n=>n+50)}>Mostrar 50 más · {result.rows.length-limit} restantes</button>}
-  </div>
- </>;
+export function StatisticsResults({
+  result,
+  state,
+  base,
+  label,
+}: {
+  result: RankingResult;
+  state: StatisticsState;
+  base: string;
+  label: string;
+}) {
+  const [limit, setLimit] = useState(50);
+  const back = `${base}/estadisticas?${statisticsQuery(state)}`;
+  const href = (r: RankingRow) =>
+    state.view === "players"
+      ? `${base}/jugador/${r.id}?from=${encodeURIComponent(back)}`
+      : r.localId !== null
+        ? `${base}/equipo/${r.localId}?from=${encodeURIComponent(back)}`
+        : `${base}/jugadores?team=${r.id}&min=0`;
+  const value = (r: RankingRow) =>
+    `${fmt(r.value, state.mode === "total" && !["xg", "xa", "xga", "accuracy", "possession"].includes(state.metric) ? 0 : 2)}${["accuracy", "possession"].includes(state.metric) ? "%" : ""}`;
+  const max = Math.max(
+    1,
+    ...result.rows.slice(0, 10).map((r) => Math.abs(r.value)),
+  );
+  return (
+    <>
+      <section
+        aria-label="Líderes de la muestra"
+        className="ranking-podium statistics-podium"
+      >
+        {result.rows.slice(0, 3).map((r, i) => (
+          <div
+            className={`ranking-card ${i === 0 ? "ranking-card-leader" : ""}`}
+            key={r.id}
+          >
+            <p className="eyebrow">Puesto {r.rank}</p>
+            <Link
+              href={href(r)}
+              className="entity-link display mt-4 block text-xl font-bold"
+            >
+              {r.name}
+            </Link>
+            <p className="mt-2 text-xs opacity-80">{r.teamLabel}</p>
+            <div className="ranking-card-value">
+              <strong className="score">{value(r)}</strong>
+            </div>
+            <p className="text-xs opacity-80">{label}</p>
+          </div>
+        ))}
+      </section>
+      <figure
+        aria-label="Primeros diez del ranking"
+        className="analysis-panel mb-6 p-4 sm:p-6"
+      >
+        <figcaption className="mb-5 flex flex-wrap justify-between gap-2">
+          <strong>Los diez primeros</strong>
+          <span className="text-xs text-muted">
+            {label}, de{" "}
+            {state.order === "asc" ? "menor a mayor" : "mayor a menor"}
+          </span>
+        </figcaption>
+        <ol className="statistics-bars">
+          {result.rows.slice(0, 10).map((r) => (
+            <li key={r.id}>
+              <Link href={href(r)} className="entity-link">
+                {r.name}
+              </Link>
+              <span className="statistics-bar-track" aria-hidden="true">
+                <i style={{ width: `${(100 * Math.abs(r.value)) / max}%` }} />
+              </span>
+              <strong className="num">{value(r)}</strong>
+            </li>
+          ))}
+        </ol>
+        {result.rows.some((r) => r.value < 0) && (
+          <p className="mt-4 text-xs text-muted">
+            La longitud representa magnitud absoluta; el signo se indica en el
+            valor.
+          </p>
+        )}
+      </figure>
+      <div className="data-table-shell player-data-table overflow-x-auto border border-border bg-card">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Ranking de {label}</caption>
+          <thead>
+            <tr>
+              {[
+                "Nombre",
+                "Puesto",
+                "Equipo / fuente",
+                label,
+                "Minutos cubiertos",
+                "Partidos cubiertos",
+              ].map((h, i) => (
+                <th scope="col" className="px-4 py-3" key={i}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {result.rows.slice(0, limit).map((r) => (
+              <tr key={r.id}>
+                <th scope="row" className="min-w-40 px-4 py-3">
+                  <Link href={href(r)} className="entity-link">
+                    {r.name}
+                  </Link>
+                  {state.view === "teams" && r.localId === null && (
+                    <span className="block text-xs text-subtle">
+                      Explorar plantilla · sin ficha vinculada
+                    </span>
+                  )}
+                </th>
+                <td className="num px-4">{r.rank}</td>
+                <td className="min-w-36 px-4 text-xs text-muted">
+                  {r.teamLabel}
+                </td>
+                <td className="table-key-metric num px-4">{value(r)}</td>
+                <td className="num px-4">
+                  {r.minutes === null ? "—" : fmt(r.minutes, 0)}
+                </td>
+                <td className="num whitespace-nowrap px-4">
+                  {r.covered} / {r.matches}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {result.rows.length > limit && (
+          <button
+            type="button"
+            className="m-4 min-h-11 rounded-control border border-border px-4 text-sm"
+            onClick={() => setLimit((n) => n + 50)}
+          >
+            Mostrar 50 más · {result.rows.length - limit} restantes
+          </button>
+        )}
+      </div>
+    </>
+  );
 }

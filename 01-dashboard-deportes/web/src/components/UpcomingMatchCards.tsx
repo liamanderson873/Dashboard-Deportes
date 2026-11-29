@@ -71,7 +71,7 @@ export function MatchCards({
             </p>
           </div>
           <span className="inline-flex min-h-11 items-center gap-3 text-sm font-semibold">
-            Ver partido <span aria-hidden="true">↗</span>
+            Ver partido
           </span>
         </Link>
       )}
@@ -168,8 +168,7 @@ export function MatchCards({
                         ? pe.postponedMatch
                         : ["cancelled", "canceled"].includes(match.status)
                           ? pe.cancelledMatch
-                          : pe.notPlayed}{" "}
-                  →
+                          : pe.notPlayed}
                 </span>
               </Link>
             </li>

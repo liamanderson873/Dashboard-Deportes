@@ -109,7 +109,7 @@ function MatchItem({
             className="inline-flex min-h-11 items-center text-xs font-semibold text-accent hover:underline"
             href={`/${slug}/${season}/partido/${detailId}`}
           >
-            Ver análisis del partido →
+            Ver análisis del partido
           </Link>
         </div>
       )}

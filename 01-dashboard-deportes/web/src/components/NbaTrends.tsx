@@ -346,7 +346,7 @@ export function NbaTrends({
               className="mt-5 inline-flex min-h-11 items-center font-semibold text-sm text-accent hover:underline"
               href={`/nba/${season}/partido/${selected.gameId}`}
             >
-              Abrir análisis del partido →
+              Abrir análisis del partido
             </Link>
           )}
         </aside>
