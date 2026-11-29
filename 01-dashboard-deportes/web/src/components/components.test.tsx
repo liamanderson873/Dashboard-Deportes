@@ -1,7 +1,9 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Series } from "@/lib/chart";
 import { LineChart } from "./LineChart";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { StandingRow } from "@/lib/standings";
 import { EmptyState } from "./EmptyState";
 import { FormDots } from "./FormDots";
@@ -17,6 +19,10 @@ import { SeasonNav } from "./SeasonNav";
 import { StandingsTable } from "./StandingsTable";
 import { TeamCrest } from "./TeamCrest";
 import { TeamHeader } from "./TeamHeader";
+import { ScoreBug } from "./ScoreBug";
+import { LowerThird } from "./LowerThird";
+import { LeagueHeader } from "./LeagueHeader";
+import { COMPETITIONS } from "@/lib/competitions";
 import { StatGrid } from "./StatGrid";
 import { SquadList } from "./SquadList";
 import { TeamMatchList } from "./TeamMatchList";
@@ -676,5 +682,117 @@ describe("Spanish data and current season row", () => {
       <TeamSeasonsTable rows={[row(2024, true), row(2023, false)]} />,
     );
     expect(html.match(/\(temporada mostrada\)/g)).toHaveLength(1);
+  });
+});
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/pd/2026",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+describe("broadcast pieces", () => {
+  const team = (name: string, tla: string, color: string | null) => ({
+    name,
+    crest: null,
+    tla,
+    color,
+  });
+
+  test("score bug shows both names and the score", () => {
+    const html = renderToStaticMarkup(
+      <ScoreBug
+        competition="LaLiga"
+        home={team("Racing de Santander", "RAC", "#009b3a")}
+        away={team("Real Sociedad", "RSO", "#0067b1")}
+        score={[2, 1]}
+        status="Final"
+      />,
+    );
+    expect(html).toContain("Racing de Santander");
+    expect(html).toContain("Real Sociedad");
+    expect(html).toContain("2–1");
+    expect(html).toContain("--club:#009b3a");
+    expect(html).toContain("--club:#0067b1");
+  });
+
+  test("score bug without a result shows the match status", () => {
+    const html = renderToStaticMarkup(
+      <ScoreBug
+        competition="LaLiga"
+        home={team("Racing de Santander", "RAC", null)}
+        away={team("Real Sociedad", "RSO", null)}
+        score={null}
+        status="Aplazado"
+      />,
+    );
+    expect(html).toContain("Aplazado");
+    expect(html).not.toContain("–");
+  });
+
+  test("lower third shows each figure with its label", () => {
+    const html = renderToStaticMarkup(
+      <LowerThird
+        crest={null}
+        tla="RAC"
+        title="Racing de Santander"
+        color="#009b3a"
+        figures={[
+          { label: "Puntos", value: "20" },
+          { label: "Posición", value: "6.º" },
+          { label: "Goles", value: "24" },
+        ]}
+      />,
+    );
+    expect(html).toContain("Racing de Santander");
+    for (const [label, value] of [
+      ["Puntos", "20"],
+      ["Posición", "6.º"],
+      ["Goles", "24"],
+    ]) {
+      expect(html).toMatch(new RegExp(`<dt[^>]*>${label}</dt><dd[^>]*>${value}</dd>`));
+    }
+    expect(html).toContain("--club:#009b3a");
+  });
+});
+
+describe("header titles", () => {
+  const h1 = (html: string) => html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+
+  test("league header h1 is the plain title", () => {
+    const context = {
+      competition: COMPETITIONS[0],
+      season: 2026,
+      seasons: [2026],
+      seasonsByCompetition: { PD: [2026] },
+    };
+    const html = renderToStaticMarkup(
+      <LeagueHeader context={context} section={null} subtitle="Temporada 2026-27" />,
+    );
+    expect(h1(html)).toBe(COMPETITIONS[0].name);
+    expect(html).toMatch(/<h1[^>]*class="[^"]*display/);
+  });
+
+  test("no header h1 contains a middle dot", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (path.endsWith(".tsx") && !path.includes(".test.")) files.push(path);
+      }
+    };
+    walk(join(__dirname, ".."));
+    const offenders: string[] = [];
+    for (const file of files) {
+      const source = readFileSync(file, "utf8");
+      for (const block of source.match(/<(LeagueHeader|NbaHeader)\b[\s\S]*?\/>/g) ?? []) {
+        const title = block.match(/\btitle=(\{`[^`]*`\}|"[^"]*")/)?.[1];
+        if (title?.includes(" · ")) offenders.push(`${file}: ${title}`);
+      }
+      for (const heading of source.match(/<h1\b[\s\S]*?<\/h1>/g) ?? []) {
+        if (heading.includes(" · ")) offenders.push(`${file}: ${heading}`);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });

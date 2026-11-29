@@ -55,17 +55,12 @@ export function NbaHeader({
             />
           )}
           <div className="min-w-0">
-            {team && (
-              <p className="sport-kicker">
-                <span className="sport-kicker-line" />
-                {team.abbreviation}, Conferencia {team.conference}
-              </p>
-            )}
-            <h1 className="display break-words font-extrabold text-on-ink">
+            <h1 className="display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl">
               {title}
             </h1>
-            <p className="mt-2 text-xs text-on-ink-muted">
+            <p className="num mt-2 text-[0.9375rem] text-muted">
               {subtitle ?? `Temporada ${nbaSeason(data.season)}`}
+              {team && `, ${team.abbreviation}, Conferencia ${team.conference}`}
             </p>
           </div>
         </div>

@@ -3,6 +3,7 @@ import logos from "./team-logos.json";
 import {
   accentFor,
   clubColor,
+  clubVars,
   competitionColor,
   contrastRatio,
   readableOn,
@@ -76,5 +77,30 @@ describe("contrast helpers", () => {
   it("readableOn needs 4.5", () => {
     expect(readableOn("#d4a72c", "#ffffff")).toBe(false);
     expect(readableOn("#d4a72c", "#17191c")).toBe(true);
+  });
+});
+
+describe("clubVars", () => {
+  it("keeps a colour that does not read on graphite off the accent", () => {
+    expect(clubVars("#a50044")).toEqual({
+      "--club": "#a50044",
+      "--club-ink": "#a50044",
+      "--accent": "#f2f3f5",
+      "--on-accent": "#121418",
+    });
+  });
+  it("omits --club-ink when the colour does not read on white", () => {
+    const vars = clubVars("#d4a72c");
+    expect(vars["--club"]).toBe("#d4a72c");
+    expect(vars["--accent"]).toBe("#d4a72c");
+    expect(vars).not.toHaveProperty("--club-ink");
+    expect(vars["--on-accent"]).toBe("#121418");
+  });
+  it("uses dark text on a light accent", () => {
+    expect(clubVars("#6cabdd")["--on-accent"]).toBe("#121418");
+    expect(clubVars("#ff4b44")["--on-accent"]).toBe("#121418");
+  });
+  it("returns nothing without a colour", () => {
+    expect(clubVars(null)).toEqual({});
   });
 });

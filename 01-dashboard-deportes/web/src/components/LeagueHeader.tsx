@@ -46,10 +46,10 @@ export function LeagueHeader({
       >
         <SportScene sport="football" />
         <div className="relative min-w-0">
-          <h1 className="display break-words text-[2.25rem] font-extrabold tracking-[-0.02em] text-on-ink md:text-[2.75rem] lg:text-5xl">
+          <h1 className="display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl">
             {title ?? competition.name}
           </h1>
-          <p className="num mt-2 text-[0.9375rem] text-on-ink-muted">
+          <p className="num mt-2 text-[0.9375rem] text-muted">
             {subtitle}
           </p>
         </div>

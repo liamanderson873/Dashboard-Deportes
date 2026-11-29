@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { MatchCentre } from "@/components/MatchCentre";
+import { clubColor, clubVars } from "@/lib/club-colors";
 import { getSql } from "@/lib/db";
 import { loadLeagueContext } from "@/lib/league-context";
 import { getMatchEnrichment, getPlayerData } from "@/lib/queries/players";
@@ -30,12 +31,18 @@ export default async function MatchPage({
   const match = data.matches.find((m) => m.id === Number(matchId));
   if (!match || !enrichment) notFound();
   const base = `/${context.competition.slug}/${context.season}`;
+  // The page takes the home club's colour; both colours go in the score bug.
+  const home = data.teams.find((t) => t.id === match.homeId);
+  const club = clubColor("football", {
+    id: home?.localId,
+    name: home?.name ?? match.home,
+  });
   return (
-    <>
+    <div className="club-scope" style={clubVars(club)}>
       <LeagueHeader
         context={context}
         section="partidos"
-        title={`${match.home} · ${match.away}`}
+        title={`${match.home} – ${match.away}`}
         subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season + 1).slice(-2)}`}
       />
       <Link
@@ -53,6 +60,6 @@ export default async function MatchPage({
         enrichment={enrichment}
         base={base}
       />
-    </>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { foldTableName } from "./fold-name";
 import { CLUB_COLORS, COMPETITION_COLORS, type ClubEntry } from "./club-colors-data";
 import logos from "./team-logos.json";
@@ -61,4 +62,32 @@ export function contrastRatio(a: string, b: string): number {
 
 export function readableOn(color: string, background: string): boolean {
   return contrastRatio(color, background) >= 4.5;
+}
+
+const GRAPHITE = "#17191c";
+const LIGHT_TEXT = "#f2f3f5";
+const DARK_TEXT = "#121418";
+const WHITE = "#ffffff";
+
+/** Inline style made only of CSS custom properties. */
+export type ClubVars = CSSProperties & Record<`--${string}`, string>;
+
+/**
+ * The only way pages and components set club styling. --accent takes the club
+ * colour only when it reads on graphite, --club-ink only when it reads on
+ * white, and --on-accent is whichever text colour contrasts more with --accent.
+ */
+export function clubVars(color: string | null): ClubVars {
+  if (!color) return {};
+  const accent = readableOn(color, GRAPHITE) ? color : LIGHT_TEXT;
+  const onAccent =
+    contrastRatio(DARK_TEXT, accent) >= contrastRatio(WHITE, accent)
+      ? DARK_TEXT
+      : WHITE;
+  return {
+    "--club": color,
+    ...(readableOn(color, WHITE) ? { "--club-ink": color } : {}),
+    "--accent": accent,
+    "--on-accent": onAccent,
+  };
 }

@@ -43,7 +43,6 @@
 :is(
     .bg-card,
     .rotulo,
-    .tool-nav a,
     .table-toolbar,
     .table-footnote,
     .ranking-card,
@@ -136,12 +135,19 @@ body {
     --gutter: 32px;
   }
 }
-.shell > * {
+.shell > *,
+.shell > .club-scope > * {
   grid-column: content;
   min-width: 0;
 }
-.shell > .full-bleed {
+.shell > .full-bleed,
+.shell > .club-scope > .full-bleed {
   grid-column: full;
+}
+/* Club pages wrap their blocks to set the club colour (clubVars) without
+   adding a box, so the blocks stay items of the page grid. */
+.club-scope {
+  display: contents;
 }
 
 .lineup-pitch {
@@ -274,7 +280,7 @@ summary {
 
 /* Sport identity: strong editorial headers, field geometry and quiet surfaces. */
 .site-band {
-  border-top: 3px solid var(--sport-light);
+  border-top: 3px solid var(--club, var(--accent));
 }
 .sport-hero {
   position: relative;
@@ -302,24 +308,6 @@ summary {
     transparent 45%,
     rgb(190 97 44 / 19%)
   );
-}
-.sport-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  color: var(--sport-light);
-  font-family: ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.sport-kicker-line {
-  width: 24px;
-  height: 2px;
-  flex-shrink: 0;
-  background: currentColor;
 }
 .sport-scene {
   position: absolute;
@@ -485,10 +473,6 @@ summary {
 .sport-hero h1 {
   font-size: clamp(1.65rem, 3vw, 2.35rem);
   letter-spacing: -0.035em;
-}
-.sport-kicker {
-  margin-bottom: 9px;
-  font-size: 10px;
 }
 .sport-hero h1 + p {
   margin-top: 8px;
@@ -762,9 +746,6 @@ select {
     padding: 18px;
     margin-top: 14px;
   }
-  .sport-kicker {
-    font-size: 9px;
-  }
   .sport-primary-nav li a svg {
     width: 17px;
     height: 17px;
@@ -788,12 +769,6 @@ select {
 }
 
 /* Data studio: quiet reading surfaces, deliberate numerical hierarchy. */
-.tool-nav { display:flex; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--border); margin-bottom:16px; }
-.tool-nav-label { flex-shrink:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--subtle); }
-.tool-nav ul { display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0; }
-.tool-nav a { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:0 13px; border:1px solid var(--border); border-radius:8px; font-size:12px; font-weight:600; background:var(--card); color:var(--muted); transition:background-color .16s,border-color .16s; }
-.tool-nav a span { color:var(--accent); }
-.tool-nav a:hover, .tool-nav a[aria-current] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
 .data-table-shell { border-radius:16px; box-shadow:0 4px 20px color-mix(in srgb,var(--ink) 4%,transparent); }
 .data-table-shell table { border-spacing:0; border-collapse:separate; }
 .data-table-shell thead { background:var(--ink); color:var(--on-ink); }
@@ -864,9 +839,6 @@ select {
 .data-table-shell .table-sort span { color:var(--sport-light); }
 .data-table-shell th[aria-sort] { color:var(--on-ink); }
 @media (max-width:639px) {
- .tool-nav { align-items:start; flex-direction:column; gap:8px; }
- .tool-nav ul { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
- .tool-nav a { width:100%; justify-content:space-between; font-size:11px; gap:4px; padding:0 9px; }
  .table-toolbar { padding:16px; gap:10px; }
  .table-toolbar .table-search { flex-basis:100%; }
  .table-toolbar label { flex:1; }
@@ -941,3 +913,75 @@ select {
 
 /* The accent dot on stat cards carried no meaning. */
 .stat-card::before { content: none; }
+
+/* Broadcast plate: a white panel leaning like a TV caption, with the club
+   stripe on the left. Its children lean back so text stays upright. The side
+   margin keeps the slanted corners and the hover shift inside the page. */
+.rotulo {
+  margin-inline: 14px;
+  padding: 12px 18px 12px 22px;
+  border-left: 6px solid var(--club, var(--border-strong));
+  background: var(--card);
+  transform: skewX(-8deg);
+  transition: transform 120ms ease-out;
+}
+.rotulo > * {
+  transform: skewX(8deg);
+}
+.rotulo:hover,
+.rotulo:focus-within {
+  transform: skewX(-8deg) translateX(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotulo:hover,
+  .rotulo:focus-within {
+    transform: skewX(-8deg);
+  }
+}
+
+/* Score bug: competition, the two clubs with their stripes and the score,
+   then the status. Segments wrap on phones instead of overflowing. */
+.score-bug {
+  display: flex;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin-inline: 10px;
+  transform: skewX(-8deg);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%);
+}
+.score-bug > * {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+.score-bug > * > * {
+  transform: skewX(8deg);
+}
+.score-bug-competition {
+  font-weight: 800;
+}
+.score-bug-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.score-bug-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.score-bug-chip {
+  width: 5px;
+  height: 22px;
+  flex-shrink: 0;
+  background: var(--club, var(--border-strong));
+  transform: skewX(-8deg);
+}
+.score-bug-status {
+  border-left: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
