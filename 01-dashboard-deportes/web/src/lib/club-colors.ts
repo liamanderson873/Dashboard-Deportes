@@ -64,7 +64,21 @@ export function readableOn(color: string, background: string): boolean {
   return contrastRatio(color, background) >= 4.5;
 }
 
-const GRAPHITE = "#17191c";
+/**
+ * Every dark surface club accent text can sit on: the page (#17191c), page
+ * and panel cards (#202328, #2a2e34) and the accent-soft tints. An accent must
+ * read on all of them, not just the page, because .analysis-panel and hovered
+ * rows put the same --accent on lighter graphite.
+ */
+export const DARK_SURFACES = [
+  "#17191c",
+  "#202328",
+  "#2a2e34",
+  "#2e2224",
+  "#2e2320",
+  "#33292b",
+  "#342a28",
+] as const;
 const LIGHT_TEXT = "#f2f3f5";
 const DARK_TEXT = "#121418";
 const WHITE = "#ffffff";
@@ -74,13 +88,17 @@ export type ClubVars = CSSProperties & Record<`--${string}`, string>;
 
 /**
  * The only way pages and components set club styling. --accent takes the club
- * colour only when it reads on graphite, --club-ink only when it reads on
+ * colour only when it reads on every graphite surface (DARK_SURFACES), and
+ * --club-accent repeats it so .analysis-panel can read the guarded value with
+ * its own fallback. --club-ink only when it reads on
  * white (otherwise it resets, so nested rows do not inherit a neighbour's),
  * and --on-accent is whichever text colour contrasts more with --accent.
  */
 export function clubVars(color: string | null): ClubVars {
   if (!color) return { "--club": "initial", "--club-ink": "initial" };
-  const accent = readableOn(color, GRAPHITE) ? color : LIGHT_TEXT;
+  const accent = DARK_SURFACES.every((bg) => readableOn(color, bg))
+    ? color
+    : LIGHT_TEXT;
   const onAccent =
     contrastRatio(DARK_TEXT, accent) >= contrastRatio(WHITE, accent)
       ? DARK_TEXT
@@ -89,6 +107,7 @@ export function clubVars(color: string | null): ClubVars {
     "--club": color,
     "--club-ink": readableOn(color, WHITE) ? color : "initial",
     "--accent": accent,
+    "--club-accent": accent,
     "--on-accent": onAccent,
   };
 }

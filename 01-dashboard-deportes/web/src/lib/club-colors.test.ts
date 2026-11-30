@@ -88,6 +88,7 @@ describe("clubVars", () => {
       "--club": "#a50044",
       "--club-ink": "#a50044",
       "--accent": "#f2f3f5",
+      "--club-accent": "#f2f3f5",
       "--on-accent": "#121418",
     });
   });

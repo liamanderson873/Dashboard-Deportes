@@ -311,10 +311,6 @@ summary {
   border-radius: 12px;
   box-shadow: 0 3px 12px color-mix(in srgb, var(--ink) 3%, transparent);
 }
-.stat-card-featured {
-  border-top: 3px solid var(--accent);
-  padding-top: 18px;
-}
 /* Team rows on game cards: club stripe on the left, like a broadcast plate. */
 .team-line {
   border-left: 4px solid var(--club, var(--border-strong));
@@ -508,7 +504,9 @@ summary {
   --subtle: #b0b6bf;
   --border: #3d424a;
   --border-strong: #6b717a;
-  --accent: var(--club, #ff7a74);
+  /* --club-accent is the guarded accent clubVars sets (readable on every
+     graphite surface); never the raw --club, which is often too dark here. */
+  --accent: var(--club-accent, #ff7a74);
   --accent-soft: #33292b;
   --loss: #ff9a94;
   color: var(--fg);
@@ -516,18 +514,10 @@ summary {
   border-color: var(--border);
   border-radius: 18px;
 }
+/* The NBA panel only changes the fallback accent and its tint. */
 :root:has([data-sport="nba"]) .analysis-panel {
-  --bg: #17191c;
-  --card: #202328;
-  --surface-2: #2a2e34;
-  --fg: #f2f3f5;
-  --muted: #c4c9d1;
-  --subtle: #b0b6bf;
-  --border: #3d424a;
-  --border-strong: #6b717a;
-  --accent: var(--club, #ff8a6e);
+  --accent: var(--club-accent, #ff8a6e);
   --accent-soft: #342a28;
-  --loss: #ff9a94;
 }
 .analysis-panel :focus-visible {
   outline-color: var(--accent);
@@ -744,7 +734,7 @@ select {
 .data-table-shell { border-radius:16px; box-shadow:0 4px 20px color-mix(in srgb,var(--ink) 4%,transparent); }
 .data-table-shell table { border-spacing:0; border-collapse:separate; }
 .data-table-shell thead { background:var(--ink); color:var(--on-ink); }
-.data-table-shell thead th { background:var(--ink); color:var(--on-ink-muted); height:48px; font-size:11px; letter-spacing:.045em; font-weight:600; white-space:nowrap; border-bottom:1px solid var(--border); }
+.data-table-shell thead th { background:var(--ink); color:var(--on-ink-muted); height:48px; font-size:11px; font-weight:600; white-space:nowrap; border-bottom:1px solid var(--border); }
 .data-table-shell tbody td, .data-table-shell tbody th { height:58px; border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent); }
 .data-table-shell tbody tr:last-child > * { border-bottom:0; }
 .data-table-shell tbody tr:nth-child(even) { background:color-mix(in srgb,var(--surface-2) 26%,var(--card)); }
@@ -781,7 +771,6 @@ select {
 .chart-legend-button:disabled { cursor:default; }
 .stat-card { border:1px solid var(--border); background-image:linear-gradient(135deg,transparent 70%,color-mix(in srgb,var(--accent-soft) 55%,transparent)); }
 .stat-card::before { top:18px; left:auto; right:18px; width:6px; height:6px; border-radius:50%; }
-.stat-card-featured { border-color:var(--accent); }
 .metric-track { display:block; position:relative; width:72px; max-width:100%; height:4px; border-radius:4px; background:var(--surface-2); margin-top:7px; }
 .metric-track > i { display:block; height:100%; background:var(--accent); border-radius:inherit; }
 .entity-link { text-decoration:underline; text-decoration-color:color-mix(in srgb,currentColor 30%,transparent); text-underline-offset:4px; }

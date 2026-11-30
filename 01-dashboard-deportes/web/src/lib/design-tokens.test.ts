@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { contrastRatio as contrast } from "./club-colors";
+import { clubVars, contrastRatio as contrast } from "./club-colors";
+import { CLUB_COLORS } from "./club-colors-data";
 
 const css = readFileSync(
   fileURLToPath(new URL("../app/globals.css", import.meta.url)),
@@ -135,21 +136,64 @@ describe.each(["football", "nba"])("%s design tokens", (theme) => {
   });
 });
 
+function blockAfter(selector: string): string {
+  const at = css.indexOf(selector);
+  if (at < 0) throw new Error(`${selector} not found`);
+  return css.slice(at + selector.length).split("}")[0];
+}
+// The NBA rule only overrides the accent; the rest comes from the base rule.
+function panelBlock(theme: string): string {
+  const base = blockAfter("\n.analysis-panel {");
+  return theme === "nba"
+    ? blockAfter(':root:has([data-sport="nba"]) .analysis-panel {') + base
+    : base;
+}
+const PANEL_TEXT_DARK = ["fg", "muted", "subtle", "accent", "loss"];
+const PANEL_BG_DARK = ["bg", "card", "surface-2", "accent-soft"];
+const allClubColours = Object.values(CLUB_COLORS).flatMap((sport) =>
+  Object.values(sport).map(([color]) => color),
+);
+
 describe.each(["football", "nba"])("%s dark analysis surfaces", (theme) => {
   it("keeps reading labels and chart details above AA contrast", () => {
-    const selector =
-      theme === "nba"
-        ? ':root:has([data-sport="nba"]) .analysis-panel {'
-        : ".analysis-panel {";
-    const block = css
-      .slice(css.indexOf(selector) + selector.length)
-      .split("}")[0];
+    const block = panelBlock(theme);
     const get = (name: string) => read(block, name);
-    for (const text of ["fg", "muted", "subtle", "accent", "loss"])
-      for (const bg of ["bg", "card", "surface-2", "accent-soft"])
+    for (const text of PANEL_TEXT_DARK)
+      for (const bg of PANEL_BG_DARK)
         expect(
           contrast(get(text), get(bg)),
           `${text} on ${bg}`,
         ).toBeGreaterThanOrEqual(4.5);
   });
+
+  // The hex fallback alone is not enough: inside a club scope the panel accent
+  // is whatever clubVars put in --club-accent, so every club must pass too.
+  it("reads the guarded club accent, never the raw --club", () => {
+    const block = panelBlock(theme);
+    expect(block).toMatch(/--accent:\s*var\(--club-accent,/);
+    expect(block).not.toMatch(/--accent:\s*var\(--club,/);
+    const get = (name: string) => read(block, name);
+    expect(allClubColours.length).toBeGreaterThan(100);
+    for (const color of allClubColours) {
+      const accent = clubVars(color)["--club-accent"];
+      expect(accent, color).toBe(clubVars(color)["--accent"]);
+      for (const bg of PANEL_BG_DARK)
+        expect(
+          contrast(accent, get(bg)),
+          `${color} accent on panel ${bg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+// Chelsea's blue (1.94:1 on graphite) and Villa's claret must never reach
+// panel text or focus rings.
+it("test_dark_club_colour_falls_back_to_light_accent", () => {
+  for (const color of ["#034694", "#670e36"]) {
+    const vars = clubVars(color);
+    expect(vars["--club"]).toBe(color);
+    expect(vars["--accent"]).toBe("#f2f3f5");
+    expect(vars["--club-accent"]).toBe("#f2f3f5");
+  }
+  expect(css).not.toMatch(/\.analysis-panel[^{]*\{[^}]*--accent:\s*var\(--club,/);
 });
