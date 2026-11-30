@@ -17,7 +17,7 @@ const SORTED = 3;
 function rowColor(r: RankingRow, state: StatisticsState): string | null {
   return state.view === "teams"
     ? clubColor("football", { id: r.localId, name: r.name })
-    : clubColor("football", { name: r.teamLabel.split(" · ")[0] });
+    : clubColor("football", { name: r.teamLabel.split(", ")[0] });
 }
 
 export function StatisticsResults({
@@ -142,7 +142,7 @@ export function StatisticsResults({
                   </Link>
                   {state.view === "teams" && r.localId === null && (
                     <span className="block text-xs text-subtle">
-                      Explorar plantilla · sin ficha vinculada
+                      Explorar plantilla, sin ficha vinculada
                     </span>
                   )}
                 </th>

@@ -193,8 +193,8 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
         <>
           <details className="mb-5 rounded-panel border border-border bg-card p-4">
             <summary className="min-h-11 font-semibold">
-              ¿Qué pasa si…? · {Object.keys(forced).length} resultados
-              hipotéticos
+              ¿Qué pasa si…? ({Object.keys(forced).length} resultados
+              hipotéticos)
             </summary>
             <p className="my-3 text-sm leading-relaxed text-muted">
               Condiciona hasta doce partidos pendientes. Los resultados reales
@@ -215,7 +215,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                   <option value="">Selecciona un partido</option>
                   {next.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {nbaDate(g.date)} · {code(g.awayId)} @ {code(g.homeId)}
+                      {nbaDate(g.date)}, {code(g.awayId)} @ {code(g.homeId)}
                     </option>
                   ))}
                 </select>
@@ -265,7 +265,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                       className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-surface-2 px-3 py-2 text-sm"
                     >
                       <span>
-                        {nbaDate(g.date)} · {code(g.awayId)} @ {code(g.homeId)}{" "}
+                        {nbaDate(g.date)}, {code(g.awayId)} @ {code(g.homeId)}{" "}
                         → gana <strong>{name(w)}</strong>
                       </span>
                       <button
@@ -323,7 +323,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                 ? "Has cambiado condiciones. Recalcula para aplicarlas al cuadro y las probabilidades."
                 : isScenario
                   ? "Estás viendo un escenario hipotético condicionado."
-                  : "Pronóstico original · sin resultados forzados."}
+                  : "Pronóstico original, sin resultados forzados."}
           </div>
           {error && (
             <div
@@ -344,7 +344,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
             <>
               <div className="mb-5 rounded-panel border border-border-strong bg-surface-2 p-4 text-sm leading-relaxed">
                 <strong>
-                  {result.runs.toLocaleString("es-ES")} simulaciones · 82
+                  {result.runs.toLocaleString("es-ES")} simulaciones de 82
                   partidos por equipo.
                 </strong>{" "}
                 Se usan {result.scheduledGames.toLocaleString("es-ES")}{" "}
@@ -389,8 +389,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                       </strong>
                       {isScenario && baseTeam && (
                         <span>
-                          {" "}
-                          · cambio:{" "}
+                          , cambio:{" "}
                           {nbaFormat(
                             ((tab === "cup"
                               ? teamRow.cupChampion
@@ -421,7 +420,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                           {group.name}
                         </h3>
                         <p className="mb-3 text-xs text-subtle">
-                          Grupo actual · probabilidad simulada de pasar a
+                          Grupo actual y probabilidad simulada de pasar a
                           cuartos
                         </p>
                         <table className="w-full text-left text-sm">
@@ -489,7 +488,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                         ? ["Equipo", "Cuartos", "Semifinal", "Final", "Campeón"]
                         : [
                             "Equipo",
-                            "Victorias · 90%",
+                            "Victorias (90%)",
                             "Directo",
                             "Play-in",
                             "Playoffs",
@@ -587,7 +586,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                 <ul className="grid gap-2 text-sm md:grid-cols-2">
                   {result.syntheticGames.map((g, i) => (
                     <li key={i} className="rounded-control bg-surface-2 p-3">
-                      {code(g.awayId)} @ {code(g.homeId)} · {g.stage}
+                      {code(g.awayId)} @ {code(g.homeId)}, {g.stage}
                     </li>
                   ))}
                 </ul>
@@ -671,8 +670,8 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
             </select>
           </label>
           <p role="status" className="mb-3 text-sm text-subtle">
-            {historyRows.length} pronósticos · corte, emisión y versión
-            disponibles por fila
+            {historyRows.length} pronósticos, cada uno con su corte, su emisión y
+            su versión
           </p>
           <div className="overflow-x-auto rounded-panel border border-border bg-card">
             <table className="w-full text-left text-sm">
@@ -699,7 +698,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                   <tr className="border-t border-border" key={r.gameId}>
                     <th scope="row" className="min-w-52 p-3">
                       <Link
-                        className="text-accent hover:underline"
+                        className="inline-flex min-h-11 items-center text-accent hover:underline"
                         href={`/nba/${data.season}/partido/${r.gameId}`}
                       >
                         {code(r.awayId)} @ {code(r.homeId)}
@@ -825,7 +824,7 @@ function Bracket({
                               ?.abbreviation
                           }
                           {m.homeWins !== undefined
-                            ? ` · P(serie local): ${probability(m.probability)}`
+                            ? `, P(serie local): ${probability(m.probability)}`
                             : ""}
                         </p>
                       </li>

@@ -115,7 +115,7 @@ describe("NBA full-season simulation", () => {
     }
     expect(result.rows.reduce((n, r) => n + r.wins, 0)).toBeCloseTo(1230, 8);
     expect(
-      result.cupBracket.filter((m) => m.stage === "Cup · Final"),
+      result.cupBracket.filter((m) => m.stage === "Cup: final"),
     ).toHaveLength(1);
     const repeated = simulateNba(config, {}, 100, 42);
     expect(repeated.rows).toEqual(result.rows);

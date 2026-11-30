@@ -237,7 +237,7 @@ export function NbaScatter({
       </div>
       <div className="mb-4 grid gap-3 rounded-panel border border-border bg-surface-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
         <label className="flex min-w-0 flex-col gap-2">
-          <span className="eyebrow">Eje horizontal · X</span>
+          <span className="eyebrow">Eje horizontal (X)</span>
           <select
             className={control}
             value={x}
@@ -254,7 +254,7 @@ export function NbaScatter({
           </select>
         </label>
         <label className="flex min-w-0 flex-col gap-2">
-          <span className="eyebrow">Eje vertical · Y</span>
+          <span className="eyebrow">Eje vertical (Y)</span>
           <select
             className={control}
             value={y}
@@ -284,9 +284,9 @@ export function NbaScatter({
       </div>
       <details className="mb-4 rounded-panel border border-border bg-card px-4">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
-          Afinar la muestra ·{" "}
-          {team ? "equipo seleccionado" : "todos los equipos"} · {minGames} PJ
-          mín. · {minMinutes} min/PJ
+          Afinar la muestra:{" "}
+          {team ? "equipo seleccionado" : "todos los equipos"}, mínimo {minGames} PJ
+          y {minMinutes} min/PJ
         </summary>
         <div className="grid gap-3 py-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="flex min-w-0 flex-col gap-2">
@@ -312,9 +312,9 @@ export function NbaScatter({
               onChange={(e) => setPosition(e.target.value)}
             >
               <option value="">Todas las posiciones</option>
-              <option value="G">Exterior · G</option>
-              <option value="F">Alero / ala-pívot · F</option>
-              <option value="C">Pívot · C</option>
+              <option value="G">Exterior (G)</option>
+              <option value="F">Alero o ala-pívot (F)</option>
+              <option value="C">Pívot (C)</option>
             </select>
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -356,7 +356,7 @@ export function NbaScatter({
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="text-sm text-muted">
           <strong>{points.length}</strong> jugadores representados de{" "}
-          {data.players.length} perfiles · {cohort.missing} sin ambos ejes entre
+          {data.players.length} perfiles; {cohort.missing} sin ambos ejes entre
           quienes cumplen los filtros.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -425,7 +425,7 @@ export function NbaScatter({
             Cada punto es un jugador. Las líneas discontinuas son las medias
             simples de la muestra filtrada
             {meanX !== null && meanY !== null
-              ? `: ${scatterMetrics[x].short} ${format(meanX, x)} · ${scatterMetrics[y].short} ${format(meanY, y)}`
+              ? `: ${scatterMetrics[x].short} ${format(meanX, x)} y ${scatterMetrics[y].short} ${format(meanY, y)}`
               : ""}
             .{" "}
             {scale === "fit"

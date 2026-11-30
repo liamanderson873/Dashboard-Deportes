@@ -40,7 +40,7 @@ function StatTiles({ metrics, keys }: { metrics: NbaMetrics; keys: string[] }) {
       {keys.length > 4 && (
         <details className="mt-2">
           <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-accent">
-            Más estadísticas · {keys.length - 4} métricas avanzadas +
+            Más estadísticas: {keys.length - 4} métricas avanzadas +
           </summary>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {cards(keys.slice(4))}
@@ -257,7 +257,7 @@ export async function NbaProfile({
                       <th scope="row" className="min-w-52 p-3">
                         <Link
                           href={`${base}/partido/${l.gameId}`}
-                          className="font-medium text-accent hover:underline"
+                          className="inline-flex min-h-11 items-center font-medium text-accent hover:underline"
                         >
                           {g
                             ? `${name(g.awayId)} @ ${name(g.homeId)}`
@@ -297,8 +297,8 @@ export async function NbaProfile({
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">
-              Conferencia {team.conference} · {team.metrics.w ?? "—"} victorias
-              · {team.metrics.l ?? "—"} derrotas
+              Conferencia {team.conference}, {team.metrics.w ?? "—"} victorias
+              y {team.metrics.l ?? "—"} derrotas
             </p>
             <NbaStar id={team.id} name={team.name} kind="teams" />
           </div>
@@ -427,7 +427,7 @@ export async function NbaProfile({
                             >
                               <th scope="row" className="min-w-40 p-3">
                                 <Link
-                                  className="font-semibold text-accent hover:underline"
+                                  className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
                                   href={`${base}/jugador/${l.playerId}`}
                                 >
                                   {data.players.find((p) => p.id === l.playerId)

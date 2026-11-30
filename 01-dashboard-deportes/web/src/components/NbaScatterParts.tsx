@@ -40,7 +40,7 @@ export function ScatterRuleBuilder({
     <>
       <details className="mb-5 rounded-panel border border-border bg-card p-4">
         <summary className="min-h-11 font-semibold">
-          Añadir condiciones estadísticas · {rules.length}/6
+          Añadir condiciones estadísticas ({rules.length}/6)
         </summary>
         <p className="mb-4 text-sm text-muted">
           Ejemplo: PTS ≥ 20 y TS% ≥ 60. Los porcentajes se introducen de 0 a
@@ -68,13 +68,13 @@ export function ScatterRuleBuilder({
               value={operator}
               onChange={(e) => setOperator(e.target.value as "gte" | "lte")}
             >
-              <option value="gte">Mayor o igual · ≥</option>
-              <option value="lte">Menor o igual · ≤</option>
+              <option value="gte">Mayor o igual (≥)</option>
+              <option value="lte">Menor o igual (≤)</option>
             </select>
           </label>
           <label className="flex min-w-0 flex-col gap-2">
             <span className="eyebrow">
-              Valor · {scatterMetrics[ruleMetric].unit}
+              Valor ({scatterMetrics[ruleMetric].unit})
             </span>
             <input
               className={control}
@@ -163,7 +163,7 @@ export function ScatterLeaders({
         const p = point as ScatterPoint | undefined;
         return (
           <div className="stat-card bg-card p-4" key={i}>
-            <p className="eyebrow">{String(label)} · muestra filtrada</p>
+            <p className="eyebrow">{String(label)} en la muestra filtrada</p>
             <p className="display mt-3 text-xl font-bold">
               {p && season ? <Link className="entity-link" href={`/nba/${season}/jugador/${p.player.id}`}>{p.player.name}</Link> : p?.player.name ?? "—"}
             </p>
@@ -340,8 +340,8 @@ export function ScatterTable({
             value={order}
             onChange={(e) => onOrder(e.target.value as "x" | "y")}
           >
-            <option value="x">Eje X · {scatterMetrics[x].short}</option>
-            <option value="y">Eje Y · {scatterMetrics[y].short}</option>
+            <option value="x">Eje X ({scatterMetrics[x].short})</option>
+            <option value="y">Eje Y ({scatterMetrics[y].short})</option>
           </select>
         </label>
       </div>

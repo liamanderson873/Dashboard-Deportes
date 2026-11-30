@@ -46,7 +46,7 @@ export function NbaStandings({ data }: { data: NbaData }) {
           [
             "Líder de conferencia",
             leader?.name ?? "—",
-            `${leader?.metrics.w ?? "—"} victorias · ${leader?.metrics.l ?? "—"} derrotas`,
+            `${leader?.metrics.w ?? "—"} victorias y ${leader?.metrics.l ?? "—"} derrotas`,
           ],
           [
             "Mejor ataque",

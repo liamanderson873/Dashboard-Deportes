@@ -87,12 +87,12 @@ export function trendValue(
         : null;
 }
 export const shotZoneLabels: Record<string, string> = {
-  rim: "Cerca del aro · <4 pies",
-  paint: "Pintura · 4–8 pies",
+  rim: "Cerca del aro (<4 pies)",
+  paint: "Pintura (4–8 pies)",
   mid: "Media distancia",
   corner: "Triple desde esquina",
   arc: "Triple frontal / lateral",
-  heave: "Lanzamiento lejano · >35 pies",
+  heave: "Lanzamiento lejano (>35 pies)",
 };
 export function shotZone(
   s: Pick<NbaShot, "distance" | "value" | "x" | "y">,

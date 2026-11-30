@@ -179,7 +179,7 @@ function ModelReport({
             Variables y temporadas
           </summary>
           <p className="mt-2 break-words text-xs leading-relaxed text-subtle">
-            {meta.features.join(" · ")}
+            {meta.features.join(", ")}
           </p>
           <p className="mt-2 text-xs text-subtle">
             Temporadas del reajuste:{" "}

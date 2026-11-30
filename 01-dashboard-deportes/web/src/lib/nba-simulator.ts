@@ -585,7 +585,7 @@ export function simulateNba(
         const winner = single(
           field[a],
           field[b],
-          "Cup · Cuartos",
+          "Cup: cuartos",
           conference,
           "regular",
           true,
@@ -602,7 +602,7 @@ export function simulateNba(
       const winner = single(
         h,
         a,
-        "Cup · Semifinal",
+        "Cup: semifinal",
         conference,
         "regular",
         true,
@@ -613,7 +613,7 @@ export function simulateNba(
     const champion = single(
       finalists[0],
       finalists[1],
-      "Cup · Final",
+      "Cup: final",
       "NBA",
       "neutral",
       false,
@@ -707,10 +707,10 @@ export function simulateNba(
     for (const { conference, order } of orders) {
       for (const t of order.slice(0, 6)) counter[t].direct++;
       for (const t of order.slice(6, 10)) counter[t].playin++;
-      const seven = single(order[6], order[7], "Play-in · 7–8", conference),
+      const seven = single(order[6], order[7], "Play-in: 7.º contra 8.º", conference),
         loser = seven === order[6] ? order[7] : order[6];
-      const ninth = single(order[8], order[9], "Play-in · 9–10", conference),
-        eight = single(loser, ninth, "Play-in · Última plaza", conference);
+      const ninth = single(order[8], order[9], "Play-in: 9.º contra 10.º", conference),
+        eight = single(loser, ninth, "Play-in: última plaza", conference);
       const field = [...order.slice(0, 6), seven, eight];
       for (const t of field) counter[t].playoffs++;
       const series = (a: number, b: number, stage: string) =>

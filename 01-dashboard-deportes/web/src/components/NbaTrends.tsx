@@ -43,7 +43,7 @@ export function NbaTrends({
     series.find((p) => p.gameId === selectedGame) ?? series.at(-1);
   const match = games.find((g) => g.id === selected?.gameId);
   const matchName = match
-    ? `${teams.find((t) => t.id === match.homeId)?.abbreviation ?? match.homeId} · ${teams.find((t) => t.id === match.awayId)?.abbreviation ?? match.awayId}`
+    ? `${teams.find((t) => t.id === match.homeId)?.abbreviation ?? match.homeId} contra ${teams.find((t) => t.id === match.awayId)?.abbreviation ?? match.awayId}`
     : selected
       ? nbaDate(selected.date)
       : "";
@@ -252,7 +252,7 @@ export function NbaTrends({
                       r={selected?.gameId === p.gameId ? 6 : 4.5}
                       fill="var(--accent)"
                     >
-                      <title>{`${nbaDate(p.date)} · ${nbaFormat(p.value)}`}</title>
+                      <title>{`${nbaDate(p.date)}: ${nbaFormat(p.value)}`}</title>
                     </circle>
                     {series.length <= 10 &&
                       (width - left - right) / Math.max(1, series.length - 1) >

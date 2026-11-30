@@ -98,7 +98,7 @@ export function NbaPlayersTable({
           ))}
         </tbody>
       </table>
-      <p className="table-footnote">Pulsa una cabecera numérica para ordenar · Barras relativas al máximo de cada columna en la muestra filtrada · — sin dato.</p>
+      <p className="table-footnote">Pulsa una cabecera numérica para ordenar. Las barras son relativas al máximo de cada columna en la muestra filtrada; — indica que no hay dato.</p>
       {!players.length && (
         <p role="status" className="p-5 text-muted">
           No hay jugadores con estos filtros.
@@ -239,9 +239,9 @@ export function NbaPlayers({
                 onChange={(e) => setPosition(e.target.value)}
               >
                 <option value="">Todas</option>
-                <option value="G">Exterior · G</option>
-                <option value="F">Alero / ala-pívot · F</option>
-                <option value="C">Pívot · C</option>
+                <option value="G">Exterior (G)</option>
+                <option value="F">Alero o ala-pívot (F)</option>
+                <option value="C">Pívot (C)</option>
               </select>
             </label>
             <label className="flex flex-col gap-2">
@@ -271,7 +271,7 @@ export function NbaPlayers({
             </label>
           </div>
           <p role="status" className="mb-3 text-sm text-muted">
-            {players.length} jugadores · Medias por partido; TS% y uso según NBA
+            {players.length} jugadores. Medias por partido; TS% y uso según NBA
             Stats.
           </p>
           <NbaPlayersTable data={data} players={players} sortState={{key:sort,ascending}} onSortChange={value => {setSort(value.key);setAscending(value.ascending);}} />

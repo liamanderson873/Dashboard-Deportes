@@ -40,8 +40,8 @@ export function NbaExplanation({
       <p className="eyebrow">
         {historical
           ? "Pronóstico guardado antes del partido"
-          : "Pronóstico actual"}{" "}
-        · versión {version.slice(0, 8)}
+          : "Pronóstico actual"}
+        , versión {version.slice(0, 8)}
       </p>
       <h2 className="display mt-2 text-2xl font-bold">
         ¿Por qué esta probabilidad?
@@ -50,8 +50,8 @@ export function NbaExplanation({
         Victoria de {homeName}:{" "}
         <strong className="text-accent">
           {nbaProbability(explanation.probability)}
-        </strong>{" "}
-        · datos hasta {nbaDate(cutoff)}.
+        </strong>
+        , con datos hasta {nbaDate(cutoff)}.
       </p>
       <p className="mb-5 max-w-4xl text-sm leading-relaxed text-muted">
         Cada barra representa una contribución exacta del modelo en log-odds. Un

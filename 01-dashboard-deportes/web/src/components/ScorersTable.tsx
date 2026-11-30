@@ -43,7 +43,7 @@ export function ScorersTable({
         <div className="ranking-card-top"><span className="eyebrow">{r.rank === 1 ? "Liderato goleador" : `Puesto ${r.rank}`}</span>{r.team && <TeamCrest crest={r.team.crest} tla={r.team.tla} size={36} />}</div>
         <Link className="entity-link display text-xl font-bold" href={`/${slug}/${season}/jugadores?q=${encodeURIComponent(r.player)}&min=0`}>{r.player}<span className="block text-xs font-normal">Buscar ficha</span></Link><p className="mt-1 text-xs text-muted">{r.team?.shortName || r.team?.name || "Equipo no disponible"}</p>
         <div className="ranking-card-value"><strong className="score">{r.goals}</strong><span>goles</span></div>
-        <p className="text-xs text-muted">{r.assists === null ? "Asistencias sin dato" : `${r.assists} asistencias`} · {r.playedMatches ?? "—"} partidos</p>
+        <p className="text-xs text-muted">{r.assists === null ? "Asistencias sin dato" : `${r.assists} asistencias`}, {r.playedMatches ?? "—"} partidos</p>
       </div>)}</div>
     <div className="data-table-shell overflow-hidden rounded-panel border border-border bg-card">
       <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar goleador o equipo" order={order} onOrder={setOrder} options={historical ? [{value:"goals",label:"Más goles"}] : [{value:"goals",label:"Más goles"},{value:"assists",label:"Más asistencias"}]} count={visible.length} total={rows.length} />
@@ -157,7 +157,7 @@ export function ScorersTable({
         </tbody>
       </table></div>
       {!visible.length && <p role="status" className="table-empty">No hay goleadores con esa búsqueda.</p>}
-      <p className="table-footnote">Ranking original por goles · — indica que la fuente no aporta el dato.</p>
+      <p className="table-footnote">Ranking original por goles; — indica que la fuente no aporta el dato.</p>
     </div>
     </section>
   );

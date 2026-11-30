@@ -128,7 +128,7 @@ export function NbaShotMap({
             }
           >
             <option value="outcome">Aciertos y fallos</option>
-            <option value="quality">Dificultad del tiro · modelo</option>
+            <option value="quality">Dificultad del tiro según el modelo</option>
             <option value="density">Densidad de tiros</option>
           </select>
         </label>
@@ -197,7 +197,7 @@ export function NbaShotMap({
                     />
                   </svg>
                   <span>
-                    {label} · {Math.round(p * 100)}% de acierto
+                    {label}: {Math.round(p * 100)}% de acierto
                   </span>
                 </span>
               );
@@ -270,7 +270,7 @@ export function NbaShotMap({
                 ))
               : drawn.map((s) => {
                   const difficulty = shotDifficulty(s.probability);
-                  const title = `${s.value} puntos · ${s.distance} pies · ${s.made ? "Acierto" : "Fallo"} · P(acierto): ${s.probability == null ? "no disponible" : nbaFormat(s.probability * 100) + "%"}`;
+                  const title = `${s.value} puntos a ${s.distance} pies, ${s.made ? "acierto" : "fallo"}, P(acierto): ${s.probability == null ? "no disponible" : nbaFormat(s.probability * 100) + "%"}`;
                   const marker =
                     mode === "quality" ? (
                       <circle
@@ -360,7 +360,7 @@ export function NbaShotMap({
             <p className="density-legend mt-3">
               <span>Menos</span>
               <i aria-hidden="true" />
-              <span>Más · máx. {maxDensity}/celda</span>
+              <span>Más (máx. {maxDensity}/celda)</span>
             </p>
           )}
           <label className="mt-4 flex flex-col gap-2 text-sm">
@@ -375,7 +375,7 @@ export function NbaShotMap({
                 <option
                   key={s.id}
                   value={s.id}
-                >{`#${s.id} · ${s.value} puntos · ${s.distance} pies · ${s.made ? "Acierto" : "Fallo"}`}</option>
+                >{`#${s.id}: ${s.value} puntos a ${s.distance} pies, ${s.made ? "acierto" : "fallo"}`}</option>
               ))}
             </select>
           </label>
@@ -386,11 +386,11 @@ export function NbaShotMap({
               className="mt-3 rounded-control border border-border p-3 text-sm"
             >
               <strong>
-                {selected.made ? "Acierto" : "Fallo"} · {selected.value} puntos
-                · Periodo {selected.period}
+                {selected.made ? "Acierto" : "Fallo"} de {selected.value} puntos
+                en el periodo {selected.period}
               </strong>
               <p className="mt-1 text-subtle">
-                {selected.distance} pies · P(acierto):{" "}
+                {selected.distance} pies, P(acierto):{" "}
                 {selected.probability === null
                   ? "No disponible"
                   : `${nbaFormat(selected.probability * 100)}%`}
@@ -424,7 +424,7 @@ export function NbaShotMap({
                   : "—",
               ],
               [
-                "Prob. media de acierto · modelo",
+                "Prob. media de acierto según el modelo",
                 predicted.length
                   ? `${nbaFormat((predicted.reduce((sum, s) => sum + s.probability!, 0) / predicted.length) * 100)}%`
                   : "—",
@@ -467,7 +467,7 @@ export function NbaShotMap({
       <div className="mt-5 overflow-x-auto rounded-panel border border-border bg-card">
         <table className="w-full text-left text-sm">
           <caption className="p-4 text-left font-semibold">
-            Rendimiento por zonas · periodo y valor seleccionados
+            Rendimiento por zonas en el periodo y el valor seleccionados
           </caption>
           <thead className="bg-surface-2">
             <tr>
@@ -520,7 +520,7 @@ export function NbaShotMap({
       </div>
       <details className="mt-5 rounded-panel border border-border bg-card">
         <summary className="cursor-pointer p-4 font-semibold">
-          Tabla accesible de tiros · {filtered.length}
+          Tabla accesible de tiros ({filtered.length})
         </summary>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
