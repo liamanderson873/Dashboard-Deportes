@@ -297,6 +297,11 @@ export function PlayerProfile({
         activity={activity}
         name={row.player.name}
         base={base}
+        team={
+          data.teams.find(
+            (t) => t.id === (log[0]?.teamId ?? row.player.teamIds[0]),
+          ) ?? null
+        }
       />
       <section id="ficha-similares" className="mb-8">
         <h2 className="display mb-3 text-2xl font-bold">{pe.similar}</h2>

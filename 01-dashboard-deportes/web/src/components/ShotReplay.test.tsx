@@ -73,9 +73,31 @@ it("draws the ball at the projected end from the first render with reduced motio
 });
 
 it("offers a replay button and moves focus to the title on open", () => {
+  reducedMotion(false);
   render(<ShotReplay shot={penalty} rival={null} venue={null} onClose={() => {}} />);
   expect(screen.getByRole("button", { name: "Repetir tiro" })).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("heading", { name: /Gol, minuto 45\+2/ }));
+});
+
+it("hides the replay button with reduced motion, where it would do nothing", () => {
+  reducedMotion(true);
+  render(<ShotReplay shot={penalty} rival={null} venue={null} onClose={() => {}} />);
+  expect(screen.queryByRole("button", { name: "Repetir tiro" })).toBeNull();
+});
+
+it.each([
+  ["miss", "#ffffff", "8 6"],
+  ["block", "#ffffff", "8 6"],
+  ["save", "#ffd35a", null],
+  ["goal", "#ffffff", null],
+])("draws a %s trail like the map does", (outcome, stroke, dash) => {
+  reducedMotion(true);
+  const { container } = render(
+    <ShotReplay shot={{ ...penalty, outcome }} rival={null} venue={null} onClose={() => {}} />,
+  );
+  const trail = container.querySelector("[data-trail]")!;
+  expect(trail.getAttribute("stroke")).toBe(stroke);
+  expect(trail.getAttribute("stroke-dasharray")).toBe(dash);
 });
 
 it("closes with Escape and with its button", async () => {

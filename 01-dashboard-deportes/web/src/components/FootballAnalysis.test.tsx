@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { FootballShotMap } from "./FootballShotMap";
 import { FootballPlayerActivity } from "./FootballPlayerActivity";
 import { FootballMatchStats } from "./FootballMatchStats";
+import { shotRival } from "./MatchCentre";
 import type { FootballActivity } from "@/lib/football-events";
 import type { MappedShot } from "./FootballShotMap";
 beforeAll(() => {
@@ -309,6 +310,45 @@ it("leaves own goals out of the player's shot map", async () => {
   expect(screen.getByText("1 tiros localizados")).toBeTruthy();
 });
 
+it("sums the shown shots in the lower third under the map", async () => {
+  const user = userEvent.setup();
+  const withMiss = activity.map((r, i) =>
+    i === 5
+      ? {
+          ...r,
+          shots: [
+            ...r.shots,
+            { ...r.shots[0], key: "1", outcome: "miss", xg: 0.15 },
+            { ...r.shots[0], key: "2", ownGoal: true, xg: 0.9 },
+          ],
+        }
+      : r,
+  );
+  const { container } = render(
+    <FootballPlayerActivity
+      activity={withMiss}
+      name="Jugador"
+      base="/pd/2026"
+      team={{ name: "Chelsea FC", localId: 61 }}
+    />,
+  );
+  const plate = () => container.querySelector(".lower-third") as HTMLElement;
+  const figure = (label: string) =>
+    within(plate()).getByText(label).nextElementSibling?.textContent;
+  expect(plate().textContent).toContain("Jugador, Chelsea FC");
+  // Últimos 5 partidos: el partido con tiros queda fuera.
+  expect(figure("Tiros")).toBe("0");
+  expect(figure("xG")).toBe("—");
+  await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
+  // El autogol no es un tiro del jugador: ni cuenta ni suma xG.
+  expect(figure("Tiros")).toBe("2");
+  expect(figure("Goles")).toBe("1");
+  expect(figure("xG")).toBe("0,35");
+  // Franja del club, nunca su acento (el rótulo es blanco).
+  expect(plate().style.getPropertyValue("--club")).toBe("#034694");
+  expect(plate().style.getPropertyValue("--accent")).toBe("");
+});
+
 const sides = {
   home: { name: "Local FC", color: "#d81920" },
   away: { name: "Visita CF", color: "#1d4ed8" },
@@ -340,6 +380,40 @@ it("filters by side with a pressed-state button group", async () => {
   expect(
     within(svg()).getByRole("button", { name: "Minuto 30: Gol" }),
   ).toBeTruthy();
+});
+
+it("clears the selected shot when a side or outcome filter hides it", async () => {
+  const user = userEvent.setup();
+  const shots = [
+    ...twoSided,
+    mapped({ key: "m", outcome: "miss", minute: "40", home: true, gm: { y: 30, z: 10 } }),
+  ];
+  render(<FootballShotMap shots={shots} coverage="1/1" sides={sides} />);
+  const picker = () => screen.getByLabelText("Explorar un tiro") as HTMLSelectElement;
+  await user.selectOptions(picker(), "105:a");
+  await user.click(screen.getByRole("button", { name: "Local FC" }));
+  await user.click(screen.getByRole("button", { name: "Ambos" }));
+  // Al volver a "Ambos" el tiro visitante ya no reaparece seleccionado.
+  expect(picker().value).toBe("");
+  await user.selectOptions(picker(), "105:m");
+  await user.selectOptions(screen.getByLabelText("Resultado del tiro"), "Gol");
+  await user.selectOptions(screen.getByLabelText("Resultado del tiro"), "");
+  expect(picker().value).toBe("");
+  // Un filtro que sigue mostrando el tiro lo mantiene.
+  await user.selectOptions(picker(), "105:h");
+  await user.selectOptions(screen.getByLabelText("Resultado del tiro"), "A puerta");
+  expect(picker().value).toBe("105:h");
+});
+
+it("labels and draws a shot blocked off the line like a block", () => {
+  render(
+    <FootballShotMap
+      shots={[mapped({ key: "b", outcome: "blocked-off-line", minute: "70", gm: { y: 50, z: 10 } })]}
+      coverage="1/1"
+    />,
+  );
+  const mark = screen.getByRole("button", { name: "Minuto 70: Bloqueado en la línea" });
+  expect(mark.querySelector("line")?.getAttribute("stroke-dasharray")).toBe("1 .7");
 });
 
 it("shows no side buttons without sides", () => {
@@ -396,4 +470,10 @@ it("fills each side of the comparison bars with its club colour", () => {
   expect(bars).toHaveLength(2);
   expect(bars[0].getAttribute("style")).toContain("--club: #a50044");
   expect(bars[1].getAttribute("style")).toContain("--club: #004d98");
+});
+
+it("gives match-page shots a rival and venue for the replay card", () => {
+  const match = { home: "Chelsea", away: "Aston Villa" };
+  expect(shotRival({ home: true }, match)).toEqual({ rival: "Aston Villa", venue: "Casa" });
+  expect(shotRival({ home: false }, match)).toEqual({ rival: "Chelsea", venue: "Fuera" });
 });

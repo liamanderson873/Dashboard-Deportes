@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FootballShotMap, sideOf, type Side } from "./FootballShotMap";
 import { FootballMatchStats } from "./FootballMatchStats";
 import { ProfileNav } from "./ProfileNav";
-import { footballShots } from "@/lib/football-events";
+import { footballShots, type FootballShot } from "@/lib/football-events";
 import { fmt, pe } from "@/lib/players-es";
 import type { PlayerData, PlayerMatch } from "@/lib/player-analytics";
 import type { MatchEnrichment } from "@/lib/queries/players";
@@ -14,6 +14,20 @@ const bag = (v: unknown): Bag =>
 const list = (v: unknown): Bag[] => (Array.isArray(v) ? v.map(bag) : []);
 const control =
   "min-h-11 rounded-control border border-border-strong bg-card px-3 text-sm";
+/**
+ * Rival and venue for the replay card, seen from the team the shot counted
+ * for. In the provider data `home` of an own goal is already the benefiting
+ * side, so the same rule names the team that conceded it as the rival, the
+ * same side the map colours the mark with (sideOf).
+ */
+export function shotRival(
+  s: Pick<FootballShot, "home">,
+  match: Pick<PlayerMatch, "home" | "away">,
+): { rival: string; venue: "Casa" | "Fuera" } {
+  return s.home
+    ? { rival: match.away, venue: "Casa" }
+    : { rival: match.home, venue: "Fuera" };
+}
 export function MatchCentre({
   match,
   data,
@@ -128,6 +142,7 @@ export function MatchCentre({
             playerName: playerName(s.playerId),
             playerHref: data.players.some(p=>p.id===s.playerId)?`${base}/jugador/${s.playerId}`:undefined,
             matchHref: `${base}/partido/${match.id}`,
+            ...shotRival(s, match),
           }))}
           sides={sides}
           onSideChange={(side) => {

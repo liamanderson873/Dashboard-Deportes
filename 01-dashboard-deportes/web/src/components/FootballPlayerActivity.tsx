@@ -4,17 +4,31 @@ import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";
 import type { FootballActivity } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
+import { clubColor } from "@/lib/club-colors";
+import logos from "@/lib/team-logos.json";
 import { FootballShotMap, type MappedShot } from "./FootballShotMap";
+import { LowerThird } from "./LowerThird";
+import { shotRival } from "./MatchCentre";
+const crests = logos.football as Record<string, { src: string }>;
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 3);
 const control =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
 export function FootballPlayerActivity({
   activity,
   name,
   base,
+  team = null,
 }: {
   activity: FootballActivity[];
   name: string;
   base: string;
+  // Club del jugador para el rótulo bajo el mapa (escudo y franja).
+  team?: { name: string; localId: number | null } | null;
 }) {
   const [limit, setLimit] = useState("5"),
     [match, setMatch] = useState("");
@@ -34,10 +48,13 @@ export function FootballPlayerActivity({
         matchHref: `${base}/partido/${r.matchId}`,
         matchId: r.matchId,
         matchLabel: `${r.home} – ${r.away} (${r.date.slice(0, 10)})`,
-        rival: s.home ? r.away : r.home,
-        venue: s.home ? "Casa" : "Fuera",
+        ...shotRival(s, r),
       })),
   );
+  // Rótulo: cifras de los tiros que muestra el mapa (partidos elegidos arriba).
+  const goals = shots.filter((s) => s.outcome === "goal").length,
+    xg = shots.reduce((a, s) => a + (s.xg ?? 0), 0),
+    hasXg = shots.some((s) => s.xg !== null);
   const chart = [...selected].reverse(),
     max = Math.max(
       10,
@@ -102,6 +119,21 @@ export function FootballPlayerActivity({
         shots={shots}
         coverage={`${selected.filter((r) => r.shotCoverage).length}/${selected.length} partidos con mapa de tiros del proveedor (puede ser parcial).`}
       />
+      <div className="mt-4">
+        <LowerThird
+          crest={team?.localId ? (crests[String(team.localId)]?.src ?? null) : null}
+          tla={team ? initials(team.name) : null}
+          title={team ? `${name}, ${team.name}` : name}
+          color={
+            team ? clubColor("football", { id: team.localId, name: team.name }) : null
+          }
+          figures={[
+            { label: "Tiros", value: String(shots.length) },
+            { label: "Goles", value: String(goals) },
+            { label: "xG", value: fmt(hasXg ? xg : null, 2) },
+          ]}
+        />
+      </div>
       <div
         ref={chartRef}
         className="analysis-panel mt-6 rounded-panel border border-border p-4 sm:p-5"
@@ -210,7 +242,7 @@ export function FootballPlayerActivity({
         )}
         <p className="text-xs text-subtle">
           Pulsa una barra para filtrar los dos gráficos por ese partido. Barra
-          clara: intentados. Verde: completados. ?: sin dato. Eje vertical:
+          ancha y clara: intentados. Barra estrecha de color: completados. ?: sin dato. Eje vertical:
           número de pases. No son trayectorias: el proveedor no facilita origen
           y destino de cada pase. Los contadores dependen de la cobertura de la
           fuente.

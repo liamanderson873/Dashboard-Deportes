@@ -11,6 +11,8 @@ const LABELS: Record<string, string> = {
   save: "Parado",
   miss: "Fuera",
   block: "Bloqueado",
+  // El proveedor lo emite aparte (un defensa lo saca bajo palos): mismo tipo que "block".
+  "blocked-off-line": "Bloqueado en la línea",
   post: "Al poste",
 };
 export const shotOutcome = (s: FootballShot) =>
@@ -264,6 +266,8 @@ export function FootballShotMap({
                 aria-pressed={sideFilter === value}
                 onClick={() => {
                   setSideFilter(value);
+                  // Un filtro que oculta el tiro elegido también lo deselecciona.
+                  if (active && value && sideOf(active) !== value) setSelected("");
                   onSideChange?.(value);
                 }}
                 className="side-toggle inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-card px-3 text-sm font-semibold"
@@ -285,7 +289,10 @@ export function FootballShotMap({
           <select
             className={input}
             value={effectiveOutcome}
-            onChange={(e) => setOutcome(e.target.value)}
+            onChange={(e) => {
+              setOutcome(e.target.value);
+              if (active && !matches(e.target.value, active)) setSelected("");
+            }}
           >
             {FILTERS.map((f) => (
               <option key={f.value} value={f.value}>

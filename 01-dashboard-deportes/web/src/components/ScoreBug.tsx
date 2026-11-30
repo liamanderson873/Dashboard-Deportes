@@ -1,4 +1,4 @@
-import { clubVars } from "@/lib/club-colors";
+import { clubStripeVars } from "@/lib/club-colors";
 import { TeamCrest } from "./TeamCrest";
 
 type BugTeam = {
@@ -11,7 +11,7 @@ type BugTeam = {
 /** One side of the bug: club stripe, crest and name (the code on phones). */
 function Side({ team }: { team: BugTeam }) {
   return (
-    <span className="score-bug-team" style={clubVars(team.color)}>
+    <span className="score-bug-team" style={clubStripeVars(team.color)}>
       <i className="score-bug-chip" aria-hidden="true" />
       <TeamCrest crest={team.crest} tla={team.tla} size={20} />
       {team.tla && (

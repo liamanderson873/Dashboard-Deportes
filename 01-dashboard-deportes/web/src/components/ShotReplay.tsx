@@ -239,7 +239,9 @@ export function ShotReplay({
     const cam = shooterCamera(path.start, W, H);
     return { ...path, end: path.end ?? path.start, cam, scene: buildScene(cam, path.start, path.end ?? path.start) };
   }, [shot]);
-  const [t, setT] = useState(() => (canAnimate() ? 0 : 1));
+  // Con movimiento reducido el tiro se dibuja ya terminado y no hay nada que repetir.
+  const [animated] = useState(canAnimate);
+  const [t, setT] = useState(() => (animated ? 0 : 1));
   const [run, setRun] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
 
@@ -248,7 +250,7 @@ export function ShotReplay({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- solo al abrir
 
   useEffect(() => {
-    if (!canAnimate()) return;
+    if (!animated) return;
     let id = 0;
     let t0: number | null = null;
     const step = (now: number) => {
@@ -259,7 +261,7 @@ export function ShotReplay({
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [run]);
+  }, [run, animated]);
 
   const samples = 48;
   const trail: Point3[] = [];
@@ -269,8 +271,12 @@ export function ShotReplay({
   const ballXY = cam.project(ball);
   const shadowXY = cam.project({ ...ball, z: 0 });
   const r = Math.min(14, Math.max(3.5, screenSize(cam, ball, 0.22) / 2));
-  const colour =
-    shot.outcome === "goal" ? "#ffffff" : shot.outcome === "save" || shot.outcome === "post" ? "#ffd35a" : "#ff8a7a";
+  // Misma codificación que el mapa: gol blanco, a puerta amarillo, fuera o
+  // bloqueado blanco discontinuo y algo transparente.
+  const goal = shot.ownGoal || shot.outcome === "goal";
+  const onTarget = !goal && (shot.outcome === "save" || shot.outcome === "post");
+  const off = !goal && !onTarget;
+  const colour = onTarget ? "#ffd35a" : "#ffffff";
   // Un tiro al palo se describe por su resultado, no por la clasificación geométrica.
   const trajectoryText =
     shot.outcome === "post" ? "Al palo" : trajectory ? TRAJECTORIES[trajectory] : pe.missing;
@@ -349,7 +355,10 @@ export function ShotReplay({
         )}
         <path
           d={polyline(cam, trail)}
+          data-trail={off ? "off" : "on"}
           stroke={colour}
+          strokeOpacity={off ? 0.75 : undefined}
+          strokeDasharray={off ? "8 6" : undefined}
           strokeWidth="3"
           vectorEffect="non-scaling-stroke"
           fill="none"
@@ -369,13 +378,15 @@ export function ShotReplay({
           </div>
         ))}
       </dl>
-      <button
-        type="button"
-        className="mt-3 min-h-11 rounded-control bg-fg px-4 text-sm font-semibold text-bg"
-        onClick={() => setRun((n) => n + 1)}
-      >
-        Repetir tiro
-      </button>
+      {animated && (
+        <button
+          type="button"
+          className="mt-3 min-h-11 rounded-control bg-fg px-4 text-sm font-semibold text-bg"
+          onClick={() => setRun((n) => n + 1)}
+        >
+          Repetir tiro
+        </button>
+      )}
     </section>
   );
 }

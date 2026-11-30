@@ -1,4 +1,4 @@
-import { clubVars } from "@/lib/club-colors";
+import { clubStripeVars } from "@/lib/club-colors";
 import { TeamCrest } from "./TeamCrest";
 
 /**
@@ -19,7 +19,7 @@ export function LowerThird({
   figures: { label: string; value: string }[];
 }) {
   return (
-    <div className="rotulo lower-third" style={clubVars(color)}>
+    <div className="rotulo lower-third" style={clubStripeVars(color)}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex min-w-0 items-center gap-3">
           <TeamCrest crest={crest} tla={tla} size={36} />

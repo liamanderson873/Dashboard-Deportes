@@ -8,6 +8,9 @@ import "./globals.css";
 const saira = Saira({
   subsets: ["latin"],
   axes: ["wdth"],
+  // Variable font (100-900): weight 800 of .display/.score comes from the
+  // weight axis; the italic face is real, not slanted by the browser.
+  style: ["normal", "italic"],
   variable: "--font-saira",
   display: "swap",
 });
