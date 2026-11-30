@@ -14,7 +14,7 @@ export type TeamSeasonRow = {
 };
 
 const TH =
-  "h-9 px-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-subtle first:pl-4 last:pr-4";
+  "h-9 px-2 text-xs font-semibold text-subtle first:pl-4 last:pr-4";
 const TD = "h-11 px-2 text-right last:pr-4";
 const c = es.team.evolution.columns;
 
@@ -66,7 +66,7 @@ export function TeamSeasonsTable({ rows }: { rows: TeamSeasonRow[] }) {
                 <th scope="row" className="h-11 whitespace-nowrap px-2 pl-4 text-left font-medium">
                   <Link
                     href={r.href}
-                    className="num inline-flex min-h-6 items-center text-fg underline-offset-2 hover:underline"
+                    className="num inline-flex min-h-11 items-center text-fg underline-offset-2 hover:underline"
                   >
                     {r.label}
                   </Link>

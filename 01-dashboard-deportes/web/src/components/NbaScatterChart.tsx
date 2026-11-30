@@ -146,7 +146,7 @@ export function ScatterChart({
           />
         )}
         <text x={left} y="15" fontSize="12" fontWeight="600" fill="var(--fg)">
-          {scatterMetrics[y].short} · {scatterMetrics[y].unit}
+          {scatterMetrics[y].short} ({scatterMetrics[y].unit})
         </text>
         <text
           x={left + pw / 2}
@@ -156,7 +156,7 @@ export function ScatterChart({
           fontWeight="600"
           fill="var(--fg)"
         >
-          {scatterMetrics[x].short} · {scatterMetrics[x].unit}
+          {scatterMetrics[x].short} ({scatterMetrics[x].unit})
         </text>
       </g>
       {points.map((p) => (
@@ -176,7 +176,7 @@ export function ScatterChart({
             stroke="var(--accent)"
             strokeWidth=".5"
           >
-            <title>{`${p.player.name} · ${format(p.x, x)} / ${format(p.y, y)}`}</title>
+            <title>{`${p.player.name}: ${format(p.x, x)} / ${format(p.y, y)}`}</title>
           </circle>
         </g>
       ))}

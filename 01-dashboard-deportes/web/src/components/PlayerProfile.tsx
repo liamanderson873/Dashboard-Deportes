@@ -87,7 +87,7 @@ export function Comparison({
                       <strong>{fmt(metricValue(r, k, per90))}</strong>
                       <span className="mt-1 block text-xs text-subtle">
                         {r.coveredMatches[k]}/{r.matches} {pe.observed}
-                        {pc ? ` · P${fmt(pc.value, 0)} (n=${pc.size})` : ""}
+                        {pc ? `, percentil ${fmt(pc.value, 0)} (n=${pc.size})` : ""}
                       </span>
                     </td>
                   );
@@ -147,8 +147,8 @@ export function PlayerProfile({
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <p className="text-muted">
-          {positionLabel(row.player.position)} ·{" "}
-          {fmt(ageAt(row.player.birth, today), 0)} años ·{" "}
+          {positionLabel(row.player.position)},{" "}
+          {fmt(ageAt(row.player.birth, today), 0)} años,{" "}
           {nationalityLabel(row.player.nationality) ?? pe.missing}
         </p>
         <PlayerStar id={id} />
@@ -207,10 +207,10 @@ export function PlayerProfile({
         </Link>
       </div>
       <p className="mb-5 text-sm text-muted">
-        {fmt(row.minutes, 0)} minutos · {row.matches} partidos ·{" "}
+        {fmt(row.minutes, 0)} minutos en {row.matches} partidos con{" "}
         {row.teamIds
           .map((id) => data.teams.find((t) => t.id === id)?.name)
-          .join(" · ")}
+          .join(" y ")}
       </p>
       <section id="ficha-estadisticas" className="mb-5">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -297,6 +297,11 @@ export function PlayerProfile({
         activity={activity}
         name={row.player.name}
         base={base}
+        team={
+          data.teams.find(
+            (t) => t.id === (log[0]?.teamId ?? row.player.teamIds[0]),
+          ) ?? null
+        }
       />
       <section id="ficha-similares" className="mb-8">
         <h2 className="display mb-3 text-2xl font-bold">{pe.similar}</h2>
@@ -309,13 +314,13 @@ export function PlayerProfile({
                 key={s.row.player.id}
               >
                 <Link
-                  className="font-semibold text-accent hover:underline"
+                  className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
                   href={`${base}/jugador/${s.row.player.id}`}
                 >
                   {s.row.player.name}
                 </Link>
                 <p className="num text-sm">
-                  {fmt(s.score, 0)}/100 ·{" "}
+                  {fmt(s.score, 0)}/100 en{" "}
                   {s.metrics.map((k) => pe.metrics[k]).join(", ")}
                 </p>
               </li>
@@ -353,10 +358,10 @@ export function PlayerProfile({
                 <tr className="border-t border-border" key={r.matchId}>
                   <th className="min-w-52 p-3" scope="row">
                     <Link
-                      className="text-accent hover:underline"
+                      className="inline-flex min-h-11 items-center text-accent hover:underline"
                       href={`${base}/partido/${r.matchId}`}
                     >
-                      {m ? `${m.home} · ${m.away}` : r.date.slice(0, 10)}
+                      {m ? `${m.home} – ${m.away}` : r.date.slice(0, 10)}
                     </Link>
                     <span className="block text-xs font-normal text-subtle">
                       {r.date.slice(0, 10)}

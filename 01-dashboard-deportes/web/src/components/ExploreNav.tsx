@@ -96,7 +96,7 @@ export function ExploreNav({ sport }: { sport: "football" | "nba" }) {
                   className="group flex h-full min-h-20 flex-col justify-center rounded-control border border-border p-3 hover:border-accent hover:bg-accent-soft"
                 >
                   <span className="font-semibold text-accent">
-                    {item.label} <span aria-hidden="true">↗</span>
+                    {item.label}
                   </span>
                   <span className="mt-1 text-sm text-muted">
                     {item.description}

@@ -5,7 +5,7 @@ export function PointsBar({ points, max }: { points: number; max: number }) {
     <span className="flex items-center justify-end gap-3">
       <span
         aria-hidden="true"
-        className="hidden h-1 w-20 overflow-hidden rounded-[2px] bg-surface-2 md:block"
+        className="hidden h-1 w-16 overflow-hidden rounded-[2px] bg-surface-2 lg:block"
       >
         <span
           className="block h-full rounded-[2px] bg-accent"
@@ -15,7 +15,7 @@ export function PointsBar({ points, max }: { points: number; max: number }) {
           }}
         />
       </span>
-      <span className="score w-8 text-right text-[1.125rem] text-fg">{points}</span>
+      <span className="display w-9 text-right text-[1.375rem] text-fg">{points}</span>
     </span>
   );
 }

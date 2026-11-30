@@ -12,5 +12,5 @@ export async function PersonalPage({ params, surface }: { params: Promise<{compe
   const sql=getSql();
   const [context,data]=await Promise.all([loadLeagueContext(sql,competition,season),getPlayerData(sql,route.competition.code,route.season)]);
   const now=new Date().toISOString();
-  return <><LeagueHeader context={context} section={surface==='following'?'seguimiento':'mi-once'} title={surface==='following'?'Tu seguimiento':'Mi once ideal'} subtitle={`${context.competition.name} · ${context.season}-${String(context.season+1).slice(-2)}`}/><PlayerWorkbench data={data} base={`/${context.competition.slug}/${context.season}`} today={now.slice(0,10)} now={now} surface={surface}/></>;
+  return <><LeagueHeader context={context} section={surface==='following'?'seguimiento':'mi-once'} title={surface==='following'?'Tu seguimiento':'Mi once ideal'} subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season+1).slice(-2)}`}/><PlayerWorkbench data={data} base={`/${context.competition.slug}/${context.season}`} today={now.slice(0,10)} now={now} surface={surface}/></>;
 }

@@ -33,6 +33,16 @@ export function statusLabel(status: string): string | null {
   return es.results.statuses[status] ?? status;
 }
 
+/**
+ * Status line under a match plate: a scheduled match already shows its
+ * kick-off time (or "Hora por confirmar"), so it needs no extra label.
+ */
+export function plateStatus(status: string): string | null {
+  return status === "SCHEDULED" || status === "TIMED"
+    ? null
+    : statusLabel(status);
+}
+
 const TZ = "Europe/Madrid";
 
 const dateFormat = new Intl.DateTimeFormat("es-ES", {

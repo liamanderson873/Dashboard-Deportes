@@ -1,7 +1,9 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Series } from "@/lib/chart";
 import { LineChart } from "./LineChart";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { StandingRow } from "@/lib/standings";
 import { EmptyState } from "./EmptyState";
 import { FormDots } from "./FormDots";
@@ -17,6 +19,10 @@ import { SeasonNav } from "./SeasonNav";
 import { StandingsTable } from "./StandingsTable";
 import { TeamCrest } from "./TeamCrest";
 import { TeamHeader } from "./TeamHeader";
+import { ScoreBug } from "./ScoreBug";
+import { LowerThird } from "./LowerThird";
+import { LeagueHeader } from "./LeagueHeader";
+import { COMPETITIONS } from "@/lib/competitions";
 import { StatGrid } from "./StatGrid";
 import { SquadList } from "./SquadList";
 import { TeamMatchList } from "./TeamMatchList";
@@ -24,6 +30,7 @@ import { TeamSeasonsTable } from "./TeamSeasonsTable";
 import { CompareForm } from "./CompareForm";
 import { CompareTable } from "./CompareTable";
 import { toTeamMatches } from "@/lib/team";
+import { es } from "@/lib/es";
 import type { SquadPlayer, TeamProfile } from "@/lib/queries/team";
 
 function row(position: number, over: Partial<StandingRow> = {}): StandingRow {
@@ -73,13 +80,25 @@ function matchRow(id: number, over: Partial<MatchRow> = {}): MatchRow {
 const rows = (n: number) => Array.from({ length: n }, (_, i) => row(i + 1));
 
 describe("components", () => {
-  test("test_form_dots_has_spanish_aria_label_and_letters", () => {
+  test("test_form_dots_label_each_result_bar_in_spanish", () => {
     const html = renderToStaticMarkup(<FormDots form={["W", "D", "L"]} />);
-    expect(html).toContain('role="img"');
     expect(html).toContain("victoria");
-    expect(html).toMatch(/>V</);
-    expect(html).toMatch(/>E</);
-    expect(html.match(/>D</g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Victoria"');
+    expect(html).toContain('aria-label="Empate"');
+    expect(html).toContain('aria-label="Derrota"');
+    expect(html.match(/role="img"/g)).toHaveLength(3);
+  });
+
+  test("standings_row_carries_the_club_colour", () => {
+    const html = renderToStaticMarkup(
+      <StandingsTable
+        slug="pd"
+        season={2024}
+        rows={[row(1, { teamId: 81, team: "FC Barcelona", shortName: "Barça" })]}
+      />,
+    );
+    expect(html).toContain("--club:#a50044");
+    expect(html).toContain("rotulo");
   });
 
   test("test_team_crest_without_url_shows_the_abbreviation", () => {
@@ -92,19 +111,23 @@ describe("components", () => {
 
   test("test_standings_table_has_caption_headers_and_one_row_per_team", () => {
     const html = renderToStaticMarkup(<StandingsTable slug="pd" season={2024} rows={rows(3)} />);
-    expect(html).toContain("<caption");
-    expect(html).toContain("sr-only");
+    expect(html).toContain('role="table"');
+    expect(html).toContain('aria-label="Clasificación');
     for (const h of ["#", "Equipo", "PJ", "DG", "Forma", "Puntos"]) {
       expect(html).toContain(`>${h}<`);
     }
-    const body = html.slice(html.indexOf("<tbody>"));
-    expect(body.match(/<tr/g)).toHaveLength(3);
+    const body = html.slice(html.lastIndexOf('role="rowgroup"'));
+    expect(body.match(/role="row"/g)).toHaveLength(3);
   });
 
   test("test_standings_table_marks_zones_in_big_tables", () => {
     const html = renderToStaticMarkup(<StandingsTable slug="pd" season={2024} rows={rows(20)} />);
     expect(html.match(/data-zone="top"/g)).toHaveLength(4);
     expect(html.match(/data-zone="bottom"/g)).toHaveLength(3);
+    // Fixed marks, different in shape, never following --accent or the club.
+    expect(html.match(/zone-mark zone-solid/g)).toHaveLength(4);
+    expect(html.match(/zone-mark zone-danger/g)).toHaveLength(3);
+    expect(html).not.toContain("inset_3px_0_0_var(--accent)");
     // Zones are also named in text, not only by the coloured mark.
     expect(html.match(/\(zona alta\)/g)).toHaveLength(4);
     expect(html.match(/\(descenso\)/g)).toHaveLength(3);
@@ -194,13 +217,14 @@ describe("components", () => {
     const html = renderToStaticMarkup(
       <SectionNav slug="pd" season={2024} active="resultados" />,
     );
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain('href="/pd/2024/resultados"');
+    // Results by matchday belong to Partidos: only that section is marked as the current location.
     expect(html).toContain('href="/pd/2024"');
     expect(html).toContain('href="/pd/2024/partidos"');
     expect(html).toContain('href="/pd/2024/estadisticas"');
-    expect(html).toMatch(/aria-current="page"[^>]*>Resultados por jornada<span/);
     expect(html.match(/aria-current="location"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /<a(?=[^>]*href="\/pd\/2024\/partidos")(?=[^>]*aria-current="location")[^>]*>/,
+    );
   });
 
   test("team_details_keep_the_league_group_without_marking_a_view", () => {
@@ -251,7 +275,7 @@ describe("components", () => {
         ]}
       />,
     );
-    expect(html).toContain("2 - 1");
+    expect(html).toContain("2–1");
     expect(html).toContain("(1-0)");
     expect(html).toContain("21:30");
     expect(html).toContain("Sáb, 17 ago 2024");
@@ -294,7 +318,7 @@ describe("components", () => {
       />,
     );
     expect(html).toContain("Aplazado");
-    expect(html).not.toContain("0 - 0");
+    expect(html).not.toContain("0–0");
   });
 
   test("test_matchday_nav_marks_active_and_links_previous_and_next", () => {
@@ -447,7 +471,7 @@ describe("team components", () => {
     const html = renderToStaticMarkup(
       <TeamMatchList slug="pd" season={2024} matches={tm} />,
     );
-    expect(html).toContain("2 - 1");
+    expect(html).toContain("2–1");
     expect(html).toContain(">V<");
     expect(html).toContain("victoria");
     expect(html).toContain("Aplazado");
@@ -675,5 +699,177 @@ describe("Spanish data and current season row", () => {
       <TeamSeasonsTable rows={[row(2024, true), row(2023, false)]} />,
     );
     expect(html.match(/\(temporada mostrada\)/g)).toHaveLength(1);
+  });
+});
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/pd/2026",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+describe("broadcast pieces", () => {
+  const team = (name: string, tla: string, color: string | null) => ({
+    name,
+    crest: null,
+    tla,
+    color,
+  });
+
+  test("score bug shows both names and the score", () => {
+    const html = renderToStaticMarkup(
+      <ScoreBug
+        competition="LaLiga"
+        home={team("Racing de Santander", "RAC", "#009b3a")}
+        away={team("Real Sociedad", "RSO", "#0067b1")}
+        score={[2, 1]}
+        status="Final"
+      />,
+    );
+    expect(html).toContain("Racing de Santander");
+    expect(html).toContain("Real Sociedad");
+    expect(html).toContain("2–1");
+    expect(html).toContain("--club:#009b3a");
+    expect(html).toContain("--club:#0067b1");
+  });
+
+  test("score bug without a result shows the match status", () => {
+    const html = renderToStaticMarkup(
+      <ScoreBug
+        competition="LaLiga"
+        home={team("Racing de Santander", "RAC", null)}
+        away={team("Real Sociedad", "RSO", null)}
+        score={null}
+        status="Aplazado"
+      />,
+    );
+    expect(html).toContain("Aplazado");
+    expect(html).not.toContain("–");
+  });
+
+  test("lower third shows each figure with its label", () => {
+    const html = renderToStaticMarkup(
+      <LowerThird
+        crest={null}
+        tla="RAC"
+        title="Racing de Santander"
+        color="#009b3a"
+        figures={[
+          { label: "Puntos", value: "20" },
+          { label: "Posición", value: "6.º" },
+          { label: "Goles", value: "24" },
+        ]}
+      />,
+    );
+    expect(html).toContain("Racing de Santander");
+    for (const [label, value] of [
+      ["Puntos", "20"],
+      ["Posición", "6.º"],
+      ["Goles", "24"],
+    ]) {
+      expect(html).toMatch(new RegExp(`<dt[^>]*>${label}</dt><dd[^>]*>${value}</dd>`));
+    }
+    expect(html).toContain("--club:#009b3a");
+  });
+});
+
+describe("header titles", () => {
+  const h1 = (html: string) => html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+
+  test("league header h1 is the plain title", () => {
+    const context = {
+      competition: COMPETITIONS[0],
+      season: 2026,
+      seasons: [2026],
+      seasonsByCompetition: { PD: [2026] },
+    };
+    const html = renderToStaticMarkup(
+      <LeagueHeader context={context} section={null} subtitle="Temporada 2026-27" />,
+    );
+    expect(h1(html)).toBe(COMPETITIONS[0].name);
+    expect(html).toMatch(/<h1[^>]*class="[^"]*display/);
+  });
+
+  test("league header with a bug keeps a single meaningful h1", () => {
+    const context = {
+      competition: COMPETITIONS[0],
+      season: 2026,
+      seasons: [2026],
+      seasonsByCompetition: { PD: [2026] },
+    };
+    const html = renderToStaticMarkup(
+      <LeagueHeader
+        context={context}
+        section="partidos"
+        title="A – B"
+        subtitle="s"
+        bug={<div className="score-bug">bug</div>}
+      />,
+    );
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(h1(html)).toBe("A – B");
+    expect(html).toMatch(/<h1[^>]*class="sr-only"/);
+    expect(html).toContain('class="score-bug"');
+  });
+
+  test("no header h1 contains a middle dot", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (path.endsWith(".tsx") && !path.includes(".test.")) files.push(path);
+      }
+    };
+    walk(join(__dirname, ".."));
+    const offenders: string[] = [];
+    for (const file of files) {
+      const source = readFileSync(file, "utf8");
+      for (const block of source.match(/<(LeagueHeader|NbaHeader)\b[\s\S]*?\/>/g) ?? []) {
+        const title = block.match(/\btitle=(\{`[^`]*`\}|"[^"]*")/)?.[1];
+        if (title?.includes(" · ")) offenders.push(`${file}: ${title}`);
+      }
+      for (const heading of source.match(/<h1\b[\s\S]*?<\/h1>/g) ?? []) {
+        if (heading.includes(" · ")) offenders.push(`${file}: ${heading}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  test("no component shouts labels in capitals or wide tracking", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (path.endsWith(".tsx") && !path.includes(".test.")) {
+          if (/\buppercase\b|tracking-\[/.test(readFileSync(path, "utf8")))
+            offenders.push(path);
+        }
+      }
+    };
+    walk(join(__dirname, ".."));
+    expect(offenders).toEqual([]);
+  });
+
+  test("page subtitles read as sentences, without middle dots", () => {
+    for (const subtitle of [
+      es.team.subtitle("LaLiga", "2026-27"),
+      es.results.subtitle("2026-27", 3),
+      es.scorers.subtitle("2026-27"),
+      es.compare.subtitle("2026-27"),
+    ])
+      expect(subtitle).not.toContain("·");
+    expect(es.team.subtitle("LaLiga", "2026-27")).toBe(
+      "LaLiga, temporada 2026-27",
+    );
+  });
+
+  test("match plates carry both club stripes and the score as a dash", () => {
+    const html = renderToStaticMarkup(
+      <MatchList slug="pd" season={2024} matches={[matchRow(1)]} />,
+    );
+    expect(html).toContain('class="rotulo match-rotulo"');
+    expect(html).toContain("--club-away");
+    expect(html).toContain("2–1");
   });
 });

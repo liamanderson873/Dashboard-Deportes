@@ -87,7 +87,7 @@ it("shows a route back to players and marks only the current profile", () => {
     <PageTrail
       base="/nba/2026"
       sport="NBA"
-      league="NBA · 2026-27"
+      league="NBA 2026-27"
       title="Stephen Curry"
       section="Jugadores"
       sectionPath="/jugadores"

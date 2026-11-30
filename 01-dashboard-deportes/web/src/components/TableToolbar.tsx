@@ -10,4 +10,4 @@ export function TableToolbar({ query, onQuery, searchLabel, order, onOrder, opti
     <div className="table-toolbar-status"><span role="status">{count} de {total}</span><button type="button" onClick={() => { onQuery(""); onOrder(options[0].value); }} disabled={!query && order === options[0].value}>Restablecer tabla</button></div>
   </div>;
 }
-export function foldTableName(text: string) { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+export { foldTableName } from "@/lib/fold-name";

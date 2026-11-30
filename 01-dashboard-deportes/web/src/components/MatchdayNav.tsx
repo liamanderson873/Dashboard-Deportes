@@ -44,7 +44,7 @@ export function MatchdayNav({
               aria-label={es.results.matchdayLabel(n)}
               className={`num inline-flex size-11 items-center justify-center rounded-control border text-[0.8125rem] font-medium transition-colors duration-150 md:size-9 ${
                 isActive
-                  ? "border-accent bg-accent font-bold text-white"
+                  ? "border-accent bg-accent font-bold text-on-accent"
                   : "border-border bg-card text-fg hover:border-border-strong hover:bg-surface-2"
               }`}
             >

@@ -9,8 +9,20 @@ import {
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe, fmt, positionLabel } from "@/lib/players-es";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { FootballTeamLogo } from "./TeamCrest";
 import { button } from "./PlayerShared";
+
+/** Colour of the first club of the row that the colour table knows. */
+function rowColor(r: Aggregate, teams: PlayerData["teams"]): string | null {
+  for (const id of new Set([...r.teamIds, ...r.player.teamIds])) {
+    const team = teams.find((t) => t.id === id);
+    const color =
+      team && clubColor("football", { id: team.localId, name: team.name });
+    if (color) return color;
+  }
+  return null;
+}
 
 export function PlayerTable({
   rows,
@@ -20,6 +32,7 @@ export function PlayerTable({
   starred,
   onStar,
   extraMetric,
+  sort,
 }: {
   rows: Aggregate[];
   base: string;
@@ -28,6 +41,8 @@ export function PlayerTable({
   starred: number[];
   onStar: (id: number) => void;
   extraMetric?: Metric;
+  /** Column the rows are ordered by (always highest first); omit when unordered. */
+  sort?: Metric | "minutes";
 }) {
   const [limit, setLimit] = useState(50);
   const defaultColumns: Metric[] = [
@@ -41,22 +56,29 @@ export function PlayerTable({
     extraMetric && !defaultColumns.includes(extraMetric)
       ? [...defaultColumns, extraMetric]
       : defaultColumns;
+  const heads: { label: string; num?: boolean; key?: string }[] = [
+    { label: pe.player },
+    { label: pe.team },
+    { label: pe.position },
+    { label: pe.minutes, num: true, key: "minutes" },
+    ...columns.map((k) => ({ label: pe.metrics[k], num: true, key: k })),
+    { label: pe.star },
+  ];
   return (
-    <div className="data-table-shell player-data-table overflow-x-auto rounded-panel border border-border bg-card">
+    <div className="data-table-shell player-data-table rounded-panel border border-border bg-card">
+      <div className="table-scroll" role="region" aria-label={pe.title} tabIndex={0}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{pe.title}</caption>
-        <thead className="bg-surface-2">
+        <thead>
           <tr>
-            {[
-              pe.player,
-              pe.team,
-              pe.position,
-              pe.minutes,
-              ...columns.map((k) => pe.metrics[k]),
-              pe.star,
-            ].map((h, i) => (
-              <th key={i} scope="col" className="whitespace-nowrap px-3 py-3">
-                {h}
+            {heads.map((h, i) => (
+              <th
+                key={i}
+                scope="col"
+                aria-sort={sort && h.key === sort ? "descending" : undefined}
+                className={`whitespace-nowrap px-3 py-3 ${h.num ? "text-right" : ""}`}
+              >
+                {h.label}
               </th>
             ))}
           </tr>
@@ -65,7 +87,8 @@ export function PlayerTable({
           {rows.slice(0, limit).map((r) => (
             <tr
               key={r.player.id}
-              className="border-t border-border hover:bg-surface-2/60"
+              style={clubStripeVars(rowColor(r, teams))}
+              className="border-t border-border"
             >
               <th scope="row" className="min-w-40 px-3 py-2">
                 <Link
@@ -101,11 +124,15 @@ export function PlayerTable({
               <td className="whitespace-nowrap px-3 py-2">
                 {positionLabel(r.player.position)}
               </td>
-              <td className="num px-3 py-2 text-right">{fmt(r.minutes, 0)}</td>
+              <td
+                className={`num px-3 py-2 text-right ${sort === "minutes" ? "is-sorted" : ""}`}
+              >
+                {fmt(r.minutes, 0)}
+              </td>
               {columns.map((k) => (
                 <td
                   key={k}
-                  className="num px-3 py-2 text-right"
+                  className={`num px-3 py-2 text-right ${sort === k ? "is-sorted" : ""}`}
                   title={`${r.coveredMatches[k]}/${r.matches} ${pe.observed}`}
                 >
                   {fmt(metricValue(r, k, per90))}
@@ -125,6 +152,7 @@ export function PlayerTable({
           ))}
         </tbody>
       </table>
+      </div>
       {!rows.length && (
         <p role="status" className="p-5 text-muted">
           {pe.noResults}
@@ -136,7 +164,7 @@ export function PlayerTable({
           className={`${button} m-3`}
           onClick={() => setLimit((n) => n + 50)}
         >
-          Mostrar más jugadores · {rows.length - limit} restantes
+          Mostrar más jugadores ({rows.length - limit} restantes)
         </button>
       )}
     </div>

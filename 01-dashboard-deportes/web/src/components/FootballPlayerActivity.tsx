@@ -4,17 +4,31 @@ import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";
 import type { FootballActivity } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
-import { FootballShotMap } from "./FootballShotMap";
+import { clubColor } from "@/lib/club-colors";
+import logos from "@/lib/team-logos.json";
+import { FootballShotMap, type MappedShot } from "./FootballShotMap";
+import { LowerThird } from "./LowerThird";
+import { shotRival } from "./MatchCentre";
+const crests = logos.football as Record<string, { src: string }>;
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 3);
 const control =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
 export function FootballPlayerActivity({
   activity,
   name,
   base,
+  team = null,
 }: {
   activity: FootballActivity[];
   name: string;
   base: string;
+  // Club del jugador para el rótulo bajo el mapa (escudo y franja).
+  team?: { name: string; localId: number | null } | null;
 }) {
   const [limit, setLimit] = useState("5"),
     [match, setMatch] = useState("");
@@ -23,15 +37,24 @@ export function FootballPlayerActivity({
   );
   const recent = limit === "all" ? activity : activity.slice(0, Number(limit));
   const selected = recent.filter((r) => !match || String(r.matchId) === match);
-  const shots = selected.flatMap((r) =>
-    r.shots.map((s) => ({
-      ...s,
-      playerName: name,
-      matchHref: `${base}/partido/${r.matchId}`,
-      matchId: r.matchId,
-      matchLabel: `${r.home} · ${r.away} (${r.date.slice(0, 10)})`,
-    })),
+  // Los autogoles no son tiros del jugador: fuera del mapa. El lado del tiro
+  // (s.home) dice si su equipo jugaba en casa y, por tanto, quién era el rival.
+  const shots: MappedShot[] = selected.flatMap((r) =>
+    r.shots
+      .filter((s) => !s.ownGoal)
+      .map((s) => ({
+        ...s,
+        playerName: name,
+        matchHref: `${base}/partido/${r.matchId}`,
+        matchId: r.matchId,
+        matchLabel: `${r.home} – ${r.away} (${r.date.slice(0, 10)})`,
+        ...shotRival(s, r),
+      })),
   );
+  // Rótulo: cifras de los tiros que muestra el mapa (partidos elegidos arriba).
+  const goals = shots.filter((s) => s.outcome === "goal").length,
+    xg = shots.reduce((a, s) => a + (s.xg ?? 0), 0),
+    hasXg = shots.some((s) => s.xg !== null);
   const chart = [...selected].reverse(),
     max = Math.max(
       10,
@@ -53,7 +76,6 @@ export function FootballPlayerActivity({
   return (
     <section id="ficha-actividad" className="mb-8">
       <div className="mb-4">
-        <p className="eyebrow">Acciones con balón</p>
         <h2 className="display text-2xl font-bold">Tiros y pases</h2>
         <p className="mt-2 text-sm text-muted">
           Explora partidos jugados de esta temporada. Estos filtros afectan a
@@ -86,7 +108,7 @@ export function FootballPlayerActivity({
             <option value="">Todos los seleccionados</option>
             {recent.map((r) => (
               <option key={r.matchId} value={r.matchId}>
-                {r.date.slice(0, 10)} · {r.home} – {r.away}
+                {r.date.slice(0, 10)}, {r.home} – {r.away}
               </option>
             ))}
           </select>
@@ -97,6 +119,21 @@ export function FootballPlayerActivity({
         shots={shots}
         coverage={`${selected.filter((r) => r.shotCoverage).length}/${selected.length} partidos con mapa de tiros del proveedor (puede ser parcial).`}
       />
+      <div className="mt-4">
+        <LowerThird
+          crest={team?.localId ? (crests[String(team.localId)]?.src ?? null) : null}
+          tla={team ? initials(team.name) : null}
+          title={team ? `${name}, ${team.name}` : name}
+          color={
+            team ? clubColor("football", { id: team.localId, name: team.name }) : null
+          }
+          figures={[
+            { label: "Tiros", value: String(shots.length) },
+            { label: "Goles", value: String(goals) },
+            { label: "xG", value: fmt(hasXg ? xg : null, 2) },
+          ]}
+        />
+      </div>
       <div
         ref={chartRef}
         className="analysis-panel mt-6 rounded-panel border border-border p-4 sm:p-5"
@@ -104,7 +141,7 @@ export function FootballPlayerActivity({
         <h3 className="text-lg font-semibold">Pases por partido</h3>
         <p className="mt-2 text-sm text-muted">
           {fmt(total ? (100 * complete) / total : null, 1)}% de precisión
-          conjunta · {covered.length}/{selected.length} partidos con ambos
+          conjunta en {covered.length} de {selected.length} partidos con ambos
           contadores. Calculada como completados / intentados de esos partidos.
         </p>
         {chart.length > 0 ? (
@@ -145,7 +182,7 @@ export function FootballPlayerActivity({
                   key={r.matchId}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} · ${r.away}`}
+                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} – ${r.away}`}
                   onClick={() => setMatch(String(r.matchId))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -205,7 +242,7 @@ export function FootballPlayerActivity({
         )}
         <p className="text-xs text-subtle">
           Pulsa una barra para filtrar los dos gráficos por ese partido. Barra
-          clara: intentados · Verde: completados · ?: sin dato. Eje vertical:
+          ancha y clara: intentados. Barra estrecha de color: completados. ?: sin dato. Eje vertical:
           número de pases. No son trayectorias: el proveedor no facilita origen
           y destino de cada pase. Los contadores dependen de la cobertura de la
           fuente.
@@ -232,7 +269,7 @@ export function FootballPlayerActivity({
                       className="text-accent hover:underline"
                       href={`${base}/partido/${r.matchId}`}
                     >
-                      {r.home} · {r.away}
+                      {r.home} – {r.away}
                     </Link>
                     <span className="block text-xs font-normal text-subtle">
                       {r.date.slice(0, 10)}

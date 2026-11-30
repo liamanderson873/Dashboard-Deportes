@@ -6,6 +6,7 @@ import {
   isPlayed,
   kickoffLabel,
   parseMatchday,
+  plateStatus,
   statusLabel,
   type MatchRow,
   type TeamRef,
@@ -65,6 +66,13 @@ describe("matches", () => {
     expect(statusLabel("AWARDED")).toBe("Resuelto en los despachos");
     expect(statusLabel("FINISHED")).toBeNull();
     expect(statusLabel("WEIRD")).toBe("WEIRD");
+  });
+
+  test("test_plate_status_skips_scheduled_matches", () => {
+    expect(plateStatus("SCHEDULED")).toBeNull();
+    expect(plateStatus("TIMED")).toBeNull();
+    expect(plateStatus("FINISHED")).toBeNull();
+    expect(plateStatus("POSTPONED")).toBe("Aplazado");
   });
 
   test("test_format_match_date_and_time_use_madrid_time", () => {

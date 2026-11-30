@@ -40,6 +40,6 @@ export function EmptyState({
 
 /** Button-like link or button styles shared by the state panels. */
 export const ACTION_PRIMARY =
-  "inline-flex min-h-11 items-center rounded-control bg-accent px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-fg";
+  "inline-flex min-h-11 items-center rounded-control bg-accent px-5 text-sm font-semibold text-on-accent transition-colors duration-150 hover:bg-fg";
 export const ACTION_SECONDARY =
   "inline-flex min-h-11 items-center rounded-control border border-border-strong bg-card px-5 text-sm font-semibold text-fg transition-colors duration-150 hover:bg-surface-2";

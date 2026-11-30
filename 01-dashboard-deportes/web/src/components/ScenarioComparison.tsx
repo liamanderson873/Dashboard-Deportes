@@ -36,9 +36,9 @@ export function ScenarioComparison({
           </h3>
         </div>
         <p className="max-w-xs text-xs text-subtle">
-          {mode === "cup" ? "Campeón NBA Cup" : "Campeón NBA"} ·{" "}
-          {selected.length} equipos mostrados. Barra: resultado calculado ·
-          Marca: escenario inicial.
+          {mode === "cup" ? "Campeón NBA Cup" : "Campeón NBA"}, con{" "}
+          {selected.length} equipos mostrados. La barra es el resultado
+          calculado y la marca, el escenario inicial.
         </p>
       </div>
       <ol className="space-y-5">
@@ -48,9 +48,9 @@ export function ScenarioComparison({
             t = teams.find((t) => t.id === r.teamId);
           return (
             <li key={r.teamId}>
-              <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 text-sm">
                 <Link
-                  className="font-semibold hover:underline"
+                  className="inline-flex min-h-11 items-center font-semibold hover:underline"
                   href={`/nba/${season}/equipo/${r.teamId}`}
                 >
                   {t?.name ?? `Equipo ${r.teamId}`}

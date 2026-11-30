@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { FootballShotMap } from "./FootballShotMap";
+import { FootballShotMap, sideOf, type Side } from "./FootballShotMap";
 import { FootballMatchStats } from "./FootballMatchStats";
 import { ProfileNav } from "./ProfileNav";
-import { footballShots } from "@/lib/football-events";
+import { footballShots, type FootballShot } from "@/lib/football-events";
 import { fmt, pe } from "@/lib/players-es";
 import type { PlayerData, PlayerMatch } from "@/lib/player-analytics";
 import type { MatchEnrichment } from "@/lib/queries/players";
@@ -14,24 +14,37 @@ const bag = (v: unknown): Bag =>
 const list = (v: unknown): Bag[] => (Array.isArray(v) ? v.map(bag) : []);
 const control =
   "min-h-11 rounded-control border border-border-strong bg-card px-3 text-sm";
+/**
+ * Rival and venue for the replay card, seen from the team the shot counted
+ * for. In the provider data `home` of an own goal is already the benefiting
+ * side, so the same rule names the team that conceded it as the rival, the
+ * same side the map colours the mark with (sideOf).
+ */
+export function shotRival(
+  s: Pick<FootballShot, "home">,
+  match: Pick<PlayerMatch, "home" | "away">,
+): { rival: string; venue: "Casa" | "Fuera" } {
+  return s.home
+    ? { rival: match.away, venue: "Casa" }
+    : { rival: match.home, venue: "Fuera" };
+}
 export function MatchCentre({
   match,
   data,
   enrichment,
   base,
+  sides,
 }: {
   match: PlayerMatch;
   data: PlayerData;
   enrichment: MatchEnrichment;
   base: string;
+  sides: { home: Side; away: Side };
 }) {
-  const [side, setSide] = useState(""),
-    [player, setPlayer] = useState("");
+  const [player, setPlayer] = useState("");
   const allShots = footballShots(enrichment.stats.shotmap);
   const shots = allShots.filter(
-    (s) =>
-      (!side || (side === "home" ? s.home : !s.home)) &&
-      (!player || s.playerId === Number(player)),
+    (s) => !player || s.playerId === Number(player),
   );
   const ids = [
     ...new Set(
@@ -62,36 +75,26 @@ export function MatchCentre({
     );
   return (
     <>
-      <section className="mb-8 rounded-panel border border-border bg-card p-5 text-center">
-        <p className="mono text-xs text-subtle">
+      <p className="num mb-6 flex flex-wrap gap-x-5 gap-y-1 text-xs text-subtle">
+        <span>
           {new Date(match.date).toLocaleString("es-ES", {
             timeZone: "Europe/Madrid",
+            dateStyle: "long",
+            timeStyle: "short",
           })}
-        </p>
-        <div className="my-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <h2 className="display break-words text-xl font-bold sm:text-3xl">
-            {match.home}
-          </h2>
-          <p className="score whitespace-nowrap text-4xl sm:text-6xl">
-            {match.homeGoals ?? "—"}–{match.awayGoals ?? "—"}
-          </p>
-          <h2 className="display break-words text-xl font-bold sm:text-3xl">
-            {match.away}
-          </h2>
-        </div>
-        <p className="text-sm text-muted">
-          {match.status === "finished" ? "Finalizado" : pe.notPlayed} ·{" "}
-          {pe.source}
-        </p>
+        </span>
+        <span>{pe.source}</span>
         {match.imported && (
-          <p className="mt-2 text-xs text-subtle">
+          <span>
             {pe.updated}:{" "}
             {new Date(match.imported).toLocaleString("es-ES", {
               timeZone: "Europe/Madrid",
+              dateStyle: "long",
+              timeStyle: "short",
             })}
-          </p>
+          </span>
         )}
-      </section>
+      </p>
       <ProfileNav
         sections={[
           { label: "Comparativa", href: "#ficha-comparativa" },
@@ -109,25 +112,11 @@ export function MatchCentre({
         stats={enrichment.stats}
         home={match.home}
         away={match.away}
+        colors={{ home: sides.home.color, away: sides.away.color }}
       />
       <section id="ficha-tiros" className="mb-8">
         <h2 className="display mb-4 text-2xl font-bold">Mapa de tiros</h2>
         <div className="mb-3 flex flex-wrap gap-3">
-          <label className="flex flex-col gap-1 text-sm">
-            Equipo
-            <select
-              className={control}
-              value={side}
-              onChange={(e) => {
-                setSide(e.target.value);
-                setPlayer("");
-              }}
-            >
-              <option value="">Todos los equipos</option>
-              <option value="home">{match.home}</option>
-              <option value="away">{match.away}</option>
-            </select>
-          </label>
           <label className="flex max-w-full flex-col gap-1 text-sm">
             Jugador
             <select
@@ -137,15 +126,6 @@ export function MatchCentre({
             >
               <option value="">Todos los jugadores</option>
               {ids
-                .filter(
-                  (id) =>
-                    !side ||
-                    allShots.some(
-                      (s) =>
-                        s.playerId === id &&
-                        (side === "home" ? s.home : !s.home),
-                    ),
-                )
                 .map((id) => (
                   <option key={id} value={id}>
                     {playerName(id)}
@@ -158,11 +138,23 @@ export function MatchCentre({
           shots={shots.map((s) => ({
             ...s,
             matchId: match.id,
-            matchLabel: `${match.home} · ${match.away}`,
+            matchLabel: `${match.home} – ${match.away}`,
             playerName: playerName(s.playerId),
             playerHref: data.players.some(p=>p.id===s.playerId)?`${base}/jugador/${s.playerId}`:undefined,
             matchHref: `${base}/partido/${match.id}`,
+            ...shotRival(s, match),
           }))}
+          sides={sides}
+          onSideChange={(side) => {
+            if (
+              side &&
+              player &&
+              !allShots.some(
+                (s) => s.playerId === Number(player) && sideOf(s) === side,
+              )
+            )
+              setPlayer("");
+          }}
           coverage={
             allShots.length
               ? "Mapa disponible del proveedor; la cobertura puede ser parcial."
@@ -188,7 +180,7 @@ export function MatchCentre({
                 className="rounded-panel border border-border bg-card p-4"
               >
                 <h3 className="mb-3 font-bold">
-                  {side === "home" ? match.home : match.away} ·{" "}
+                  {side === "home" ? match.home : match.away},{" "}
                   {String(lineup.formation ?? "—")}
                 </h3>
                 <ul className="space-y-2">
@@ -243,8 +235,8 @@ export function MatchCentre({
                     {i.type === "substitution"
                       ? `Cambio: ${i.player_out ?? playerName(i.player_out_id)} → ${i.player_in ?? playerName(i.player_in_id)}`
                       : i.type === "goal"
-                        ? `Gol · ${i.player ?? playerName(i.player_id)}`
-                        : `${i.card_type === "red" ? "Roja" : i.card_type === "yellowRed" ? "Segunda amarilla" : "Amarilla"} · ${i.player ?? playerName(i.player_id)}`}
+                        ? `Gol de ${i.player ?? playerName(i.player_id)}`
+                        : `${i.card_type === "red" ? "Roja" : i.card_type === "yellowRed" ? "Segunda amarilla" : "Amarilla"} para ${i.player ?? playerName(i.player_id)}`}
                   </span>
                 </li>
               ))}

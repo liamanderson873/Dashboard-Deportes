@@ -29,7 +29,7 @@ export function SeasonNav({
               <Destination
                 href={hrefFor ? hrefFor(s) : sectionHref(slug, s, section)}
                 aria-current={isActive ? "page" : undefined}
-                className={`num inline-flex h-10 items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
+                className={`num inline-flex h-11 items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
                   isActive
                     ? "bg-accent-soft text-accent"
                     : "text-muted hover:bg-surface-2 hover:text-fg"

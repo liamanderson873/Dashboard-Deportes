@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LeagueContext } from "@/lib/league-context";
 import type { SectionId } from "@/lib/sections";
 import { LeagueNav } from "./LeagueNav";
@@ -20,6 +21,7 @@ export function LeagueHeader({
   title,
   subtitle,
   seasonNav,
+  bug,
 }: {
   context: LeagueContext;
   section: SectionId | null;
@@ -27,6 +29,8 @@ export function LeagueHeader({
   subtitle: string;
   /** Overrides the season links (the team page keeps the same team). */
   seasonNav?: { seasons: number[]; hrefFor: (season: number) => string };
+  /** Score bug shown in place of the visible title; the h1 stays for screen readers. */
+  bug?: ReactNode;
 }) {
   const { competition, season, seasons, seasonsByCompetition } = context;
   const navSection = section ?? "clasificacion";
@@ -46,13 +50,17 @@ export function LeagueHeader({
       >
         <SportScene sport="football" />
         <div className="relative min-w-0">
-          <p className="sport-kicker">
-            <span className="sport-kicker-line" /> Fútbol · {competition.name}
-          </p>
-          <h1 className="display break-words text-[2.25rem] font-extrabold tracking-[-0.02em] text-on-ink md:text-[2.75rem] lg:text-5xl">
+          <h1
+            className={
+              bug
+                ? "sr-only"
+                : "display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl"
+            }
+          >
             {title ?? competition.name}
           </h1>
-          <p className="num mt-2 text-[0.9375rem] text-on-ink-muted">
+          {bug}
+          <p className="num mt-2 text-[0.9375rem] text-muted">
             {subtitle}
           </p>
         </div>
@@ -70,7 +78,7 @@ export function LeagueHeader({
         <PageTrail
           base={`/${competition.slug}/${season}`}
           sport="Fútbol"
-          league={`${competition.name} · ${season}-${String(season + 1).slice(-2)}`}
+          league={`${competition.name} ${season}-${String(season + 1).slice(-2)}`}
           title={title ?? competition.name}
           section={es.sections[navSection]}
           sectionPath={sectionHref(

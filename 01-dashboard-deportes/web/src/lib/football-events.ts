@@ -21,6 +21,9 @@ export type FootballShot = {
   xg: number | null;
   estimated: boolean | null;
   body: string | null;
+  gm: { y: number; z: number } | null;
+  block: { x: number; y: number } | null;
+  situation: string | null;
 };
 export function footballShots(raw: unknown): FootballShot[] {
   if (!Array.isArray(raw)) return [];
@@ -43,7 +46,13 @@ export function footballShots(raw: unknown): FootballShot[] {
     const xg = finite(s.xg),
       id = count(s.player_id),
       min = count(s.min),
-      added = count(s.added);
+      added = count(s.added),
+      gmPos = object(s.gm),
+      gmY = finite(gmPos.y),
+      gmZ = finite(gmPos.z),
+      blockPos = object(s.block),
+      blockX = finite(blockPos.x),
+      blockY = finite(blockPos.y);
     return [
       {
         key: String(index),
@@ -53,10 +62,17 @@ export function footballShots(raw: unknown): FootballShot[] {
         home: s.home,
         minute: min === null ? "—" : `${min}${added ? `+${added}` : ""}`,
         outcome: typeof s.type === "string" ? s.type : "unknown",
-        ownGoal: s.sit === "own-goal",
+        // El proveedor marca los autogoles con gtype "own"; `home` y las coordenadas ya son las del equipo que marca.
+        ownGoal: s.sit === "own-goal" || s.gtype === "own",
         xg: xg !== null && xg >= 0 && xg <= 1 ? xg : null,
         estimated: typeof s.xg_estimated === "boolean" ? s.xg_estimated : null,
         body: typeof s.body === "string" ? s.body : null,
+        gm: gmY !== null && gmZ !== null ? { y: gmY, z: gmZ } : null,
+        block:
+          blockX !== null && blockY !== null
+            ? { x: blockX, y: blockY }
+            : null,
+        situation: typeof s.sit === "string" ? s.sit : null,
       },
     ];
   });

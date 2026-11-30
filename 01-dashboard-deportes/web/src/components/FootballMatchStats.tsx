@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { teamStat, teamXgLabel, type MatchPeriod } from "@/lib/football-events";
 import { fmt } from "@/lib/players-es";
+import { clubStripeVars } from "@/lib/club-colors";
 const metrics = [
   ["ball_possession", "Posesión", "%"],
   ["total_shots", "Tiros", ""],
@@ -17,17 +18,19 @@ export function FootballMatchStats({
   stats,
   home,
   away,
+  colors,
 }: {
   stats: Record<string, unknown>;
   home: string;
   away: string;
+  /** Club colours of each side (null when unknown); they fill the bars. */
+  colors: { home: string | null; away: string | null };
 }) {
   const [period, setPeriod] = useState<MatchPeriod>("all");
   return (
     <section id="ficha-comparativa" className="mb-8">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">El partido en cifras</p>
           <h2 className="display text-2xl font-bold">Comparativa de equipos</h2>
         </div>
         <label className="flex flex-col gap-1 text-sm">
@@ -72,18 +75,24 @@ export function FootballMatchStats({
                     className="mt-2 flex h-1.5 gap-1 overflow-hidden rounded-full"
                   >
                     <span
-                      className="bg-accent"
-                      style={{ width: `${(100 * h) / sum}%` }}
+                      className="club-bar"
+                      style={{
+                        ...clubStripeVars(colors.home),
+                        width: `${(100 * h) / sum}%`,
+                      }}
                     />
                     <span
-                      className="bg-loss"
-                      style={{ width: `${(100 * a) / sum}%` }}
+                      className="club-bar"
+                      style={{
+                        ...clubStripeVars(colors.away),
+                        width: `${(100 * a) / sum}%`,
+                      }}
                     />
                   </div>
                 )}
                 {key === "xg" && (
                   <p className="mt-1 text-center text-xs text-subtle">
-                    Local: {teamXgLabel(stats, period, "home")} · Visitante:{" "}
+                    Local: {teamXgLabel(stats, period, "home")}. Visitante:{" "}
                     {teamXgLabel(stats, period, "away")}
                   </p>
                 )}

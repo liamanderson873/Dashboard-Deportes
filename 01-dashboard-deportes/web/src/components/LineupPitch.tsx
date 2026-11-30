@@ -109,7 +109,7 @@ export function LineupPitch({
           tabIndex={-1}
           className="display mb-3 scroll-mt-28 text-2xl font-bold"
         >
-          Plaza {active + 1} · {positionLabel(SLOTS[active])}
+          Plaza {active + 1}: {positionLabel(SLOTS[active])}
         </h3>
         <p className="mb-5 text-sm leading-relaxed text-muted">
           Selecciona una plaza del campo y busca un nombre. Cada jugador ocupa

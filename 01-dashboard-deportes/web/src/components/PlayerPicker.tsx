@@ -150,11 +150,11 @@ export function PlayerPicker({
               >
                 <span className="block font-semibold">{player.name}</span>
                 <span className="block text-xs text-muted">
-                  {formatPosition(player.position)} ·{" "}
+                  {formatPosition(player.position)},{" "}
                   {player.teamIds
                     .map((id) => teams.find((team) => team.id === id)?.name)
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(" y ")}
                 </span>
               </li>
             ))}

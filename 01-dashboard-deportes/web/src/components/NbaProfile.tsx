@@ -22,6 +22,7 @@ import { NbaCoverage, NbaHeader } from "./NbaHeader";
 import { NbaGameCards, NbaPlayersTable, NbaStar } from "./NbaWorkbench";
 import { NbaTeamLogo } from "./TeamCrest";
 import { NbaShotMap } from "./NbaShotMap";
+import { clubColor } from "@/lib/club-colors";
 
 function StatTiles({ metrics, keys }: { metrics: NbaMetrics; keys: string[] }) {
   const cards = (selected: string[]) =>
@@ -39,7 +40,7 @@ function StatTiles({ metrics, keys }: { metrics: NbaMetrics; keys: string[] }) {
       {keys.length > 4 && (
         <details className="mt-2">
           <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-accent">
-            Más estadísticas · {keys.length - 4} métricas avanzadas +
+            Más estadísticas: {keys.length - 4} métricas avanzadas +
           </summary>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {cards(keys.slice(4))}
@@ -106,7 +107,7 @@ export async function NbaProfile({
         title={title}
         subtitle={
           kind === "player" && player
-            ? `${name(player.teamId)} · ${player.position ?? "Posición no disponible"} · ${nbaValue(player.metrics, "age")} años`
+            ? `${name(player.teamId)}${player.position ? `, posición ${player.position}` : ""}, ${nbaValue(player.metrics, "age")} años`
             : undefined
         }
         actions={
@@ -256,7 +257,7 @@ export async function NbaProfile({
                       <th scope="row" className="min-w-52 p-3">
                         <Link
                           href={`${base}/partido/${l.gameId}`}
-                          className="font-medium text-accent hover:underline"
+                          className="inline-flex min-h-11 items-center font-medium text-accent hover:underline"
                         >
                           {g
                             ? `${name(g.awayId)} @ ${name(g.homeId)}`
@@ -296,8 +297,8 @@ export async function NbaProfile({
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">
-              Conferencia {team.conference} · {team.metrics.w ?? "—"} victorias
-              · {team.metrics.l ?? "—"} derrotas
+              Conferencia {team.conference}, {team.metrics.w ?? "—"} victorias
+              y {team.metrics.l ?? "—"} derrotas
             </p>
             <NbaStar id={team.id} name={team.name} kind="teams" />
           </div>
@@ -342,10 +343,10 @@ export async function NbaProfile({
             className="rounded-panel bg-ink p-5 text-on-ink sm:p-8"
           >
             <p className="mono mb-6 text-xs text-on-ink-muted">
-              {nbaDate(game.date)} ·{" "}
+              {nbaDate(game.date)},{" "}
               {game.status === "finished"
-                ? "Final"
-                : "Programado; hora no disponible"}
+                ? "partido terminado"
+                : "programado, hora no disponible"}
             </p>
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-7">
               <Link
@@ -426,7 +427,7 @@ export async function NbaProfile({
                             >
                               <th scope="row" className="min-w-40 p-3">
                                 <Link
-                                  className="font-semibold text-accent hover:underline"
+                                  className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
                                   href={`${base}/jugador/${l.playerId}`}
                                 >
                                   {data.players.find((p) => p.id === l.playerId)
@@ -462,6 +463,9 @@ export async function NbaProfile({
       </div>
       <div id="ficha-tiros">
         <NbaShotMap
+          color={clubColor("nba", {
+            id: kind === "team" ? team?.id : kind === "player" ? player?.teamId : null,
+          })}
           players={data.players}
           season={season}
           shots={shotData.shots}

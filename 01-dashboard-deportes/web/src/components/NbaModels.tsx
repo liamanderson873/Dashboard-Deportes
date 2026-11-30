@@ -12,7 +12,7 @@ import {
 function Calibration({ evaluation }: { evaluation: Evaluation }) {
   return (
     <details className="mt-4 rounded-control border border-border p-3">
-      <summary className="cursor-pointer text-sm font-semibold">
+      <summary className="cursor-pointer py-3 text-sm font-semibold">
         Ver calibración: probabilidad estimada frente a frecuencia real
       </summary>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -44,10 +44,9 @@ function Calibration({ evaluation }: { evaluation: Evaluation }) {
               r="3"
               fill="var(--accent)"
             >
-              <title>
-                {nbaFormat(b.predicted * 100)}% estimado;{" "}
-                {nbaFormat(b.observed * 100)}% observado; n={b.n}
-              </title>
+              {/* One string child: React treats <title> as metadata and
+                  mismatches on hydration when it holds several text nodes. */}
+              <title>{`${nbaFormat(b.predicted * 100)}% estimado; ${nbaFormat(b.observed * 100)}% observado; n=${b.n}`}</title>
             </circle>
           ))}
           <text x="35" y="250" fontSize="11" fill="var(--muted)">
@@ -121,7 +120,7 @@ function ModelReport({
   ].filter(([, score]) => !!score) as [string, Evaluation][];
   return (
     <div className="rounded-panel border border-border bg-card p-5 sm:p-6">
-      <p className="eyebrow mb-2">Evaluación fuera de muestra · {season}</p>
+      <p className="eyebrow mb-2">Evaluación fuera de muestra, temporada {season}</p>
       <h2 className="display text-2xl font-bold">{title}</h2>
       <p className="mt-3 text-sm leading-relaxed text-muted">
         {typeof meta.method === "string"
@@ -176,11 +175,11 @@ function ModelReport({
       <Calibration evaluation={test} />
       {meta.features && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-sm font-semibold">
+          <summary className="cursor-pointer py-3 text-sm font-semibold">
             Variables y temporadas
           </summary>
           <p className="mt-2 break-words text-xs leading-relaxed text-subtle">
-            {meta.features.join(" · ")}
+            {meta.features.join(", ")}
           </p>
           <p className="mt-2 text-xs text-subtle">
             Temporadas del reajuste:{" "}

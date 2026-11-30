@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import type { PlayerData } from "@/lib/player-analytics";
 import { isLiveMatch, matchViews } from "@/lib/player-browsing";
+import { clubColor, matchStripeVars } from "@/lib/club-colors";
 import { FootballTeamLogo } from "./TeamCrest";
+import { ScorePill } from "./ScorePill";
 import { pe } from "@/lib/players-es";
 
 export function MatchCards({
@@ -35,15 +37,23 @@ export function MatchCards({
       size={size}
     />
   );
+  const colorOf = (id: number, name: string) => {
+    const team = data.teams.find((t) => t.id === id);
+    return clubColor("football", { id: team?.localId, name: team?.name ?? name });
+  };
   return (
     <section className="my-6">
       {next && (
         <Link
           href={`${base}/partido/${next.id}`}
-          className="mb-6 grid gap-5 rounded-panel bg-ink p-5 text-on-ink transition-shadow hover:ring-2 hover:ring-accent sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
+          className="next-match mb-6 grid gap-5 bg-ink p-5 text-on-ink sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
+          style={matchStripeVars(
+            colorOf(next.homeId, next.home),
+            colorOf(next.awayId, next.away),
+          )}
         >
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-on-ink-muted">
+            <p className="mb-3 text-sm font-semibold text-on-ink-muted">
               {isLiveMatch(next) ? pe.liveMatch : pe.nextMatch}
             </p>
             <p className="display text-2xl font-bold sm:text-3xl">
@@ -59,7 +69,7 @@ export function MatchCards({
                 {next.away}
               </span>
             </p>
-            <p className="mono mt-3 text-xs text-on-ink-muted">
+            <p className="num mt-3 text-sm text-on-ink-muted">
               {new Date(next.date).toLocaleString("es-ES", {
                 timeZone: "Europe/Madrid",
                 weekday: "long",
@@ -71,7 +81,7 @@ export function MatchCards({
             </p>
           </div>
           <span className="inline-flex min-h-11 items-center gap-3 text-sm font-semibold">
-            Ver partido <span aria-hidden="true">↗</span>
+            Ver partido
           </span>
         </Link>
       )}
@@ -110,70 +120,75 @@ export function MatchCards({
           {view === "upcoming" ? pe.noUpcoming : pe.noMatches}
         </p>
       ) : (
-        <ul className="grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
-          {matches.slice(0, limit).map((match, index) => (
-            <li key={match.id}>
-              <Link
-                className="match-card block h-full rounded-panel border border-border bg-card p-5 transition-colors hover:border-accent hover:bg-accent-soft/30"
-                href={`${base}/partido/${match.id}`}
-              >
-                {view === "upcoming" && index === 0 && (
-                  <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-accent">
-                    {isLiveMatch(match) ? pe.liveMatch : pe.nextMatch}
+        <ul className="m-0 grid list-none gap-1.5 p-0 lg:grid-cols-2 lg:gap-x-2">
+          {matches.slice(0, limit).map((match) => {
+            const played =
+              match.homeGoals !== null && match.awayGoals !== null;
+            const status =
+              match.status === "finished"
+                ? null
+                : isLiveMatch(match)
+                  ? pe.liveMatch
+                  : match.status === "postponed"
+                    ? pe.postponedMatch
+                    : ["cancelled", "canceled"].includes(match.status)
+                      ? pe.cancelledMatch
+                      : // A future kick-off already reads as pending.
+                        Date.parse(match.date) < Date.parse(now)
+                        ? pe.notPlayed
+                        : null;
+            return (
+              <li key={match.id}>
+                <Link
+                  className="rotulo match-rotulo block"
+                  style={matchStripeVars(
+                    colorOf(match.homeId, match.home),
+                    colorOf(match.awayId, match.away),
+                  )}
+                  href={`${base}/partido/${match.id}`}
+                >
+                  <span className="flex justify-between gap-3 pt-1 text-xs text-muted">
+                    <span className="num">
+                      {new Date(match.date).toLocaleDateString("es-ES", {
+                        timeZone: "Europe/Madrid",
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                    {status ? <span>{status}</span> : null}
                   </span>
-                )}
-                <span className="mono text-xs text-subtle">
-                  {new Date(match.date).toLocaleString("es-ES", {
-                    timeZone: "Europe/Madrid",
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-                <span className="my-3 flex flex-col gap-2">
-                  {[
-                    {
-                      id: match.homeId,
-                      name: match.home,
-                      goals: match.homeGoals,
-                    },
-                    {
-                      id: match.awayId,
-                      name: match.away,
-                      goals: match.awayGoals,
-                    },
-                  ].map((team) => (
-                    <span
-                      key={team.id}
-                      className="flex items-center gap-3 font-semibold"
-                    >
-                      {logo(team.id, team.name)}
-                      <span className="min-w-0 flex-1 break-words">
-                        {team.name}
-                      </span>
-                      <span className="score shrink-0 text-2xl">
-                        {team.goals ?? "—"}
+                  <span className="match-rotulo-line min-h-11 font-semibold">
+                    <span className="flex min-w-0 items-center justify-end gap-2 text-right">
+                      <span className="min-w-0 hyphens-auto leading-tight">{match.home}</span>
+                      <span className="hidden shrink-0 sm:inline-flex">
+                        {logo(match.homeId, match.home, 28)}
                       </span>
                     </span>
-                  ))}
-                </span>
-                <span className="text-xs text-accent">
-                  {match.status === "finished"
-                    ? pe.openMatch
-                    : isLiveMatch(match)
-                      ? pe.liveMatch
-                      : match.status === "postponed"
-                        ? pe.postponedMatch
-                        : ["cancelled", "canceled"].includes(match.status)
-                          ? pe.cancelledMatch
-                          : pe.notPlayed}{" "}
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
+                    {played ? (
+                      <ScorePill>
+                        {match.homeGoals}–{match.awayGoals}
+                      </ScorePill>
+                    ) : (
+                      <ScorePill pending>
+                        {new Date(match.date).toLocaleTimeString("es-ES", {
+                          timeZone: "Europe/Madrid",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </ScorePill>
+                    )}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="hidden shrink-0 sm:inline-flex">
+                        {logo(match.awayId, match.away, 28)}
+                      </span>
+                      <span className="min-w-0 hyphens-auto leading-tight">{match.away}</span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
       {matches.length > limit && (

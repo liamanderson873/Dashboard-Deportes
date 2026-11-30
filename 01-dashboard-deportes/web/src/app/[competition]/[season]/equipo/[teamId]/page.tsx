@@ -22,6 +22,7 @@ import {
   type TeamSeasonRow,
 } from "@/components/TeamSeasonsTable";
 import type { Series } from "@/lib/chart";
+import { clubColor, clubVars } from "@/lib/club-colors";
 import { formatSeason } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
 import { es } from "@/lib/es";
@@ -159,8 +160,10 @@ export default async function TeamPage({ params }: Props) {
     },
   );
 
+  const club = clubColor("football", { id: teamId, name: profile.name });
+
   return (
-    <>
+    <div className="club-scope" style={clubVars(club)}>
       <LeagueHeader
         context={context}
         section={null}
@@ -214,14 +217,12 @@ export default async function TeamPage({ params }: Props) {
       </PanelSection>
 
       <PanelSection title={evo.title}>
-        <div className="rounded-panel border border-border bg-card p-3 sm:p-4">
-          <LineChart
-            series={chartSeries}
-            ariaLabel={evo.chartLabel(profile.name)}
-            xLabel={evo.xLabel}
-            yLabel={evo.yLabel}
-          />
-        </div>
+        <LineChart
+          series={chartSeries}
+          ariaLabel={evo.chartLabel(profile.name)}
+          xLabel={evo.xLabel}
+          yLabel={evo.yLabel}
+        />
         <TeamSeasonsTable rows={seasonRows} />
       </PanelSection>
 
@@ -277,6 +278,6 @@ export default async function TeamPage({ params }: Props) {
           matches={matches}
         />
       </PanelSection>
-    </>
+    </div>
   );
 }

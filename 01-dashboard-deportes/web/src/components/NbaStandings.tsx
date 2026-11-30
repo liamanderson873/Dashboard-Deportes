@@ -3,8 +3,31 @@
 import Link from "next/link";
 import { useState } from "react";
 import { type NbaData, nbaFormat, nbaValue } from "@/lib/nba";
+import { clubColor, clubVars } from "@/lib/club-colors";
 import { NbaTeamLogo } from "./TeamCrest";
 import { Badge, button } from "./NbaShared";
+
+const LG = "hidden lg:block";
+const MD = "hidden md:block";
+// 3px mark on the left edge of the position cell: direct access or play-in.
+const ZONE_MARK = {
+  direct: "zone-mark zone-solid",
+  playin: "zone-mark zone-dashed",
+} as const;
+const ZONE_LABEL = { direct: "acceso directo", playin: "play-in" } as const;
+// [text, title, visibility, alignment]
+const HEAD = [
+  ["#", "Posición", "", "text-right"],
+  ["Equipo", "", "", "text-left"],
+  ["PJ", "Partidos jugados", MD, "text-right"],
+  ["V", "Victorias", "", "text-right"],
+  ["D", "Derrotas", "", "text-right"],
+  ["V%", "Porcentaje de victorias", "", "text-right"],
+  ["OffRtg", "Puntos anotados cada 100 posesiones", LG, "text-right"],
+  ["DefRtg", "Puntos recibidos cada 100 posesiones", LG, "text-right"],
+  ["NetRtg", "Diferencia OffRtg menos DefRtg", MD, "text-right"],
+  ["Pace", "Posesiones por 48 minutos", LG, "text-right"],
+] as const;
 
 export function NbaStandings({ data }: { data: NbaData }) {
   const [conference, setConference] = useState("Este");
@@ -23,7 +46,7 @@ export function NbaStandings({ data }: { data: NbaData }) {
           [
             "Líder de conferencia",
             leader?.name ?? "—",
-            `${leader?.metrics.w ?? "—"} victorias · ${leader?.metrics.l ?? "—"} derrotas`,
+            `${leader?.metrics.w ?? "—"} victorias y ${leader?.metrics.l ?? "—"} derrotas`,
           ],
           [
             "Mejor ataque",
@@ -71,74 +94,104 @@ export function NbaStandings({ data }: { data: NbaData }) {
             </button>
           ))}
         </div>
-        <span className="text-xs text-subtle">
-          1–6 acceso directo · 7–10 play-in
+        <span className="inline-flex items-center gap-x-4 text-xs text-muted">
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="zone-chip"><span className="zone-key zone-solid" /></span>
+            1 a 6 acceso directo
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="zone-chip"><span className="zone-key zone-dashed" /></span>
+            7 a 10 play-in
+          </span>
         </span>
       </div>
-      <div className="data-table-shell overflow-x-auto rounded-panel border border-border bg-card">
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">
-            Clasificación NBA, conferencia {conference}
-          </caption>
-          <thead className="bg-surface-2">
-            <tr>
-              {[
-                "#",
-                "Equipo",
-                "PJ",
-                "V",
-                "D",
-                "Victorias%",
-                "OffRtg",
-                "DefRtg",
-                "NetRtg",
-                "Pace",
-              ].map((h) => (
-                <th key={h} scope="col" className="whitespace-nowrap px-3 py-3">
-                  {h}
-                </th>
+      <div className="data-table-shell standings-table rounded-panel">
+        <div role="table" aria-label={`Clasificación NBA, conferencia ${conference}`}>
+          <div role="rowgroup">
+            <div role="row" className="nba-standings-grid standings-head">
+              {HEAD.map(([text, title, show, align]) => (
+                <div
+                  key={text}
+                  role="columnheader"
+                  className={`text-[0.75rem] font-semibold text-muted ${align} ${show}`}
+                >
+                  {title ? (
+                    <abbr title={title} className="no-underline">
+                      {text}
+                    </abbr>
+                  ) : (
+                    text
+                  )}
+                </div>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((team, i) => (
-              <tr
-                key={team.id}
-                className="border-t border-border hover:bg-surface-2/50"
-              >
-                <td className="px-3 py-3">
-                  <span
-                    className={`num inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${i < 6 ? "bg-accent-soft text-accent" : i < 10 ? "bg-surface-2 text-fg" : "text-muted"}`}
+            </div>
+          </div>
+          <div role="rowgroup" className="flex flex-col gap-1.5">
+            {rows.map((team, i) => {
+              const zone = i < 6 ? "direct" : i < 10 ? "playin" : null;
+              return (
+                <div
+                  key={team.id}
+                  style={clubVars(clubColor("nba", { id: team.id, name: team.name }))}
+                >
+                  <div
+                    role="row"
+                    data-zone={zone ?? undefined}
+                    className="rotulo nba-standings-grid standings-row"
                   >
-                    {i + 1}
-                  </span>
-                </td>
-                <th scope="row" className="min-w-56 px-3 py-3">
-                  <Link
-                    href={`/nba/${data.season}/equipo/${team.id}`}
-                    className="flex items-center gap-3 font-semibold hover:text-accent"
-                  >
-                    <Badge team={team} />
-                    {team.name}
-                  </Link>
-                </th>
-                {["gp", "w", "l"].map((k) => (
-                  <td key={k} className="num px-3 py-3">
-                    {nbaValue(team.metrics, k)}
-                  </td>
-                ))}
-                <td className="num px-3 py-3 font-semibold">
-                  {nbaFormat((team.metrics.w_pct ?? 0) * 100)}%
-                </td>
-                {["off_rating", "def_rating", "net_rating", "pace"].map((k) => (
-                  <td key={k} className="num px-3 py-3">
-                    {nbaValue(team.metrics, k)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    <div
+                      role="cell"
+                      className={`num text-right font-medium text-muted ${zone ? ZONE_MARK[zone] : ""}`}
+                    >
+                      {i + 1}
+                      {zone && (
+                        <span className="sr-only"> ({ZONE_LABEL[zone]})</span>
+                      )}
+                    </div>
+                    <div role="cell" className="row-link-cell min-w-0">
+                      <Link
+                        href={`/nba/${data.season}/equipo/${team.id}`}
+                        title={team.name}
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5 font-semibold text-fg">
+                          <Badge team={team} />
+                          <span className="truncate max-sm:sr-only">{team.name}</span>
+                          <span aria-hidden="true" className="mono sm:hidden">
+                            {team.abbreviation}
+                          </span>
+                        </span>
+                      </Link>
+                    </div>
+                    <div role="cell" className={`${MD} num text-right text-muted`}>
+                      {nbaValue(team.metrics, "gp")}
+                    </div>
+                    <div role="cell" className="num text-right text-muted">
+                      {nbaValue(team.metrics, "w")}
+                    </div>
+                    <div role="cell" className="num text-right text-muted">
+                      {nbaValue(team.metrics, "l")}
+                    </div>
+                    <div role="cell" className="num text-right font-semibold text-fg">
+                      {nbaFormat((team.metrics.w_pct ?? 0) * 100)}%
+                    </div>
+                    <div role="cell" className={`${LG} num text-right text-muted`}>
+                      {nbaValue(team.metrics, "off_rating")}
+                    </div>
+                    <div role="cell" className={`${LG} num text-right text-muted`}>
+                      {nbaValue(team.metrics, "def_rating")}
+                    </div>
+                    <div role="cell" className={`${MD} num text-right font-medium text-fg`}>
+                      {nbaValue(team.metrics, "net_rating")}
+                    </div>
+                    <div role="cell" className={`${LG} num text-right text-muted`}>
+                      {nbaValue(team.metrics, "pace")}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-subtle">
         Orden por porcentaje de victorias y NetRtg; los desempates oficiales

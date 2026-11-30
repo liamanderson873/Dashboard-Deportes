@@ -33,7 +33,7 @@ export const es = {
     caption: (league: string, season: string) =>
       `Clasificación de ${league}, temporada ${season}`,
     subtitle: (season: string, played: number) =>
-      `Temporada ${season} · ${played} ${played === 1 ? "partido jugado" : "partidos jugados"}`,
+      `Temporada ${season}, ${played} ${played === 1 ? "partido jugado" : "partidos jugados"}`,
     columns: {
       position: "#",
       team: "Equipo",
@@ -66,14 +66,14 @@ export const es = {
     legendTop: "Zona alta: puestos 1–4",
     legendBottom: "Descenso: últimos 3",
     legendForm:
-      "Forma: últimos 5 partidos, del más antiguo al más reciente (V victoria, E empate, D derrota)",
+      "Forma: últimos 5 partidos, del más antiguo al más reciente (barra alta victoria, media empate, baja derrota)",
   },
 
   results: {
     pageTitle: (league: string, season: string, matchday: number) =>
       `${league} ${season} · Resultados, jornada ${matchday}`,
     subtitle: (season: string, matchday: number) =>
-      `Temporada ${season} · Jornada ${matchday}`,
+      `Temporada ${season}, jornada ${matchday}`,
     subtitleNoMatchday: (season: string) => `Temporada ${season}`,
     matchdayNav: "Jornadas",
     allMatchdays: "Todas las jornadas",
@@ -100,7 +100,7 @@ export const es = {
   scorers: {
     pageTitle: (league: string, season: string) =>
       `${league} ${season} · Goleadores`,
-    subtitle: (season: string) => `Temporada ${season} · Máximos goleadores`,
+    subtitle: (season: string) => `Máximos goleadores, temporada ${season}`,
     defaultCaption: "Máximos goleadores",
     caption: (league: string, season: string) =>
       `Máximos goleadores de ${league}, temporada ${season}`,
@@ -121,7 +121,7 @@ export const es = {
   team: {
     pageTitle: (team: string, league: string, season: string) =>
       `${team} · ${league} ${season}`,
-    subtitle: (league: string, season: string) => `${league} · Temporada ${season}`,
+    subtitle: (league: string, season: string) => `${league}, temporada ${season}`,
     unavailable: "No disponible",
     profile: {
       venue: "Estadio",
@@ -215,7 +215,7 @@ export const es = {
   compare: {
     pageTitle: (league: string, season: string) =>
       `${league} ${season} · Comparador`,
-    subtitle: (season: string) => `Temporada ${season} · Comparador de equipos`,
+    subtitle: (season: string) => `Comparador de equipos, temporada ${season}`,
     hint: "Elige dos equipos para compararlos",
     vs: "vs",
     errors: {
@@ -279,6 +279,11 @@ export const es = {
       W: "victoria",
       D: "empate",
       L: "derrota",
+    },
+    bars: {
+      W: "Victoria",
+      D: "Empate",
+      L: "Derrota",
     },
     letters: {
       W: "V",

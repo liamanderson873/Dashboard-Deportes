@@ -10,6 +10,7 @@ import {
   orderedNbaGames,
   nbaToday,
 } from "@/lib/nba";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { Badge, button, control } from "./NbaShared";
 
 export function NbaGameCards({
@@ -109,7 +110,7 @@ export function NbaGameCards({
         </button>
       </div>
       <p role="status" className="mb-4 text-sm text-muted">
-        {games.length} partidos ·{" "}
+        {games.length} partidos.{" "}
         {view === "upcoming"
           ? "El siguiente encuentro aparece primero."
           : view === "results"
@@ -143,7 +144,14 @@ export function NbaGameCards({
                 ].map(([teamObject, points], i) => {
                   const t = teamObject as NbaTeam | undefined;
                   return (
-                    <div key={i} className="my-2 flex items-center gap-3">
+                    <div
+                      key={i}
+                      data-team-line
+                      style={clubStripeVars(
+                        clubColor("nba", { id: t?.id, name: t?.name }),
+                      )}
+                      className="team-line my-2 flex items-center gap-3"
+                    >
                       <Badge team={t} />
                       <span className="min-w-0 flex-1 text-sm font-semibold">
                         {t?.name ?? "Equipo pendiente"}
@@ -156,10 +164,10 @@ export function NbaGameCards({
                 })}
                 <p className="mt-4 border-t border-border pt-3 text-xs text-muted">
                   {game.status === "finished"
-                    ? "Final · Ver estadísticas →"
+                    ? "Final. Ver estadísticas"
                     : prediction
-                      ? `${nbaFormat(prediction.home_win * 100)}% victoria local estimada · Ver previa →`
-                      : "Fecha programada · Ver previa →"}
+                      ? `${nbaFormat(prediction.home_win * 100)}% de victoria local estimada. Ver previa`
+                      : "Fecha programada. Ver previa"}
                 </p>
               </Link>
             </li>
@@ -177,7 +185,7 @@ export function NbaGameCards({
           className={`${button} mt-4`}
           onClick={() => setLimit((n) => n + 12)}
         >
-          Mostrar más partidos · {games.length - limit} restantes
+          Mostrar más partidos ({games.length - limit} restantes)
         </button>
       )}
     </section>

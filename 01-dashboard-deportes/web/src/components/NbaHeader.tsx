@@ -7,7 +7,6 @@ import { NbaTeamLogo } from "./TeamCrest";
 import type { NbaTeam } from "@/lib/nba";
 import { SiteBand } from "./SiteBand";
 import { PageTrail } from "./PageTrail";
-import { ToolNav } from "./ToolNav";
 import { PrimaryNav } from "./PrimaryNav";
 
 export type NbaSection =
@@ -39,7 +38,7 @@ export function NbaHeader({
     <>
       <SiteBand sport="nba">
         <span className="mono inline-flex min-h-11 items-center text-xs text-on-ink-muted">
-          NBA · {nbaSeason(data.season)} · Datos de NBA Stats
+          NBA {nbaSeason(data.season)}, datos de NBA Stats
         </span>
       </SiteBand>
       <header
@@ -56,18 +55,12 @@ export function NbaHeader({
             />
           )}
           <div className="min-w-0">
-            <p className="sport-kicker">
-              <span className="sport-kicker-line" />
-              NBA{" "}
-              {team
-                ? `· ${team.abbreviation} · ${team.conference}`
-                : "· El juego, en perspectiva"}
-            </p>
-            <h1 className="display break-words font-extrabold text-on-ink">
+            <h1 className="display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl">
               {title}
             </h1>
-            <p className="mt-2 text-xs text-on-ink-muted">
-              {subtitle ?? `NBA · Temporada ${nbaSeason(data.season)}`}
+            <p className="num mt-2 text-[0.9375rem] text-muted">
+              {subtitle ??
+                `Temporada ${nbaSeason(data.season)}${team ? `, Conferencia ${team.conference}` : ""}`}
             </p>
           </div>
         </div>
@@ -95,7 +88,7 @@ export function NbaHeader({
       <PageTrail
         base={base}
         sport="NBA"
-        league={`NBA · ${nbaSeason(data.season)}`}
+        league={`NBA ${nbaSeason(data.season)}`}
         title={title}
         section={sections.find((s) => s[0] === active)![1]}
         sectionPath={sections.find((s) => s[0] === active)![2]}
@@ -110,7 +103,6 @@ export function NbaHeader({
           active: active === id,
         }))}
       />
-      <ToolNav base={base} nba />
       {active === "personal" && (
         <nav
           aria-label="Mi espacio NBA"
@@ -138,17 +130,17 @@ export function NbaCoverage({ data }: { data: NbaData }) {
   const source = data.sources.find((s) => s.dataset === "schedules");
   return (
     <details className="mb-6 rounded-panel border border-border bg-card px-4 py-3 text-sm text-muted">
-      <summary className="cursor-pointer">
-        <strong className="text-accent">NBA Stats · SportsDataverse</strong> ·{" "}
-        {nbaFormat(finished, 0)} partidos terminados ·{" "}
-        {nbaFormat(data.shotCount, 0)} tiros
+      <summary className="min-h-11 cursor-pointer">
+        Datos de <strong className="text-accent">NBA Stats</strong> vía
+        SportsDataverse: {nbaFormat(finished, 0)} partidos terminados y{" "}
+        {nbaFormat(data.shotCount, 0)} tiros.
         {source && (
-          <span className="mt-1 block text-xs sm:ml-2 sm:mt-0 sm:inline">
+          <span className="mt-1 block text-xs">
             Calendario descargado el{" "}
             {new Date(source.fetched).toLocaleDateString("es-ES", {
               timeZone: "Europe/Madrid",
-            })}{" "}
-            · Sin directo
+            })}
+            , sin directo.
           </span>
         )}
       </summary>
