@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   layoutLineChart,
   plotBox,
@@ -12,10 +12,10 @@ import {
 } from "@/lib/chart";
 import { es } from "@/lib/es";
 
-const HIGHLIGHT_WIDTH = 2.5;
+const HIGHLIGHT_WIDTH = 3.5;
 const OTHER_WIDTH = 1.5;
 const OTHER_DASH = "6 4";
-const FONT = 11;
+const FONT = 13;
 
 /**
  * One viewBox per width range, so the 11px axis text keeps its size on screen
@@ -40,7 +40,7 @@ const VARIANTS: { key: string; size: Size; className: string }[] = [
   },
   {
     key: "lg",
-    size: { width: 1100, height: 480, padding: 46, paddingTop: 34, paddingRight: 72, paddingBottom: 52 },
+    size: { width: 1100, height: 340, padding: 46, paddingTop: 34, paddingRight: 72, paddingBottom: 52 },
     className: "hidden lg:block",
   },
 ];
@@ -68,6 +68,8 @@ function Plot({
   ariaLabel,
   xLabel,
   yLabel,
+  selectedX,
+  onSelect,
 }: {
   series: Series[];
   size: Size;
@@ -75,7 +77,10 @@ function Plot({
   ariaLabel: string;
   xLabel: string;
   yLabel: string;
+  selectedX: number;
+  onSelect: (x: number) => void;
 }) {
+  const gradient = useId();
   const layout = layoutLineChart(series, size);
   const { width, height } = size;
   const top = layout.yTicks[layout.yTicks.length - 1];
@@ -111,7 +116,26 @@ function Plot({
       viewBox={`0 0 ${width} ${height}`}
       className={`mx-auto h-auto w-full ${className}`}
       fontSize={FONT}
+      onPointerMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width) * width;
+        const candidates = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))];
+        const nearest = candidates.reduce<number | null>((best, point) =>
+          best === null || Math.abs(projectX(point, layout.xMax, size) - x) < Math.abs(projectX(best, layout.xMax, size) - x) ? point : best, null);
+        if (nearest !== null) onSelect(nearest);
+      }}
     >
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity=".2" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity=".015" />
+        </linearGradient>
+      </defs>
+      {ordered.filter((p) => p.highlight).map((p) => {
+        const points = series.find((s) => s.id === p.id)?.points ?? [];
+        if (points.length < 2) return null;
+        return <path key={`fill-${p.id}`} d={`${p.d} L${projectX(points.at(-1)!.x, layout.xMax, size)} ${box.bottom} L${projectX(points[0].x, layout.xMax, size)} ${box.bottom} Z`} fill={`url(#${gradient})`} aria-hidden="true" />;
+      })}
       {layout.yTicks.map((t) => {
         const y = projectY(t, top, size);
         return (
@@ -167,6 +191,15 @@ function Plot({
           strokeLinecap="round"
         />
       ))}
+      {series.length > 0 && <line x1={projectX(selectedX, layout.xMax, size)} x2={projectX(selectedX, layout.xMax, size)} y1={box.top} y2={box.bottom} stroke="var(--accent)" strokeDasharray="4 5" opacity=".4" />}
+      {series.map((s) => {
+        const point = s.points.find((p) => p.x === selectedX);
+        if (!point) return null;
+        return <g key={`selected-${s.id}`} aria-hidden="true">
+          <circle cx={projectX(point.x, layout.xMax, size)} cy={projectY(point.y, top, size)} r="10" fill="var(--accent)" opacity=".12" />
+          <circle cx={projectX(point.x, layout.xMax, size)} cy={projectY(point.y, top, size)} r="5" fill={s.highlight ? "var(--accent)" : "var(--draw)"} stroke="var(--card)" strokeWidth="2" />
+        </g>;
+      })}
       {[...ends]
         .sort((a, b) => Number(a.highlight) - Number(b.highlight))
         .map((e) => (
@@ -210,9 +243,22 @@ export function LineChart({
 }) {
   const [hidden, setHidden] = useState<string[]>([]);
   const visible = series.filter(s => !hidden.includes(s.id));
+  const xs = [...new Set(visible.flatMap((s) => s.points.map((p) => p.x)))].sort((a, b) => a - b);
+  const [pickedX, setPickedX] = useState<number | null>(null);
+  const selectedX = pickedX !== null && xs.includes(pickedX) ? pickedX : xs.at(-1) ?? 1;
   return (
     <figure className="evolution-chart m-0 flex flex-col gap-3">
       <div className="chart-overline"><span className="eyebrow">Evolución por temporada</span><span>Activa o desactiva series en la leyenda</span></div>
+      <div className="chart-scoreboard">
+        <label>{xLabel} destacado
+          <select aria-label={`${xLabel} destacado`} value={selectedX} onChange={(event) => setPickedX(Number(event.target.value))} disabled={!xs.length}>
+            {xs.map((x) => <option key={x} value={x}>{xLabel} {x}</option>)}
+          </select>
+        </label>
+        <div className="chart-scoreboard-values" role="status" aria-label="Valores del partido destacado">
+          {visible.map((s) => <div key={s.id}><span>{s.label}</span><strong className="score">{s.points.find((p) => p.x === selectedX)?.y ?? "—"}</strong><small>{yLabel}</small></div>)}
+        </div>
+      </div>
       {VARIANTS.map((v) => (
         <Plot
           key={v.key}
@@ -222,6 +268,8 @@ export function LineChart({
           ariaLabel={ariaLabel}
           xLabel={xLabel}
           yLabel={yLabel}
+          selectedX={selectedX}
+          onSelect={setPickedX}
         />
       ))}
       <figcaption>
@@ -242,6 +290,11 @@ export function LineChart({
           ))}
         </ul>
       </figcaption>
+      <details className="chart-data-table"><summary>Ver los valores en tabla</summary><div className="overflow-x-auto"><table>
+        <caption className="sr-only">{ariaLabel}, valores exactos</caption>
+        <thead><tr><th scope="col">{xLabel}</th>{visible.map((s) => <th key={s.id} scope="col">{s.label}</th>)}</tr></thead>
+        <tbody>{xs.map((x) => <tr key={x}><th scope="row">{x}</th>{visible.map((s) => <td key={s.id}>{s.points.find((p) => p.x === x)?.y ?? "—"}</td>)}</tr>)}</tbody>
+      </table></div></details>
     </figure>
   );
 }

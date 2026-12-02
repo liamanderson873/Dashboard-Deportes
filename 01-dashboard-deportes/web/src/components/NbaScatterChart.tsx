@@ -7,6 +7,7 @@ import {
   type ScatterPoint,
 } from "@/lib/nba-scatter";
 import type { numericAxis } from "@/lib/nba-visuals";
+import { clubColor } from "@/lib/club-colors";
 
 type Axis = ReturnType<typeof numericAxis>;
 
@@ -88,6 +89,7 @@ export function ScatterChart({
       style={{ touchAction: "pan-y" }}
     >
       <g aria-hidden="true">
+        {meanX !== null && meanY !== null && <rect x={sx(meanX)} y={top} width={Math.max(0, width - right - sx(meanX))} height={Math.max(0, sy(meanY) - top)} fill="var(--accent)" opacity=".055" />}
         {xAxis.ticks.map((v) => (
           <g key={`x${v}`}>
             <path
@@ -171,16 +173,19 @@ export function ScatterChart({
             cx={sx(p.x)}
             cy={sy(p.y)}
             r={4.5}
-            fill="var(--accent)"
-            fillOpacity=".62"
-            stroke="var(--accent)"
-            strokeWidth=".5"
+            fill={clubColor("nba", { id: p.player.teamId }) ?? "var(--accent)"}
+            fillOpacity=".85"
+            stroke="var(--fg)"
+            strokeOpacity=".65"
+            strokeWidth=".8"
           >
             <title>{`${p.player.name}: ${format(p.x, x)} / ${format(p.y, y)}`}</title>
           </circle>
         </g>
       ))}
       {activePoint && (
+        <g aria-hidden="true" pointerEvents="none">
+        <path d={`M${sx(activePoint.x)} ${top}V${height-bottom}M${left} ${sy(activePoint.y)}H${width-right}`} stroke="var(--accent)" strokeDasharray="3 5" opacity=".4" />
         <circle
           aria-hidden="true"
           cx={sx(activePoint.x)}
@@ -191,6 +196,9 @@ export function ScatterChart({
           strokeWidth="2.5"
           pointerEvents="none"
         />
+        <rect x={Math.min(width-right-180,Math.max(left,sx(activePoint.x)-90))} y={Math.max(top,sy(activePoint.y)-43)} width="180" height="28" rx="4" fill="var(--fg)" />
+        <text x={Math.min(width-right-90,Math.max(left+90,sx(activePoint.x)))} y={Math.max(top,sy(activePoint.y)-43)+19} textAnchor="middle" fontSize="12" fontWeight="650" fill="var(--bg)">{activePoint.player.name.length > 25 ? activePoint.player.name.slice(0,24)+"…" : activePoint.player.name}</text>
+        </g>
       )}
     </svg>
   );

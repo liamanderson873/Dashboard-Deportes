@@ -39,7 +39,7 @@ export function ScorersTable({
   const max = rows.reduce((m, r) => Math.max(m, r.goals), 0);
   return (
     <section className="scorers-experience">
-      <div className="ranking-podium" aria-label="Líderes goleadores de la liga">{rows.slice(0,3).map((r, index) => <div key={r.playerId} className={`ranking-card ${index === 0 ? "ranking-card-leader" : ""}`}>
+      <div className="ranking-podium" aria-label="Líderes goleadores de la liga">{rows.slice(0,3).map((r, index) => <div key={r.playerId} style={clubStripeVars(clubColor("football", { id: r.team?.id, name: r.team?.name }))} className={`ranking-card ${index === 0 ? "ranking-card-leader" : ""}`}>
         <div className="ranking-card-top"><span className="eyebrow">{r.rank === 1 ? "Liderato goleador" : `Puesto ${r.rank}`}</span>{r.team && <TeamCrest crest={r.team.crest} tla={r.team.tla} size={36} />}</div>
         <Link className="entity-link display text-xl font-bold" href={`/${slug}/${season}/jugadores?q=${encodeURIComponent(r.player)}&min=0`}>{r.player}<span className="block text-xs font-normal">Buscar ficha</span></Link><p className="mt-1 text-xs text-muted">{r.team?.shortName || r.team?.name || "Equipo no disponible"}</p>
         <div className="ranking-card-value"><strong className="score">{r.goals}</strong><span>goles</span></div>

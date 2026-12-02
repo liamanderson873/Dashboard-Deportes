@@ -95,10 +95,14 @@ export type ClubVars = CSSProperties & Record<`--${string}`, string>;
  * and --on-accent is whichever text colour contrasts more with --accent.
  */
 export function clubVars(color: string | null): ClubVars {
-  if (!color) return { "--club": "initial", "--club-ink": "initial" };
-  const accent = DARK_SURFACES.every((bg) => readableOn(color, bg))
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return { "--club": "initial", "--club-ink": "initial" };
+  const darkAccent = DARK_SURFACES.every((bg) => readableOn(color, bg))
     ? color
     : LIGHT_TEXT;
+  let accent = color;
+  while (!["#ffffff", "#dbe8df", "#eddfc9"].every((bg) => readableOn(accent, bg))) {
+    accent = "#" + [1, 3, 5].map((i) => Math.floor(parseInt(accent.slice(i, i + 2), 16) * .9).toString(16).padStart(2, "0")).join("");
+  }
   const onAccent =
     contrastRatio(DARK_TEXT, accent) >= contrastRatio(WHITE, accent)
       ? DARK_TEXT
@@ -107,9 +111,23 @@ export function clubVars(color: string | null): ClubVars {
     "--club": color,
     "--club-ink": readableOn(color, WHITE) ? color : "initial",
     "--accent": accent,
-    "--club-accent": accent,
+    "--club-readable": accent,
+    "--club-accent": darkAccent,
     "--on-accent": onAccent,
   };
+}
+
+/** Secondary colours are reserved for the visited club, never league tables. */
+const SECONDARY: Record<Sport, Record<string, string>> = {
+  football: { "81": "#164a99", "86": "#273b91", "78": "#193e80", "90": "#086a43", "5335": "#087443", "77": "#302b2b", "95": "#242b31", "94": "#174f9d" },
+  nba: { "1610612747": "#552583", "1610612744": "#1d428a", "1610612738": "#005a2b", "1610612752": "#006bb6", "1610612739": "#6f263d" },
+};
+
+export function clubProfileVars(sport: Sport, team: TeamKey): ClubVars {
+  const color = clubColor(sport, team);
+  const vars = clubVars(color);
+  const secondary = SECONDARY[sport][String(team.id)] ?? color;
+  return { ...vars, "--club-secondary": secondary ?? "initial", "--club-nav": secondary && readableOn(secondary, WHITE) ? secondary : vars["--accent"] ?? "initial" };
 }
 
 /**

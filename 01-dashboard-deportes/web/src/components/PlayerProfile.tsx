@@ -21,6 +21,7 @@ import { nationalityLabel } from "@/lib/translate";
 import { Field, button, control } from "./PlayerShared";
 import { PlayerStar } from "./PlayerFollow";
 import { Coverage } from "./TeamPlayerStats";
+import { LineChart } from "./LineChart";
 
 export function Comparison({
   one,
@@ -253,40 +254,9 @@ export function PlayerProfile({
       {points.length > 1 && allGcaKnown && (
         <section id="ficha-evolucion" className="mb-8">
           <h2 className="display mb-3 text-2xl font-bold">{pe.evolution}</h2>
-          <svg
-            role="img"
-            aria-label={`${pe.evolution}: ${total}`}
-            viewBox="0 0 600 160"
-            className="max-h-52 w-full rounded-panel border border-border bg-card"
-          >
-            <line
-              x1="30"
-              y1="135"
-              x2="580"
-              y2="135"
-              stroke="var(--border-strong)"
-            />
-            <polyline
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="3"
-              points={points
-                .map(
-                  (p, i) =>
-                    `${30 + (i * 550) / (points.length - 1)},${135 - (p.y * 110) / Math.max(1, total)}`,
-                )
-                .join(" ")}
-            />
-            <text x="30" y="152" fontSize="12">
-              1
-            </text>
-            <text x="560" y="152" fontSize="12">
-              {points.length} PJ
-            </text>
-            <text x="30" y="18" fontSize="12">
-              {total} G+A
-            </text>
-          </svg>
+          <LineChart series={[{ id: "player-contribution", label: "Goles y asistencias", highlight: true,
+            points: points.map((point, index) => ({ x: index + 1, y: point.y })) }]}
+            ariaLabel={`${pe.evolution}: ${total}`} xLabel="Partido" yLabel="Goles + asistencias" />
           <p className="mt-2 text-xs text-subtle">
             Acumulado de goles y asistencias de la temporada. Valores exactos en
             el registro inferior.

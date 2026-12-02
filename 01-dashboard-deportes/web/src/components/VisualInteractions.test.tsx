@@ -34,6 +34,8 @@ it("selects a game from the trend and keeps the game identity across metric chan
       ]}
     />,
   );
+  await user.selectOptions(screen.getByLabelText("Vista del gráfico"), "line");
+  expect((screen.getByLabelText("Vista del gráfico") as HTMLSelectElement).value).toBe("line");
   await user.selectOptions(
     screen.getByLabelText("Partido destacado"),
     "0022600001",

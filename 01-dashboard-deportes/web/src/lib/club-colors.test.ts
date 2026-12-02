@@ -3,6 +3,7 @@ import logos from "./team-logos.json";
 import {
   accentFor,
   clubColor,
+  clubProfileVars,
   clubStripeVars,
   clubVars,
   competitionColor,
@@ -83,25 +84,38 @@ describe("contrast helpers", () => {
 });
 
 describe("clubVars", () => {
-  it("keeps a colour that does not read on graphite off the accent", () => {
+  it("reserves secondary colours for club profiles", () => {
+    const lakers = clubProfileVars("nba", { id: 1610612747 });
+    expect(lakers["--club"]).toBe("#fdb927");
+    expect(lakers["--club-secondary"]).toBe("#552583");
+    expect(contrastRatio(lakers["--club-nav"], "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(clubVars("#fdb927")).not.toHaveProperty("--club-secondary");
+  });
+  it("uses separate readable accents for light pages and dark panels", () => {
     expect(clubVars("#a50044")).toEqual({
       "--club": "#a50044",
       "--club-ink": "#a50044",
-      "--accent": "#f2f3f5",
+      "--accent": "#a50044",
+      "--club-readable": "#a50044",
       "--club-accent": "#f2f3f5",
-      "--on-accent": "#121418",
+      "--on-accent": "#ffffff",
     });
   });
   it("resets --club-ink when the colour does not read on white", () => {
     const vars = clubVars("#d4a72c");
     expect(vars["--club"]).toBe("#d4a72c");
-    expect(vars["--accent"]).toBe("#d4a72c");
+    expect(contrastRatio(vars["--accent"], "#dbe8df")).toBeGreaterThanOrEqual(4.5);
     expect(vars["--club-ink"]).toBe("initial");
-    expect(vars["--on-accent"]).toBe("#121418");
+    expect(vars["--on-accent"]).toBe("#ffffff");
   });
-  it("uses dark text on a light accent", () => {
-    expect(clubVars("#6cabdd")["--on-accent"]).toBe("#121418");
-    expect(clubVars("#ff4b44")["--on-accent"]).toBe("#121418");
+  it("keeps every club accent legible on the approved light surfaces", () => {
+    for (const sport of Object.values(CLUB_COLORS))
+      for (const [color] of Object.values(sport)) {
+        const vars = clubVars(color);
+        for (const surface of ["#ffffff", "#dbe8df", "#eddfc9"])
+          expect(contrastRatio(vars["--accent"], surface), color).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars["--on-accent"], vars["--accent"]), color).toBeGreaterThanOrEqual(4.5);
+      }
   });
   it("resets the club vars without a colour", () => {
     expect(clubVars(null)).toEqual({ "--club": "initial", "--club-ink": "initial" });

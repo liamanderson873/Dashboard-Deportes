@@ -22,7 +22,7 @@ import { NbaCoverage, NbaHeader } from "./NbaHeader";
 import { NbaGameCards, NbaPlayersTable, NbaStar } from "./NbaWorkbench";
 import { NbaTeamLogo } from "./TeamCrest";
 import { NbaShotMap } from "./NbaShotMap";
-import { clubColor } from "@/lib/club-colors";
+import { clubColor, clubProfileVars } from "@/lib/club-colors";
 
 function StatTiles({ metrics, keys }: { metrics: NbaMetrics; keys: string[] }) {
   const cards = (selected: string[]) =>
@@ -99,8 +99,11 @@ export async function NbaProfile({
     kind === "player" ? "jugadores" : kind === "team" ? "liga" : "partidos";
   const selected =
     kind === "team" ? data.players.filter((p) => p.teamId === team!.id) : [];
+  const profileTheme = clubProfileVars("nba", {
+    id: kind === "team" ? team?.id : kind === "player" ? player?.teamId : null,
+  });
   return (
-    <>
+    <div className="club-scope" style={profileTheme}>
       <NbaHeader
         data={data}
         active={section}
@@ -477,6 +480,6 @@ export async function NbaProfile({
           }
         />
       </div>
-    </>
+    </div>
   );
 }

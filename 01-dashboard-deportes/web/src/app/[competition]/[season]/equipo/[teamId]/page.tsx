@@ -22,7 +22,7 @@ import {
   type TeamSeasonRow,
 } from "@/components/TeamSeasonsTable";
 import type { Series } from "@/lib/chart";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { clubProfileVars } from "@/lib/club-colors";
 import { formatSeason } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
 import { es } from "@/lib/es";
@@ -160,14 +160,15 @@ export default async function TeamPage({ params }: Props) {
     },
   );
 
-  const club = clubColor("football", { id: teamId, name: profile.name });
+  const theme = clubProfileVars("football", { id: teamId, name: profile.name });
 
   return (
-    <div className="club-scope" style={clubVars(club)}>
+    <div className="club-scope" style={theme}>
       <LeagueHeader
         context={context}
         section={null}
         title={profile.name}
+        club={{ id: teamId, name: profile.name }}
         subtitle={es.team.subtitle(context.competition.name, season)}
         seasonNav={{
           seasons: teamSeasons,

@@ -54,6 +54,7 @@ export function StatisticsResults({
         {result.rows.slice(0, 3).map((r, i) => (
           <div
             className={`ranking-card ${i === 0 ? "ranking-card-leader" : ""}`}
+            style={clubStripeVars(rowColor(r, state))}
             key={r.id}
           >
             <p className="eyebrow">Puesto {r.rank}</p>
@@ -73,10 +74,10 @@ export function StatisticsResults({
       </section>
       <figure
         aria-label="Primeros diez del ranking"
-        className="analysis-panel mb-6 p-4 sm:p-6"
+        className="ranking-chart mb-6 p-4 sm:p-6"
       >
         <figcaption className="mb-5 flex flex-wrap justify-between gap-2">
-          <strong>Los diez primeros</strong>
+          <strong className="display text-xl">Los diez primeros</strong>
           <span className="text-xs text-muted">
             {label}, de{" "}
             {state.order === "asc" ? "menor a mayor" : "mayor a menor"}
@@ -84,12 +85,13 @@ export function StatisticsResults({
         </figcaption>
         <ol className="statistics-bars">
           {result.rows.slice(0, 10).map((r) => (
-            <li key={r.id}>
+            <li key={r.id} style={clubStripeVars(rowColor(r, state))}>
+              <span className="ranking-position num" aria-label={`Puesto ${r.rank}`}>{r.rank}</span>
               <Link href={href(r)} className="entity-link">
                 {r.name}
               </Link>
               <span className="statistics-bar-track" aria-hidden="true">
-                <i style={{ width: `${(100 * Math.abs(r.value)) / max}%` }} />
+                <i style={{ ...clubStripeVars(rowColor(r, state)), width: `${(100 * Math.abs(r.value)) / max}%` }} />
               </span>
               <strong className="num">{value(r)}</strong>
             </li>

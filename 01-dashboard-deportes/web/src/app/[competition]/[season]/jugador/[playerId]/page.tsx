@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { PlayerProfile } from "@/components/PlayerWorkbench";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { clubProfileVars } from "@/lib/club-colors";
 import { getSql } from "@/lib/db";
 import { loadLeagueContext } from "@/lib/league-context";
 import { getPlayerData, getPlayerActivity } from "@/lib/queries/players";
@@ -36,15 +36,14 @@ export default async function PlayerPage({
   const team = data.teams.find(
     (t) => t.id === (latest?.teamId ?? player.teamIds[0]),
   );
-  const club = team
-    ? clubColor("football", { id: team.localId, name: team.name })
-    : null;
+  const theme = clubProfileVars("football", { id: team?.localId, name: team?.name });
   return (
-    <div className="club-scope" style={clubVars(club)}>
+    <div className="club-scope" style={theme}>
       <LeagueHeader
         context={context}
         section="jugadores"
         title={player.name}
+        club={team?.localId ? { id: team.localId, name: team.name } : undefined}
         subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season + 1).slice(-2)}`}
       />
       <PlayerProfile

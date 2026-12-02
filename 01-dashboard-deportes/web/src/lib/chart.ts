@@ -77,9 +77,10 @@ export function layoutLineChart(series: Series[], size: Size): ChartLayout {
   const xMax = Math.max(1, ...xs);
   const yMax = Math.max(1, ...ys);
 
-  const top = Math.ceil(yMax / 10) * 10;
+  const yStep = ys.length && yMax < 10 ? (yMax <= 5 ? 1 : 2) : 10;
+  const top = Math.ceil(yMax / yStep) * yStep;
   const yTicks: number[] = [];
-  for (let t = 0; t <= top; t += 10) yTicks.push(t);
+  for (let t = 0; t <= top; t += yStep) yTicks.push(t);
 
   const xStep = xMax > 10 ? 5 : 1;
   const xTicks = [1];

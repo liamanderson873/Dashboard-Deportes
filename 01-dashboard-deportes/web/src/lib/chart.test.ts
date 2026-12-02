@@ -18,6 +18,9 @@ function serie(over: Partial<Series> = {}): Series {
 }
 
 describe("layoutLineChart", () => {
+  test("small contribution totals get meaningful integer axes", () => {
+    expect(layoutLineChart([serie({ points: [{ x: 1, y: 1 }, { x: 2, y: 4 }] })], SIZE).yTicks).toEqual([0, 1, 2, 3, 4]);
+  });
   test("test_layout_scales_points_into_the_padded_area", () => {
     const { paths } = layoutLineChart([serie()], SIZE);
     // x: first point at left edge (40), last at right edge (560).

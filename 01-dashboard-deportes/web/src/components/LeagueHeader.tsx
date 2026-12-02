@@ -10,6 +10,7 @@ import { sectionHref } from "@/lib/sections";
 import { es } from "@/lib/es";
 import { SiteBand } from "./SiteBand";
 import { StatisticsReturn } from "./StatisticsReturn";
+import { ClubHero, type ClubHeroIdentity } from "./ClubHero";
 
 /**
  * Shell of every league page: the ink band with the league tabs, the page
@@ -22,6 +23,7 @@ export function LeagueHeader({
   subtitle,
   seasonNav,
   bug,
+  club,
 }: {
   context: LeagueContext;
   section: SectionId | null;
@@ -31,6 +33,7 @@ export function LeagueHeader({
   seasonNav?: { seasons: number[]; hrefFor: (season: number) => string };
   /** Score bug shown in place of the visible title; the h1 stays for screen readers. */
   bug?: ReactNode;
+  club?: ClubHeroIdentity;
 }) {
   const { competition, season, seasons, seasonsByCompetition } = context;
   const navSection = section ?? "clasificacion";
@@ -44,7 +47,15 @@ export function LeagueHeader({
           seasonsByCompetition={seasonsByCompetition}
         />
       </SiteBand>
-      <header
+      {club ? <ClubHero
+        key={`${club.id}-${season}`}
+        club={club}
+        season={season}
+        title={title ?? club.name}
+        subtitle={subtitle}
+        seasonControl={<SeasonNav slug={competition.slug} seasons={seasonNav?.seasons ?? seasons}
+          active={season} section={navSection} hrefFor={seasonNav?.hrefFor} />}
+      /> : <header
         id="contenido"
         className="sport-hero football-hero on-ink flex scroll-mt-28 flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8"
       >
@@ -73,7 +84,7 @@ export function LeagueHeader({
             hrefFor={seasonNav?.hrefFor}
           />
         </div>
-      </header>
+      </header>}
       <div className="mb-6">
         <PageTrail
           base={`/${competition.slug}/${season}`}

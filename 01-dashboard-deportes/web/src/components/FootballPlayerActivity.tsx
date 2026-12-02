@@ -136,9 +136,9 @@ export function FootballPlayerActivity({
       </div>
       <div
         ref={chartRef}
-        className="analysis-panel mt-6 rounded-panel border border-border p-4 sm:p-5"
+        className="football-pass-chart mt-6 rounded-panel border border-border bg-card p-4 sm:p-5"
       >
-        <h3 className="text-lg font-semibold">Pases por partido</h3>
+        <h3 className="display text-xl font-bold">Pases por partido</h3>
         <p className="mt-2 text-sm text-muted">
           {fmt(total ? (100 * complete) / total : null, 1)}% de precisión
           conjunta en {covered.length} de {selected.length} partidos con ambos
@@ -169,7 +169,7 @@ export function FootballPlayerActivity({
                   fontSize="11"
                   fill="var(--muted)"
                 >
-                  {Math.round(t * max)}
+                  {fmt(t * max, Number.isInteger(t * max) ? 0 : 1)}
                 </text>
               </g>
             ))}
@@ -224,6 +224,7 @@ export function FootballPlayerActivity({
                       ?
                     </text>
                   )}
+                  {chart.length <= 10 && p.attempted !== null && <text x={x + w / 2} y={Math.max(28, 192 - (p.attempted / max) * 160)} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">{fmt(p.attempted, 0)}</text>}
                   {(chart.length <= 10 ||
                     i === 0 ||
                     i === chart.length - 1) && (

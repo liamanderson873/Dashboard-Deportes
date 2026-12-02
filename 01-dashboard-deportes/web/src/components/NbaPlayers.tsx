@@ -13,6 +13,7 @@ import { NbaTeamLogo } from "./TeamCrest";
 import { NbaScatter } from "./NbaScatter";
 import { Picker, button, control } from "./NbaShared";
 import { NbaStar } from "./NbaStar";
+import { clubColor, clubVars } from "@/lib/club-colors";
 
 export function NbaPlayersTable({
   data,
@@ -172,8 +173,9 @@ export function NbaPlayers({
     });
   const one = data.players.find((p) => p.id === Number(a)),
     two = data.players.find((p) => p.id === Number(b));
+  const selectedTeam = data.teams.find((t) => t.id === Number(team));
   return (
-    <>
+    <section className={selectedTeam ? "club-filter-scope" : undefined} style={clubVars(selectedTeam ? clubColor("nba", selectedTeam) : null)} aria-label="Explorador de jugadores NBA">
       <div
         className="mb-5 flex flex-wrap gap-2"
         role="group"
@@ -381,6 +383,6 @@ export function NbaPlayers({
           )}
         </>
       ) : null}
-    </>
+    </section>
   );
 }

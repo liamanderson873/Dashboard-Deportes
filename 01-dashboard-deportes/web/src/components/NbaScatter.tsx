@@ -19,6 +19,7 @@ import {
   type ScatterRule,
   type ScatterPoint,
 } from "@/lib/nba-scatter";
+import { clubColor } from "@/lib/club-colors";
 import { numericAxis } from "@/lib/nba-visuals";
 import { usePlotWidth } from "./usePlotWidth";
 import {
@@ -421,8 +422,19 @@ export function NbaScatter({
               </div>
             )}
           </div>
+          <details className="mt-3 text-xs text-subtle">
+            <summary className="min-h-11 cursor-pointer font-semibold">Colores de los equipos</summary>
+            <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {data.teams.filter(t => points.some(p => p.player.teamId === t.id)).map(t => (
+                <li key={t.id} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-border-strong" style={{ background: clubColor("nba", {id: t.id}) ?? "var(--accent)" }} />
+                  {t.name}
+                </li>
+              ))}
+            </ul>
+          </details>
           <p className="mt-3 text-xs leading-relaxed text-subtle">
-            Cada punto es un jugador. Las líneas discontinuas son las medias
+            Cada punto es un jugador y su color corresponde a su equipo. La zona sombreada reúne jugadores por encima de ambas medias; eso no siempre indica mejor rendimiento, depende de las métricas elegidas. Las líneas discontinuas son las medias
             simples de la muestra filtrada
             {meanX !== null && meanY !== null
               ? `: ${scatterMetrics[x].short} ${format(meanX, x)} y ${scatterMetrics[y].short} ${format(meanY, y)}`

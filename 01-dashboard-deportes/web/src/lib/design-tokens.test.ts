@@ -23,7 +23,7 @@ const panelTokens = panelRule[2];
 // when the page sets no club colour.
 function read(block: string, name: string): string {
   const m = block.match(
-    new RegExp(`--${name}:\\s*(?:var\\(--[a-z-]+,\\s*)?(#[0-9a-fA-F]{6})`),
+    new RegExp(`--${name}:\\s*[^;\\n]*?(#[0-9a-fA-F]{6})`),
   );
   if (!m) throw new Error(`token --${name} not found`);
   return m[1];
@@ -82,7 +82,7 @@ it("test_white_surfaces_share_one_scope_rule_and_skip_analysis_panel", () => {
     ".explore-dialog",
   ])
     expect(panelSelectors, sel).toContain(sel);
-  expect(css.match(/--on-accent: #ffffff/g)).toHaveLength(1);
+  expect(panelToken("on-accent")).toBe("#ffffff");
 });
 
 // Labels stay in sentence case and key figures share the italic display face.
@@ -131,8 +131,8 @@ describe.each(["football", "nba"])("%s design tokens", (theme) => {
     }
   });
 
-  it("test_page_is_dark_graphite", () => {
-    expect(token("bg", theme)).toBe("#17191c");
+  it("uses the approved light sport surface", () => {
+    expect(token("bg", theme)).toBe(theme === "football" ? "#dbe8df" : "#eddfc9");
   });
 });
 
@@ -141,6 +141,19 @@ function blockAfter(selector: string): string {
   if (at < 0) throw new Error(`${selector} not found`);
   return css.slice(at + selector.length).split("}")[0];
 }
+
+it("keeps leader names and metadata readable over every club tint", () => {
+  // Two classes outrank the white-surface :is() list (which includes a span).
+  const block = blockAfter("\n.ranking-card.ranking-card-leader {");
+  const mix = (color: string) => "#" + [1, 3, 5].map((i) =>
+    Math.round(parseInt(color.slice(i, i + 2), 16) * .22 + parseInt("#0f1113".slice(i, i + 2), 16) * .78)
+      .toString(16).padStart(2, "0"),
+  ).join("");
+  for (const sport of Object.values(CLUB_COLORS))
+    for (const [color] of Object.values(sport))
+      for (const name of ["fg", "muted", "subtle", "accent"])
+        expect(contrast(read(block, name), mix(color)), `${name} on ${color} leader`).toBeGreaterThanOrEqual(4.5);
+});
 // The NBA rule only overrides the accent; the rest comes from the base rule.
 function panelBlock(theme: string): string {
   const base = blockAfter("\n.analysis-panel {");
@@ -176,7 +189,7 @@ describe.each(["football", "nba"])("%s dark analysis surfaces", (theme) => {
     expect(allClubColours.length).toBeGreaterThan(100);
     for (const color of allClubColours) {
       const accent = clubVars(color)["--club-accent"];
-      expect(accent, color).toBe(clubVars(color)["--accent"]);
+      expect(accent, color).toMatch(/^#[a-f0-9]{6}$/i);
       for (const bg of PANEL_BG_DARK)
         expect(
           contrast(accent, get(bg)),
@@ -192,7 +205,7 @@ it("test_dark_club_colour_falls_back_to_light_accent", () => {
   for (const color of ["#034694", "#670e36"]) {
     const vars = clubVars(color);
     expect(vars["--club"]).toBe(color);
-    expect(vars["--accent"]).toBe("#f2f3f5");
+    expect(contrast(vars["--accent"], "#dbe8df")).toBeGreaterThanOrEqual(4.5);
     expect(vars["--club-accent"]).toBe("#f2f3f5");
   }
   expect(css).not.toMatch(/\.analysis-panel[^{]*\{[^}]*--accent:\s*var\(--club,/);

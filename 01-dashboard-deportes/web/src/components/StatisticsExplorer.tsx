@@ -13,6 +13,7 @@ import {
   type TeamObservation,
 } from "@/lib/statistics";
 import { StatisticsResults } from "./StatisticsResults";
+import { clubColor, clubVars } from "@/lib/club-colors";
 const control =
   "min-h-11 min-w-0 rounded-control border border-border-strong bg-card px-3 text-sm";
 export function StatisticsExplorer({
@@ -95,8 +96,9 @@ export function StatisticsExplorer({
           : state.mode === "game"
             ? "por partido"
             : "total";
+  const selectedTeam = data.teams.find((t) => t.id === Number(state.team));
   return (
-    <section className="mb-8" aria-label="Centro de estadísticas">
+    <section className={`mb-8${selectedTeam ? " club-filter-scope" : ""}`} style={clubVars(selectedTeam ? clubColor("football", { id: selectedTeam.localId, name: selectedTeam.name }) : null)} aria-label="Centro de estadísticas">
       <div className="statistics-heading">
         <div>
           <h2 className="display text-3xl font-bold">{selected.label}</h2>

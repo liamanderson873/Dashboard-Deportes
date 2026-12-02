@@ -21,7 +21,11 @@
 
 ## Qué puedes hacer
 
-Un selector **Fútbol / NBA** separa los dos deportes. La interfaz combina superficies claras de lectura con paneles oscuros de análisis: verde bosque en fútbol y azul noche/cobre en NBA. En escritorio, la navegación lateral deja más espacio a las estadísticas; en móvil se convierte en una barra compacta. Las fichas priorizan cuatro cifras principales y permiten desplegar las métricas avanzadas.
+Un selector **Fútbol / NBA** separa los dos deportes. El fútbol combina césped estilizado, navegación verde bosque y placas de clasificación inclinadas; la NBA utiliza parquet, líneas de cancha y navegación cálida. Las fichas adoptan los colores del club visitado, con luz azulgrana para el Barça o morado y oro para los Lakers. Los mapas y simulaciones conservan paneles oscuros de análisis. En móvil la navegación se convierte en una barra compacta.
+
+Las fichas de fútbol permiten elegir **Esta temporada / Momento icónico**, con fotografía en alta resolución, encuadre adaptado al móvil y procedencia visible. El catálogo inicial reúne Racing, Barça, Real Madrid y Betis; los clubes o temporadas sin imagen seleccionada conservan su identidad de color y muestran su disponibilidad real. La fecha de la fotografía se distingue de la temporada de los datos. [Criterios y fuentes de las fotografías](01-dashboard-deportes/docs/fotografia-clubes.md).
+
+Los gráficos de evolución permiten seleccionar un partido, consultar sus valores y desplegar una tabla exacta. La forma reciente NBA alterna barras y líneas con una media de referencia. Los rankings utilizan barras con colores de club; el mapa NBA distingue los equipos por color y destaca el jugador elegido con guías y su nombre. Las escalas se conservan desde cero para cantidades acumuladas y barras.
 
 Los gráficos conectan con el detalle: selecciona un partido de la evolución NBA para abrir su análisis, una barra de pases para filtrar la ficha de fútbol o un tiro para consultar su contexto. Los mapas incluyen densidad por celdas, que mide frecuencia de tiros. El mapa comparativo permite fijar un jugador y pasar al comparador. El simulador muestra probabilidades calculadas frente al escenario inicial, con diferencias en puntos porcentuales.
 
