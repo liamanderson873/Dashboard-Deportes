@@ -15,8 +15,9 @@ it("keeps season photos, historic context and focus separate", async () => {
   const user = userEvent.setup();
   render(<ClubHero {...props} />);
   expect(screen.getByText("Pablo García celebra ante el Levante", { selector: "strong" })).toBeTruthy();
-  await user.selectOptions(screen.getByLabelText("Fotografía"), "racing-equipo-2026");
-  expect(screen.getByText("El Racing celebra en equipo ante la Real Sociedad", { selector: "strong" })).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText("Fotografía"), "racing-equipo-levante-2026");
+  expect(screen.getByText("El Racing celebra la remontada ante el Levante", { selector: "strong" })).toBeTruthy();
+  expect(document.querySelector(".club-editorial-stage")?.getAttribute("data-framing")).toBe("group");
   const iconic = screen.getByRole("button", { name: "Momento icónico" });
   await user.click(iconic);
   expect(document.activeElement).toBe(iconic);

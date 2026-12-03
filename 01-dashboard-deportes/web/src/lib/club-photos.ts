@@ -1,3 +1,5 @@
+import { ADDITIONAL_CLUB_PHOTOS } from "./club-photos-additional";
+
 export type ClubPhotoMode = "season" | "iconic";
 
 /** Editorial metadata belongs to the image, never to the season being viewed. */
@@ -16,9 +18,12 @@ export type ClubPhoto = {
   license?: string;
   position: string;
   mobilePosition?: string;
+  qualityException?: string;
+  framing?: "group";
 };
 
 export const CLUB_PHOTOS: readonly ClubPhoto[] = [
+  ...ADDITIONAL_CLUB_PHOTOS,
   {
     id: "madrid-decima-2014", teamId: 86, mode: "iconic", season: 2013,
     src: "/photos/clubs/madrid-decima-2014.jpg", width: 1920, height: 1080,
@@ -68,12 +73,12 @@ export const CLUB_PHOTOS: readonly ClubPhoto[] = [
     position: "50% 0%", mobilePosition: "51% 0%",
   },
   {
-    id: "racing-equipo-2026", teamId: 5335, mode: "season", season: 2026,
-    src: "/photos/clubs/racing-equipo-2026.jpg", width: 1600, height: 901,
-    title: "El Racing celebra en equipo ante la Real Sociedad", date: "23 de noviembre de 2026",
-    author: "RTVE, TeleCantabria",
-    source: "https://www.rtve.es/play/videos/telecantabria/racing-real-sociedad-liga/17326745/",
-    position: "50% 43%", mobilePosition: "56% 43%",
+    id: "racing-equipo-levante-2026", teamId: 5335, mode: "season", season: 2026,
+    src: "/photos/clubs/racing-equipo-levante-2026.webp", width: 2560, height: 1440,
+    title: "El Racing celebra la remontada ante el Levante", date: "27 de noviembre de 2026",
+    author: "Real Racing Club, galería oficial",
+    source: "https://www.realracingclub.es/noticias/remontada-tres-victorias-seguidas-y-20-puntos-1-3",
+    position: "50% 45%", mobilePosition: "52% 42%", framing: "group",
   },
   {
     id: "racing-duo", teamId: 5335, mode: "iconic", season: null,

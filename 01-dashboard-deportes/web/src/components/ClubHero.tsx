@@ -32,7 +32,7 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
 
   return (
     <header id="contenido" className="club-editorial scroll-mt-28" aria-label={`Ficha de ${title}`}>
-      <div className={`club-editorial-stage${available ? " has-photo" : ""}`} style={photoStyle}>
+      <div className={`club-editorial-stage${available ? " has-photo" : ""}`} style={photoStyle} data-framing={available ? photo.framing : undefined}>
         {available && (
           <div className="club-editorial-photo" aria-hidden="true">
             <Image key={photo.id} src={photo.src} alt="" fill

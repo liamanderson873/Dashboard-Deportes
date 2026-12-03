@@ -1,0 +1,386 @@
+[
+  {
+    "teamId": 1,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 28,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 15,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 3,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 4,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 18,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 19,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 16,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 5,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 6,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 7,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 721,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 17,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 29,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 719,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 12,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 2,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 10,
+    "competition": "BL1"
+  },
+  {
+    "teamId": 519,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 532,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 548,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 531,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 525,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 533,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 535,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 521,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 522,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 516,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 523,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 1045,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 524,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 546,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 576,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 512,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 529,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 511,
+    "competition": "FL1"
+  },
+  {
+    "teamId": 77,
+    "competition": "PD"
+  },
+  {
+    "teamId": 79,
+    "competition": "PD"
+  },
+  {
+    "teamId": 78,
+    "competition": "PD"
+  },
+  {
+    "teamId": 263,
+    "competition": "PD"
+  },
+  {
+    "teamId": 285,
+    "competition": "PD"
+  },
+  {
+    "teamId": 81,
+    "competition": "PD"
+  },
+  {
+    "teamId": 82,
+    "competition": "PD"
+  },
+  {
+    "teamId": 88,
+    "competition": "PD"
+  },
+  {
+    "teamId": 84,
+    "competition": "PD"
+  },
+  {
+    "teamId": 87,
+    "competition": "PD"
+  },
+  {
+    "teamId": 558,
+    "competition": "PD"
+  },
+  {
+    "teamId": 560,
+    "competition": "PD"
+  },
+  {
+    "teamId": 80,
+    "competition": "PD"
+  },
+  {
+    "teamId": 90,
+    "competition": "PD"
+  },
+  {
+    "teamId": 86,
+    "competition": "PD"
+  },
+  {
+    "teamId": 5335,
+    "competition": "PD"
+  },
+  {
+    "teamId": 92,
+    "competition": "PD"
+  },
+  {
+    "teamId": 559,
+    "competition": "PD"
+  },
+  {
+    "teamId": 95,
+    "competition": "PD"
+  },
+  {
+    "teamId": 94,
+    "competition": "PD"
+  },
+  {
+    "teamId": 1044,
+    "competition": "PL"
+  },
+  {
+    "teamId": 57,
+    "competition": "PL"
+  },
+  {
+    "teamId": 58,
+    "competition": "PL"
+  },
+  {
+    "teamId": 402,
+    "competition": "PL"
+  },
+  {
+    "teamId": 397,
+    "competition": "PL"
+  },
+  {
+    "teamId": 61,
+    "competition": "PL"
+  },
+  {
+    "teamId": 1076,
+    "competition": "PL"
+  },
+  {
+    "teamId": 354,
+    "competition": "PL"
+  },
+  {
+    "teamId": 62,
+    "competition": "PL"
+  },
+  {
+    "teamId": 63,
+    "competition": "PL"
+  },
+  {
+    "teamId": 322,
+    "competition": "PL"
+  },
+  {
+    "teamId": 349,
+    "competition": "PL"
+  },
+  {
+    "teamId": 341,
+    "competition": "PL"
+  },
+  {
+    "teamId": 64,
+    "competition": "PL"
+  },
+  {
+    "teamId": 65,
+    "competition": "PL"
+  },
+  {
+    "teamId": 66,
+    "competition": "PL"
+  },
+  {
+    "teamId": 67,
+    "competition": "PL"
+  },
+  {
+    "teamId": 351,
+    "competition": "PL"
+  },
+  {
+    "teamId": 71,
+    "competition": "PL"
+  },
+  {
+    "teamId": 73,
+    "competition": "PL"
+  },
+  {
+    "teamId": 99,
+    "competition": "SA"
+  },
+  {
+    "teamId": 98,
+    "competition": "SA"
+  },
+  {
+    "teamId": 5911,
+    "competition": "SA"
+  },
+  {
+    "teamId": 100,
+    "competition": "SA"
+  },
+  {
+    "teamId": 102,
+    "competition": "SA"
+  },
+  {
+    "teamId": 103,
+    "competition": "SA"
+  },
+  {
+    "teamId": 104,
+    "competition": "SA"
+  },
+  {
+    "teamId": 7397,
+    "competition": "SA"
+  },
+  {
+    "teamId": 108,
+    "competition": "SA"
+  },
+  {
+    "teamId": 470,
+    "competition": "SA"
+  },
+  {
+    "teamId": 107,
+    "competition": "SA"
+  },
+  {
+    "teamId": 109,
+    "competition": "SA"
+  },
+  {
+    "teamId": 112,
+    "competition": "SA"
+  },
+  {
+    "teamId": 113,
+    "competition": "SA"
+  },
+  {
+    "teamId": 110,
+    "competition": "SA"
+  },
+  {
+    "teamId": 586,
+    "competition": "SA"
+  },
+  {
+    "teamId": 115,
+    "competition": "SA"
+  },
+  {
+    "teamId": 5890,
+    "competition": "SA"
+  },
+  {
+    "teamId": 471,
+    "competition": "SA"
+  },
+  {
+    "teamId": 454,
+    "competition": "SA"
+  }
+]
