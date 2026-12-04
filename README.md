@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/liamanderson873/Dashboard-Deportes/actions/workflows/ci.yml/badge.svg)](https://github.com/liamanderson873/Dashboard-Deportes/actions/workflows/ci.yml)
 
-**Una aplicación web para explorar equipos, jugadores y partidos de las cinco grandes ligas europeas, Segunda División española y la NBA.** Combina estadísticas reales, gráficos interactivos y modelos de aprendizaje automático para estudiar resultados y probabilidades.
+**Una aplicación web para explorar equipos, jugadores y partidos de las cinco grandes ligas europeas, Segunda División española y la NBA.** Reúne estadísticas, mapas de tiros, comparadores y modelos de aprendizaje automático para analizar el rendimiento y simular competiciones.
 
-**[Ver la demo](https://marcador-xi.vercel.app)** · [Fútbol](https://marcador-xi.vercel.app/pd/2026) · [NBA](https://marcador-xi.vercel.app/nba/2026) · [Arquitectura](#cómo-funciona) · [Modelos](#modelos-de-la-nba)
+**[Ver la demo](https://marcador-xi.vercel.app)** · [Fútbol](https://marcador-xi.vercel.app/pd/2026) · [NBA](https://marcador-xi.vercel.app/nba/2026) · [Modelos](#modelos-y-simulaciones) · [Análisis y diseño](#análisis-y-diseño-del-sistema)
+
+Proyecto personal de **desarrollo web, ingeniería de datos y aprendizaje automático**. La temporada principal es **2026–27**; el archivo histórico y el detalle disponible dependen de la competición y de los datos importados. Documentación revisada el **4 de diciembre de 2026**.
 
 ![Clasificación de LaLiga: césped, navegación lateral y filas con identidad de club](01-dashboard-deportes/docs/img/marcador-liga.png)
 
@@ -17,15 +19,17 @@ LaLiga, Segunda División, Premier League, Serie A, Bundesliga y Ligue 1. La tem
 | Herramienta | Qué permite hacer |
 |---|---|
 | **Liga y equipos** | Buscar y ordenar la clasificación, ver la forma reciente, entrar en un club y comparar dos equipos con sus enfrentamientos directos. |
-| **Centro de partidos** | Encontrar próximos encuentros, recorrer jornadas y abrir el análisis con alineaciones, eventos, estadísticas y tiros cuando el proveedor los ofrece. |
+| **Centro de partidos** | Encontrar próximos encuentros, recorrer jornadas y abrir el análisis con alineaciones, eventos, estadísticas y tiros cuando el proveedor los ofrece. Alternar entre xG del proveedor y probabilidad de gol del modelo propio. |
 | **Estadísticas** | Explorar rankings de jugadores y equipos: goles, asistencias, tarjetas, xG y otras métricas; filtrar por equipo, posición, minutos y nombre; comparar totales, cifras por 90 minutos o por partido. |
 | **Jugadores** | Consultar perfiles, percentiles, jugadores similares, evolución, mapas de tiros y pases intentados/completados por encuentro. Comparar dos jugadores y filtrar últimos 5/10 partidos o toda la temporada. |
-| **Laboratorio de fútbol** | Consultar previsiones de goles y remates, xG experimental y simulaciones de la fase regular; clasificación proyectada con balance final V–E–D, puntos y posición media, además de probabilidades por objetivo. |
+| **Laboratorio de fútbol** | Consultar previsiones de goles y remates y simulaciones de la fase regular: clasificación proyectada, balance final V–E–D, puntos y posición media, además de probabilidades por objetivo. Revisar la evaluación de cada modelo en «Cómo funcionan». |
 | **Mi espacio** | Seguir equipos y jugadores favoritos y construir un once con búsqueda por nombre y posiciones. |
 
 La tabla, el podio y el gráfico de un ranking usan los mismos filtros. Hay 50 métricas de jugadores y 49 de equipos organizadas por categorías. Los conteos admiten totales, por partido y, para jugadores, por 90 minutos; los porcentajes conservan denominadores ponderados. La cobertura se indica por métrica: los nulos no se convierten en cero, aunque el proveedor puede devolver ceros por defecto.
 
-El archivo gratuito contiene **288 combinaciones competición/temporada y 101.199 registros de partidos**. Incluye fechas desde 1965–66 según competición; Segunda, desde 2008–09. El detalle es parcial: **1.793 encuentros con actuaciones y 48.066 tiros**, concentrados en 2023–2026. Consultar [historial y cobertura](01-dashboard-deportes/docs/football/datos-historicos.md) y [modelos de fútbol](01-dashboard-deportes/docs/football-models.md).
+El archivo recopilado, verificado el 4 de diciembre de 2026, contiene **288 combinaciones competición/temporada y 101.199 registros de partidos**, incluidos encuentros programados y fases adicionales. Abarca fechas desde 1965–66 según competición; Segunda, desde 2008–09. El detalle es parcial: **1.793 encuentros con actuaciones y 48.066 tiros**, concentrados en 2023–2026. Estas cifras describen la recopilación local; la demo ofrece las temporadas sincronizadas con Neon. Los datos crudos no se publican como un conjunto descargable en el repositorio. [Historial y cobertura](01-dashboard-deportes/docs/football/datos-historicos.md).
+
+Las clasificaciones distinguen las zonas verificadas de **Champions, Europa League, Conference, descenso, ascenso directo y playoff**, según liga y temporada. Las plazas europeas son orientativas mientras dependen de copas y plazas adicionales; las bandas actuales no se trasladan automáticamente al archivo histórico.
 
 | Identidad de club y fotografía | Rankings y gráficos |
 |---|---|
@@ -55,9 +59,19 @@ En la temporada actual, las fichas de fútbol permiten elegir **Esta temporada /
 
 Los gráficos permiten seleccionar encuentros, activar series, consultar cifras y abrir tablas de valores. El botón **Explorar** reúne herramientas por liga y temporada; los perfiles incluyen migas de pan, accesos al equipo y enlaces a vistas relacionadas. Los favoritos, el once y el quinteto se guardan en el navegador, sin registro.
 
+### Un tiro, dos fuentes de calidad
+
+En los mapas de fútbol de partidos y perfiles, **«Fuente de calidad del tiro»** permite elegir entre el **xG del proveedor** y la **probabilidad de gol de nuestra regresión logística**. Cambian el tamaño de los puntos, el valor de la tabla, el detalle y la repetición. Al seleccionar un tiro se pueden comparar ambos valores. Una probabilidad menor representa un tiro más difícil según las variables disponibles; no anticipa su resultado con certeza.
+
+![Mapa de tiros de fútbol con el modelo propio seleccionado y comparación con el proveedor](01-dashboard-deportes/docs/img/marcador-futbol-xg.png)
+
+El xG acumulado del mapa suma las probabilidades de los tiros filtrados con dato disponible y muestra su cobertura. No sustituye al xG oficial del partido. Un tiro sin estimación propia permanece sin valor; no se rellena con el dato del proveedor. [Método, variables y límites](01-dashboard-deportes/docs/football-models.md#xg-propio-en-mapas-de-tiros).
+
 ## Análisis y diseño del sistema
 
 La documentación describe el dominio, las relaciones con otros sistemas y los recorridos de la aplicación. Los [diagramas PlantUML](docs/analisis/diagramas/README.md) incluyen fuentes editables `.puml` y versiones SVG que se pueden consultar directamente en GitHub.
+
+Incluye **10 diagramas PlantUML**, **12 casos de uso detallados** y **cuatro maquetas de interfaz** con un prototipo HTML navegable. Los casos documentan actores, precondiciones, flujo principal, alternativas y criterios de aceptación; las maquetas utilizan cifras ilustrativas.
 
 | Apartado | Qué encontrarás |
 |---|---|
@@ -72,7 +86,7 @@ La documentación describe el dominio, las relaciones con otros sistemas y los r
 [Editar fuente PlantUML](docs/analisis/diagramas/flujo-general.puml)
 
 1. **Python importa y valida** equipos, partidos, jugadores y tiros. Las cargas se pueden repetir sin duplicar registros; pandas transforma las tablas y SQLAlchemy gestiona la persistencia.
-2. **Los modelos se entrenan fuera de la web.** Sus metadatos y predicciones se guardan en PostgreSQL. El navegador no entrena modelos ni necesita claves de las API deportivas.
+2. **Los modelos se entrenan fuera de la web.** Sus metadatos y predicciones se guardan en PostgreSQL. Para los tiros de fútbol, la web aplica los parámetros exportados del modelo ajustado y reproduce su cálculo de probabilidad; el navegador no entrena modelos ni necesita claves de las API deportivas.
 3. **Next.js reúne la web y su lógica de servidor.** El servidor consulta PostgreSQL, monta páginas y expone las rutas que necesita el simulador; React gestiona filtros, selecciones y gráficos interactivos en el navegador.
 4. **GitHub y Vercel publican el código.** Subir a la rama conectada activa un despliegue. Los datos se actualizan por otra vía: los actualizadores locales pueden sincronizar la ingesta validada con Neon. Un cambio de código no importa estadísticas nuevas por sí solo.
 
@@ -84,25 +98,54 @@ La documentación describe el dominio, las relaciones con otros sistemas y los r
 | Datos y alojamiento | PostgreSQL, Docker para desarrollo local, Neon y Vercel |
 | Calidad | pytest, Ruff, Vitest, Testing Library, ESLint, Playwright y GitHub Actions |
 
-## Modelos de la NBA
+## Modelos y simulaciones
 
-### Probabilidad de ganar un partido
+### Fútbol
+
+| Objetivo | Método | Dónde se consulta |
+|---|---|---|
+| Goles por equipo y resultado del partido | **Regresión de Poisson**; las tasas permiten calcular probabilidades de victoria, empate y derrota. | Laboratorio → Próximos partidos. |
+| Remates por equipo | **Regresión lineal regularizada Ridge**, con datos previos de los equipos. | Laboratorio → Próximos partidos. |
+| Probabilidad de gol de un tiro | **Regresión logística**, elegida frente a gradient boosting por su Brier de validación. Usa distancia, ángulo, lateralidad geométrica, minuto, localía, parte del cuerpo y situación. | Mapas de tiros de partidos y jugadores → Nuestro modelo. |
+| Clasificación final | **Monte Carlo**, muestreando goles a partir de las tasas Poisson para el calendario pendiente. | Laboratorio → Simulación de liga. |
+
+La simulación incorpora el balance real ya disputado y estima victorias, empates, derrotas, puntos y posición media al final de la temporada. En Segunda distingue **ascenso directo, puestos de playoff y descenso**; estar en puestos de playoff no equivale a ganar la eliminatoria. Si se completa un calendario mediante un partido supuesto como pendiente, la interfaz identifica el **escenario provisional**, explica el supuesto y permite ocultarlo.
+
+#### Evaluación de fútbol
+
+Evaluación registrada el **4 de diciembre de 2026**, conjunta para las competiciones disponibles:
+
+| Objetivo | Prueba reservada | Modelo | Referencia constante |
+|---|---|---|---|
+| Goles por equipo | 2.210 partidos de 2025–26; 4.420 filas de equipo | MAE **0,917** | MAE 0,969 |
+| Remates por equipo | 179 partidos; 358 filas de equipo, separación por bloques de inicio | MAE **3,845** | MAE 4,426 |
+| Gol de un tiro | 8.924 tiros de 2025–26 | Brier **0,08167** · AUC **0,7684** | Brier 0,09522 |
+
+Para goles se comparó todo el historial con las últimas diez/cinco temporadas: ganó el intervalo de diez temporadas en validación. El xG se entrenó con la muestra de 2023–24, se validó con 2024–25 y se probó con 2025–26. Remates utiliza una partición por fechas por su menor cobertura histórica. El modelo final se reajusta después de la evaluación con los datos del intervalo elegido; las métricas anteriores no son una evaluación nueva de ese reajuste.
+
+MAE expresa el error absoluto medio en goles o remates; cuanto menor, mejor. Las limitaciones del xG incluyen una geometría aproximada a la portería más cercana y la ausencia de tracking defensivo. [Metodología de fútbol](01-dashboard-deportes/docs/football-models.md) · [Informe de evaluación](01-dashboard-deportes/docs/football/evaluacion-2026.json) · [Laboratorio público](https://marcador-xi.vercel.app/pd/2026/modelos).
+
+### NBA
+
+#### Probabilidad de ganar un partido
 
 Una **regresión logística** estima la probabilidad de victoria local. Usa diferencias entre equipos en ataque, defensa y ritmo estimados, eficiencia de tiro, pérdidas, rebote ofensivo, tiros libres, forma previa y descanso, además del factor cancha y el contexto de playoffs.
 
 Se utilizan diez temporadas completas, **2016-17 a 2025-26**, para el ajuste final de producción. La evaluación se realiza antes de ese reajuste, separando cronológicamente entrenamiento, validación y una temporada reservada de prueba. Las características de un partido solo incorporan información anterior a él.
 
-### Dificultad estimada de un tiro
+#### Dificultad estimada de un tiro
 
 Un **HistGradientBoostingClassifier** combina árboles pequeños para estimar la probabilidad de acierto. Utiliza posición, distancia, ángulo, periodo, segundos restantes del cuarto y valor del lanzamiento. El ajuste final utiliza **2023-24, 2024-25 y 2025-26**.
 
 La cifra describe la dificultad estimada con esas variables, no una garantía de acierto. **No incluye distancia al defensor ni reloj de posesión**, que no están disponibles en los registros individuales utilizados.
 
-### Simulación Monte Carlo
+#### Simulación Monte Carlo
 
 El laboratorio repite la competición con resultados muestreados a partir de las probabilidades del modelo. La frecuencia con que un equipo alcanza cada fase se convierte en su probabilidad estimada. Los resultados fijados por el usuario crean escenarios condicionales; no son predicciones confirmadas.
 
-### Evaluación registrada
+El laboratorio también incluye una **regresión Ridge para el margen de puntos** y explicaciones de las contribuciones de la regresión logística. La NBA admite recalcular escenarios desde la interfaz; la simulación de fútbol consulta un informe precalculado. Monte Carlo es un procedimiento de simulación que utiliza los modelos, no otro modelo entrenado.
+
+#### Evaluación de NBA
 
 Resultados de la prueba reservada **2025-26**, contrastados con los metadatos de los modelos guardados el **28 de noviembre de 2026**:
 
@@ -138,6 +181,8 @@ Las claves y las conexiones se configuran mediante variables de entorno y perman
 ```text
 01-dashboard-deportes/
   src/sports_dashboard/       Ingesta, validación y cálculos de fútbol
+    football/                 Variables, modelos, simulación y exportación de xG
+    football_history.py       Importación histórica reanudable
     nba/                      Importación, características, modelos y simulación
   sql/                        Esquemas PostgreSQL
   tests/                      Pruebas Python y datos de prueba
@@ -150,13 +195,19 @@ Las claves y las conexiones se configuran mediante variables de entorno y perman
     src/lib/                  Consultas, métricas y catálogos
     public/photos/clubs/      Fotografías seleccionadas
     public/textures/          Campo de fútbol y cancha NBA
+docs/
+  analisis/                   Dominio, contexto, casos de uso y prototipado
+    diagramas/                PlantUML editable, SVG y script de renderizado
+    prototipos/               Maquetas SVG y recorrido HTML
 ```
 
 | Documento | Contenido |
 |---|---|
 | [Guía del proyecto](docs/guia-explicada.md) · [Web](01-dashboard-deportes/web/README.md) | Arquitectura, rutas y orientación por los archivos. |
 | [Fútbol](01-dashboard-deportes/README.md) · [Datos de jugadores](docs/futbol/datos-de-jugadores.md) | Fuentes, ingesta, cálculos y cobertura. |
+| [Modelos de fútbol](01-dashboard-deportes/docs/football-models.md) · [Archivo histórico](01-dashboard-deportes/docs/football/datos-historicos.md) | Poisson, Ridge, xG, simulación y cobertura por temporada. |
 | [NBA](docs/nba/metodologia.md) · [Lectura de gráficos](docs/nba/lectura-de-graficos.md) | Variables, evaluación e interpretación de probabilidades. |
+| [Análisis y diseño](docs/analisis/README.md) · [PlantUML](docs/analisis/diagramas/README.md) | Modelo del dominio, contexto, 12 casos de uso y prototipado. |
 | [Diseño](docs/diseno/sistema-visual.md) · [Fotografías](01-dashboard-deportes/docs/fotografia-clubes.md) | Identidad visual, selección y procedencia de las imágenes. |
 | [Despliegue](docs/despliegue-demo.md) · [CI](.github/workflows/ci.yml) | Vercel, Neon y comprobaciones automáticas. |
 
