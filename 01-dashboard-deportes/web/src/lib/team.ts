@@ -32,16 +32,16 @@ export function toTeamMatches(matches: MatchRow[], teamId: number): TeamMatch[] 
   });
 }
 
-const POINTS: Record<Result, number> = { W: 3, D: 1, L: 0 };
+const pointsOf = (result: Result, winPoints: number) => result === "W" ? winPoints : result === "D" ? 1 : 0;
 
 export type ProgressPoint = { points: number; cumulative: number };
 
 /** Cumulative points over the played matches, in date order. */
-export function pointsProgression(tm: TeamMatch[]): ProgressPoint[] {
+export function pointsProgression(tm: TeamMatch[], winPoints = 3): ProgressPoint[] {
   const played = tm.filter((t) => t.result !== null);
   let cumulative = 0;
   return played.map((t) => {
-    const points = POINTS[t.result as Result];
+    const points = pointsOf(t.result as Result, winPoints);
     cumulative += points;
     return { points, cumulative };
   });
@@ -93,6 +93,7 @@ export type SplitRecord = {
 export function splitRecord(
   tm: TeamMatch[],
   where: "all" | "home" | "away",
+  winPoints = 3,
 ): SplitRecord {
   const rec: SplitRecord = {
     played: 0,
@@ -110,7 +111,7 @@ export function splitRecord(
     rec.played += 1;
     rec.goalsFor += t.goalsFor;
     rec.goalsAgainst += t.goalsAgainst;
-    rec.points += POINTS[t.result];
+    rec.points += pointsOf(t.result, winPoints);
     if (t.result === "W") rec.won += 1;
     else if (t.result === "D") rec.drawn += 1;
     else rec.lost += 1;
@@ -119,7 +120,7 @@ export function splitRecord(
 }
 
 export function parseTeamId(raw: string): number | null {
-  if (!/^\d{1,9}$/.test(raw)) return null;
+  if (!/^\d{1,10}$/.test(raw)) return null;
   const n = Number(raw);
-  return n > 0 ? n : null;
+  return n > 0 && n <= 2147483647 ? n : null;
 }

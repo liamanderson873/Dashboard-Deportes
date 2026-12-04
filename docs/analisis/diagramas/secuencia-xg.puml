@@ -1,0 +1,24 @@
+@startuml
+!include _estilo.iuml
+title Consulta de la probabilidad propia de un tiro
+
+actor Mantenedor as M
+participant "Python / scikit-learn" as P
+participant "Exportación\nversionada" as E
+participant "Next.js" as N
+database PostgreSQL as D
+actor Visitante as U
+participant "Mapa React" as R
+M -> P : Entrenar y evaluar, o exportar modelo ya ajustado
+P -> E : Medianas, escalas, categorías y coeficientes
+note over E,N : La exportación llega a la web con el código publicado
+U -> N : Abrir partido o perfil de jugador
+N -> D : Consultar tiros importados
+D --> N : Coordenadas, contexto y xG proveedor disponible
+N --> R : Tiros y código con parámetros exportados
+U -> R : Elegir nuestro modelo
+R -> R : Validar tiro y aplicar\ntransformaciones y logística
+R --> U : Probabilidad propia, puntos y detalle comparado
+note over U,R : Sin llamada a Python ni a BSD al cambiar el selector
+
+@enduml

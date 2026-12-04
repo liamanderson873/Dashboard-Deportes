@@ -153,5 +153,7 @@ describe("parseTeamId", () => {
       expect(parseTeamId(bad)).toBeNull();
     }
     expect(parseTeamId("86")).toBe(86);
+    expect(parseTeamId("1000000038")).toBe(1000000038);
+    expect(parseTeamId("2147483648")).toBeNull();
   });
 });

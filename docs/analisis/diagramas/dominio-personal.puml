@@ -1,0 +1,24 @@
+@startuml
+!include _estilo.iuml
+title Dominio: espacio personal
+
+class PerfilLocal {
+    versionFormato
+    ambitoDeportivo
+}
+class Favorito {
+    tipoEntidad
+    identificador
+}
+class AlineacionPersonal {
+    deporte
+}
+class Plaza {
+    posicionPermitida
+    jugadorOpcional
+}
+PerfilLocal "1" --> "0..*" Favorito : conserva
+PerfilLocal "1" --> "1" AlineacionPersonal : conserva
+AlineacionPersonal "1" --> "5..11" Plaza : contiene
+
+@enduml

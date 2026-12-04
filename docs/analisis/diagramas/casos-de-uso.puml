@@ -1,0 +1,43 @@
+@startuml
+!include _estilo.iuml
+title Casos de uso de Marcador
+
+left to right direction
+actor Visitante as V
+actor Mantenedor as M
+rectangle Marcador {
+ package "Consulta y comparación" {
+  usecase "CU-01\nConsultar clasificación y equipo" as CU01
+  usecase "CU-02\nExplorar estadísticas" as CU02
+  usecase "CU-03\nConsultar un jugador" as CU03
+  usecase "CU-04\nAnalizar partido y fuente de xG" as CU04
+  usecase "CU-05\nComparar entidades de fútbol" as CU05
+  usecase "CU-06\nExplorar mapa de jugadores NBA" as CU06
+ }
+ package "Modelos y escenarios" {
+  usecase "CU-07\nConsultar simulación de fútbol" as CU07
+  usecase "CU-08\nSimular escenarios NBA" as CU08
+ }
+ package "Espacio personal" {
+  usecase "CU-09\nGestionar favoritos" as CU09
+  usecase "CU-10\nCrear once o quinteto" as CU10
+ }
+ package Operación {
+  usecase "CU-11\nActualizar y sincronizar datos" as CU11
+  usecase "CU-12\nEntrenar y publicar modelos" as CU12
+ }
+}
+V -- CU01
+V -- CU02
+V -- CU03
+V -- CU04
+V -- CU05
+V -- CU06
+V -- CU07
+V -- CU08
+V -- CU09
+V -- CU10
+CU11 -- M
+CU12 -- M
+
+@enduml

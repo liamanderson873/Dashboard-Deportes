@@ -79,3 +79,12 @@ describe("formAriaLabel", () => {
     expect(formAriaLabel([])).toBe("Sin partidos jugados");
   });
 });
+
+ test("Segunda separates direct promotion, playoff and four relegation places", () => {
+  expect(zoneFor(2, 22, "sd")).toBe("top");
+  expect(zoneFor(3, 22, "sd")).toBe("playoff");
+  expect(zoneFor(6, 22, "sd")).toBe("playoff");
+  expect(zoneFor(7, 22, "sd")).toBeNull();
+  expect(zoneFor(18, 22, "sd")).toBeNull();
+  expect(zoneFor(19, 22, "sd")).toBe("bottom");
+});

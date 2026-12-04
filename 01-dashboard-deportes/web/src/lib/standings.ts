@@ -49,11 +49,17 @@ export function summarize(rows: StandingRow[]): StandingsSummary | null {
   return { leader, bestAttack, bestDefense, goalsPerMatch, matchesPlayed };
 }
 
-export type Zone = "top" | "bottom" | null;
+export type Zone = "top" | "playoff" | "bottom" | null;
 
 /** Top 4 and bottom 3, only in tables of 10 or more teams. */
-export function zoneFor(position: number, total: number): Zone {
+export function zoneFor(position: number, total: number, slug?: string): Zone {
   if (total < 10) return null;
+  if (slug === "sd") {
+    if (position >= 1 && position <= 2) return "top";
+    if (position >= 3 && position <= 6) return "playoff";
+    if (position > total - 4 && position <= total) return "bottom";
+    return null;
+  }
   if (position >= 1 && position <= 4) return "top";
   if (position > total - 3 && position <= total) return "bottom";
   return null;

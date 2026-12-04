@@ -14,7 +14,7 @@ describe("resolveRoute", () => {
   it("test_resolve_route_rejects_unknown_slug_and_bad_seasons", () => {
     expect(resolveRoute("xx", "2026")).toBeNull();
     expect(resolveRoute("pd", "abc")).toBeNull();
-    expect(resolveRoute("pd", "1999")).toBeNull();
+    expect(resolveRoute("pd", "1799")).toBeNull();
     expect(resolveRoute("pd", "")).toBeNull();
     expect(resolveRoute("", "2026")).toBeNull();
   });

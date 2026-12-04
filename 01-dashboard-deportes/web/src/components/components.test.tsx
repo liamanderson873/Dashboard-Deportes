@@ -120,17 +120,22 @@ describe("components", () => {
     expect(body.match(/role="row"/g)).toHaveLength(3);
   });
 
-  test("test_standings_table_marks_zones_in_big_tables", () => {
+  test("current standings distinguish European competitions and relegation in named colours", () => {
+    const html = renderToStaticMarkup(<StandingsTable slug="pd" season={2026} rows={rows(20)} />);
+    expect(html.match(/data-zone="cl"/g)).toHaveLength(4);
+    expect(html.match(/data-zone="el"/g)).toHaveLength(1);
+    expect(html.match(/data-zone="uecl"/g)).toHaveLength(1);
+    expect(html.match(/data-zone="rel"/g)).toHaveLength(3);
+    expect(html).toContain("Champions League");
+    expect(html).toContain("Europa League");
+    expect(html).toContain("Conference League");
+    expect(html).toContain("Descenso");
+    expect(html).toContain("football-zone-position");
+  });
+
+  test("historical standings never inherit current qualification bands", () => {
     const html = renderToStaticMarkup(<StandingsTable slug="pd" season={2024} rows={rows(20)} />);
-    expect(html.match(/data-zone="top"/g)).toHaveLength(4);
-    expect(html.match(/data-zone="bottom"/g)).toHaveLength(3);
-    // Fixed marks, different in shape, never following --accent or the club.
-    expect(html.match(/zone-mark zone-solid/g)).toHaveLength(4);
-    expect(html.match(/zone-mark zone-danger/g)).toHaveLength(3);
-    expect(html).not.toContain("inset_3px_0_0_var(--accent)");
-    // Zones are also named in text, not only by the coloured mark.
-    expect(html.match(/\(zona alta\)/g)).toHaveLength(4);
-    expect(html.match(/\(descenso\)/g)).toHaveLength(3);
+    expect(html).not.toContain('data-zone=');
   });
 
   test("standings_table_renders_rows_with_null_names_and_crest", () => {
@@ -174,7 +179,7 @@ describe("components", () => {
     expect(html).toContain('href="/pd/2024"');
     expect(html).toContain('href="/pl/2023"');
     expect(html).not.toContain('href="/sa/');
-    expect(html.match(/aria-disabled="true"/g)).toHaveLength(3);
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(4);
     expect(html).toContain("sin datos");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });

@@ -79,7 +79,7 @@ export function FootballTeamLogo({
 }) {
   return (
     <TeamCrest
-      crest={id ? (football[String(id)]?.src ?? null) : null}
+      crest={id ? (football[String(id)]?.src ?? (id >= 1_000_000_000 ? `https://sports.bzzoiro.com/img/team/${id - 1_000_000_000}/` : null)) : null}
       tla={name
         .split(/\s+/)
         .map((s) => s[0])

@@ -338,12 +338,12 @@ it("sums the shown shots in the lower third under the map", async () => {
   expect(plate().textContent).toContain("Jugador, Chelsea FC");
   // Últimos 5 partidos: el partido con tiros queda fuera.
   expect(figure("Tiros")).toBe("0");
-  expect(figure("xG")).toBe("—");
+  expect(figure("xG proveedor")).toBe("—");
   await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
   // El autogol no es un tiro del jugador: ni cuenta ni suma xG.
   expect(figure("Tiros")).toBe("2");
   expect(figure("Goles")).toBe("1");
-  expect(figure("xG")).toBe("0,35");
+  expect(figure("xG proveedor")).toBe("0,35");
   // Franja del club, nunca su acento (el rótulo es blanco).
   expect(plate().style.getPropertyValue("--club")).toBe("#034694");
   expect(plate().style.getPropertyValue("--accent")).toBe("");

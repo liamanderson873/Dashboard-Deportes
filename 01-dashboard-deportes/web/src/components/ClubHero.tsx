@@ -19,6 +19,7 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
   const [selectedId, setSelectedId] = useState("");
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const options = clubPhotoOptions(club.id, season, mode);
+  const hasEditorialPhotos = clubPhotoOptions(club.id, season, "season").length > 0 || clubPhotoOptions(club.id, season, "iconic").length > 0;
   const photo = options.find((item) => item.id === selectedId) ?? options[0];
   const available = !!photo && failedSrc !== photo.src;
   const changeMode = (next: ClubPhotoMode) => {
@@ -52,10 +53,10 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
       </div>
       <div className="club-editorial-tools">
         <div className="club-photo-preference">
-          <div className="club-photo-switch" role="group" aria-label="Fotografía de fondo">
+          {hasEditorialPhotos && <div className="club-photo-switch" role="group" aria-label="Fotografía de fondo">
             <button type="button" aria-pressed={mode === "season"} onClick={() => changeMode("season")}>Esta temporada</button>
             <button type="button" aria-pressed={mode === "iconic"} onClick={() => changeMode("iconic")}>Momento icónico</button>
-          </div>
+          </div>}
           {options.length > 1 && (
             <label className="club-photo-choice">Fotografía
               <select value={photo.id} onChange={(event) => setSelectedId(event.target.value)}>

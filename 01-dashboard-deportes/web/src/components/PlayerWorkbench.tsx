@@ -7,6 +7,7 @@ import {
   metricKeys,
   metricValue,
   type Metric,
+  type MetricMode,
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe } from "@/lib/players-es";
@@ -64,7 +65,8 @@ export function PlayerWorkbench({
   const [period, setPeriod] = useState<"season" | "five">(
       initial.period === "five" ? "five" : "season",
     ),
-    [per90, setPer90] = useState(initial.mode === "90");
+    [mode, setMode] = useState<MetricMode>(initial.mode === "90" ? "90" : initial.mode === "game" ? "game" : "total");
+  const per90 = mode === "90";
   const [a, setA] = useState(initial.a ?? ""),
     [b, setB] = useState(initial.b ?? "");
   const { state, update, failed } = usePersonal();
@@ -93,8 +95,8 @@ export function PlayerWorkbench({
             ageAt(r.player.birth, today)! <= Number(maxAge))),
     )
     .sort((a, b) => {
-      const av = sort === "minutes" ? a.minutes : metricValue(a, sort, per90),
-        bv = sort === "minutes" ? b.minutes : metricValue(b, sort, per90);
+      const av = sort === "minutes" ? a.minutes : metricValue(a, sort, mode),
+        bv = sort === "minutes" ? b.minutes : metricValue(b, sort, mode);
       return av === null
         ? bv === null
           ? a.player.id - b.player.id
@@ -115,7 +117,7 @@ export function PlayerWorkbench({
       age: maxAge,
       sort,
       period,
-      mode: per90 ? "90" : "total",
+      mode,
       a,
       b,
     })) {
@@ -136,7 +138,7 @@ export function PlayerWorkbench({
     maxAge,
     sort,
     period,
-    per90,
+    mode,
     a,
     b,
     surface,
@@ -185,10 +187,11 @@ export function PlayerWorkbench({
             <Field label={pe.mode}>
               <select
                 className={control}
-                value={per90 ? "90" : "total"}
-                onChange={(e) => setPer90(e.target.value === "90")}
+                value={mode}
+                onChange={(e) => setMode(e.target.value as MetricMode)}
               >
                 <option value="total">{pe.totals}</option>
+                <option value="game">{pe.perGame}</option>
                 <option value="90">{pe.per90}</option>
               </select>
             </Field>
@@ -263,10 +266,11 @@ export function PlayerWorkbench({
             <Field label={pe.mode}>
               <select
                 className={control}
-                value={per90 ? "90" : "total"}
-                onChange={(e) => setPer90(e.target.value === "90")}
+                value={mode}
+                onChange={(e) => setMode(e.target.value as MetricMode)}
               >
                 <option value="total">{pe.totals}</option>
+                <option value="game">{pe.perGame}</option>
                 <option value="90">{pe.per90}</option>
               </select>
             </Field>
@@ -349,7 +353,7 @@ export function PlayerWorkbench({
                     setMaxAge("");
                     setSort("goals");
                     setPeriod("season");
-                    setPer90(false);
+                    setMode("total");
                   }}
                 >
                   {pe.reset}
@@ -373,7 +377,7 @@ export function PlayerWorkbench({
             rows={filtered}
             base={base}
             teams={data.teams}
-            per90={per90}
+            per90={mode}
             extraMetric={sort === "minutes" ? undefined : sort}
             sort={sort}
             starred={state.players}
@@ -408,7 +412,7 @@ export function PlayerWorkbench({
               base={base}
               one={one}
               two={two}
-              per90={per90}
+              per90={mode}
               cohort={rows}
               minimum={Math.max(min, period === "five" ? 90 : 180)}
             />

@@ -1,4 +1,4 @@
-export type CompetitionCode = "PD" | "PL" | "SA" | "BL1" | "FL1";
+export type CompetitionCode = "PD" | "SD" | "PL" | "SA" | "BL1" | "FL1";
 
 export type Competition = {
   code: CompetitionCode;
@@ -9,6 +9,7 @@ export type Competition = {
 
 export const COMPETITIONS: readonly Competition[] = [
   { code: "PD", slug: "pd", name: "LaLiga", country: "España" },
+  { code: "SD", slug: "sd", name: "Segunda División", country: "España" },
   { code: "PL", slug: "pl", name: "Premier League", country: "Inglaterra" },
   { code: "SA", slug: "sa", name: "Serie A", country: "Italia" },
   { code: "BL1", slug: "bl1", name: "Bundesliga", country: "Alemania" },
@@ -26,9 +27,16 @@ export function formatSeason(startYear: number): string {
   return `${startYear}-${end}`;
 }
 
-/** Four-digit integer year between 2000 and 2100, otherwise null. */
+/** Four-digit integer year between 1800 and 2100, otherwise null. */
 export function parseSeason(raw: string): number | null {
   if (!/^\d{4}$/.test(raw)) return null;
   const year = Number(raw);
-  return year >= 2000 && year <= 2100 ? year : null;
+  return year >= 1800 && year <= 2100 ? year : null;
+}
+
+/** Historical league scoring; disciplinary deductions are not inferred. */
+export function pointsForWin(code: CompetitionCode, season: number): number {
+  const introduced = { PD: 1995, SD: 1995, PL: 1981, SA: 1994, BL1: 1995, FL1: 1994 };
+  if (code === "FL1" && season === 1988) return 3;
+  return season >= introduced[code] ? 3 : 2;
 }

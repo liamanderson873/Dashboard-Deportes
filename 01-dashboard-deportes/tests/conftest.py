@@ -17,7 +17,7 @@ def engine():
         name = conn.execute(text("SELECT current_database()")).scalar()
         if name != "sports_test":
             raise RuntimeError(f'Refusing destructive tests against database "{name}"; expected sports_test.')
-        conn.execute(text("DROP TABLE IF EXISTS bsd_player_matches, bsd_squads, bsd_matches, bsd_players, bsd_team_map, bsd_teams, bsd_seasons, match_stats, scorers, squad_members, players, competitions, matches, teams CASCADE"))
+        conn.execute(text("DROP TABLE IF EXISTS football_detail_attempts, football_history_runs, football_model_reports, bsd_player_matches, bsd_squads, bsd_matches, bsd_players, bsd_team_map, bsd_teams, bsd_seasons, match_stats, scorers, squad_members, players, competitions, matches, teams CASCADE"))
     yield eng
     eng.dispose()
 

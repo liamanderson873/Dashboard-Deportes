@@ -64,7 +64,7 @@
   --border-strong: #b4bac3;
   --surface-2: #f1f2f4;
   --accent-soft: #e9ebef;
-  --accent: var(--club-readable, var(--club-ink, #145c39));
+  --accent: var(--club-readable, var(--club-ink, var(--section-readable, var(--section-accent, #145c39))));
   --on-accent: #ffffff;
   color: var(--fg);
 }
@@ -1376,4 +1376,104 @@ body {
   .club-editorial-stage[data-framing="group"] .club-editorial-copy { max-width:100%; }
   .club-editorial-stage[data-framing="group"] .club-editorial-photo { width:100%;height:280px;mask-image:linear-gradient(180deg,#000 80%,transparent); }
   .club-editorial-stage[data-framing="group"] .club-editorial-photo img { object-fit:contain;object-position:center top; }
+}
+
+/* Segunda: distinguish playoff places without relying on colour alone. */
+.zone-playoff { --zone-fill: #b7791f; }
+.zone-key.zone-playoff { background: #b7791f; }
+
+
+/* Section identities approved in the preview: clubs and NBA have no section marker. */
+:root:has([data-football-section="estadisticas"]) {
+  --section-base: #154866;
+  --section-deep: #0b3049;
+  --section-accent: #087a9a;
+  --section-readable: #086d8b;
+  --section-soft: #e1f1f5;
+  --section-glow: #46c6e4;
+  --section-line: #c2dfe8;
+}
+:root:has([data-football-section="modelos"]) {
+  --section-base: #43366f;
+  --section-deep: #292148;
+  --section-accent: #6a46a0;
+  --section-readable: #6a46a0;
+  --section-soft: #eee8f8;
+  --section-glow: #b8a0ed;
+  --section-line: #d9cdec;
+}
+:root:has([data-football-section]) body {
+  background-color: var(--section-base);
+  background-image:
+    radial-gradient(ellipse at 92% 3%, color-mix(in srgb,var(--section-glow) 20%,transparent),transparent 65%),
+    repeating-linear-gradient(90deg,transparent 0 104px,#ffffff08 104px 208px);
+  background-size: auto,auto;
+  background-position: center;
+  background-repeat: no-repeat,repeat;
+}
+:root:has([data-football-section="modelos"]) body {
+  background-image:
+    radial-gradient(ellipse at 92% 3%,#b8a0ed20,transparent 65%),
+    linear-gradient(#ffffff08 1px,transparent 1px),
+    linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+  background-size: auto,52px 52px,52px 52px;
+  background-repeat: no-repeat,repeat,repeat;
+}
+[data-football-section].football-hero {
+  background: linear-gradient(110deg,var(--section-deep),color-mix(in srgb,var(--section-deep) 82%,var(--section-base)));
+  border-left-color: var(--section-accent);
+  --on-ink: #ffffff;
+  --on-ink-muted: #e8eef8;
+}
+[data-football-section].football-hero .sport-scene {
+  opacity: .13;
+}
+:root:has([data-football-section]) .site-band[data-sport="football"] {
+  --ink: #f7fafb;
+  --on-ink: var(--section-deep);
+  --on-ink-muted: #42586c;
+  color: var(--section-deep);
+  background: #f7fafbf5;
+  border-top-color: var(--section-accent);
+  border-bottom-color: var(--section-line);
+}
+:root:has([data-football-section]) :is(.bg-card,.statistics-controls,.ranking-card,.evolution-chart,.selection-card,.chart-legend-button,.table-toolbar,.table-footnote,.explore-dialog):where(:not(.analysis-panel *)) {
+  --accent-soft: var(--section-soft);
+}
+:root:has([data-football-section]) .ranking-chart {
+  --accent: var(--section-readable);
+  --fg: var(--section-deep);
+  --muted: #526579;
+  --border: var(--section-line);
+}
+:root:has([data-football-section]) .shell:has(> .football-hero) .statistics-heading h2 {
+  color: var(--section-deep);
+}
+@media (min-width:1280px) {
+  :root:has([data-football-section]) .sport-primary-nav[data-sport="football"] {
+    background: var(--section-deep);
+  }
+  :root:has([data-football-section]) .sport-primary-nav[data-sport="football"]::after {
+    background: radial-gradient(ellipse at 70% 50%,transparent 35%,#ffffff18 35.2%,#ffffff18 35.5%,transparent 35.7%,transparent 53%,#ffffff12 53.2%,#ffffff12 53.5%,transparent 53.7%);
+    opacity: 1;
+  }
+  :root:has([data-football-section="modelos"]) .sport-primary-nav[data-sport="football"]::after {
+    background-image: linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+    background-size: 45px 45px;
+    transform: rotate(-12deg);
+  }
+  :root:has([data-football-section]) .sport-primary-nav[data-sport="football"] li a[aria-current] {
+    color: var(--section-deep);
+    border-left-color: var(--section-glow);
+  }
+}
+@media (max-width:1279px) {
+  :root:has([data-football-section]) .sport-primary-nav[data-sport="football"] li a[aria-current] {
+    background: var(--section-soft);
+    color: var(--section-deep);
+  }
+}
+
+:root:has([data-football-section]) .analysis-panel {
+  --accent: var(--club-accent,var(--section-glow));
 }

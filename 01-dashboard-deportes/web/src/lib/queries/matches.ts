@@ -21,6 +21,7 @@ export async function getMatchdays(
       ))::int AS played
     FROM matches
     WHERE competition = ${competition} AND season = ${season}
+      AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
       AND matchday IS NOT NULL
     GROUP BY matchday
     ORDER BY matchday`;
@@ -29,6 +30,7 @@ export async function getMatchdays(
 export type MatchSqlRow = {
   id: number;
   matchday: number | null;
+  stage?: string | null;
   utc_date: Date;
   status: string;
   home_goals: number | null;
@@ -51,6 +53,7 @@ export function toMatchRow(r: MatchSqlRow): MatchRow {
   return {
     id: r.id,
     matchday: r.matchday,
+    stage: r.stage ?? null,
     utcDate: r.utc_date,
     status: r.status,
     homeGoals: r.home_goals,
@@ -84,6 +87,7 @@ export async function getMatchesByMatchday(
     SELECT
       m.id::int AS id,
       m.matchday::int AS matchday,
+      m.stage,
       m.utc_date,
       m.status,
       m.home_goals::int AS home_goals,
@@ -104,6 +108,7 @@ export async function getMatchesByMatchday(
     JOIN teams h ON h.id = m.home_team_id
     JOIN teams a ON a.id = m.away_team_id
     WHERE m.competition = ${competition} AND m.season = ${season}
+      AND (m.stage IS NULL OR m.stage IN ('regular-season', 'league-phase'))
       AND m.matchday = ${matchday}
     ORDER BY m.utc_date, m.id`;
   return rows.map(toMatchRow);

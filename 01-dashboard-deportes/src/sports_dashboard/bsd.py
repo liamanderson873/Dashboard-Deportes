@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LEAGUES = {
     "PD": ("Spain", "La Liga"), "PL": ("England", "Premier League"),
     "SA": ("Italy", "Serie A"), "BL1": ("Germany", "Bundesliga"),
-    "FL1": ("France", "Ligue 1"),
+    "FL1": ("France", "Ligue 1"), "SD": ("Spain", "Segunda División"),
 }
 
 
@@ -125,7 +125,7 @@ def valid_id(value):
     return value
 
 
-def select_season(leagues, code, year):
+def select_season(leagues, code, year, client=None):
     country, name = LEAGUES[code]
     candidates = [r for r in leagues if r.get("country") == country and r.get("name") == name and r.get("is_women") is False]
     if len(candidates) != 1:
@@ -133,7 +133,14 @@ def select_season(leagues, code, year):
     league = candidates[0]
     season = league.get("current_season") or {}
     if season.get("year") != year:
-        raise BsdError(f"{code}: la temporada actual del proveedor no corresponde a {year}.")
+        if client is None:
+            raise BsdError(f"{code}: la temporada actual del proveedor no corresponde a {year}.")
+        data = client.get(f"leagues/{league['id']}/seasons/")
+        rows = data.get("results", data.get("seasons", []))
+        candidates = [s for s in rows if s.get("year") == year]
+        if len(candidates) != 1:
+            raise BsdError(f"{code}: temporada {year} no disponible de forma inequívoca.")
+        season = candidates[0]
     valid_id(league.get("id"))
     valid_id(season.get("id"))
     return league, season
@@ -151,11 +158,15 @@ def upsert_player(conn, profile, authoritative=True):
     clean = {k: profile.get(k) for k in ("jersey_number", "short_name") if profile.get(k) is not None}
     conn.execute(text("""INSERT INTO bsd_players(id,name,position,date_of_birth,nationality,profile)
         VALUES(:id,COALESCE(:name,:fallback),:position,:birth,:nationality,CAST(:profile AS jsonb))
-        ON CONFLICT(id) DO UPDATE SET name=COALESCE(:name,bsd_players.name),
+        ON CONFLICT(id) DO UPDATE SET name=CASE WHEN :authoritative OR bsd_players.name LIKE 'Jugador #%'
+          THEN COALESCE(:name,bsd_players.name) ELSE bsd_players.name END,
         position=CASE WHEN :authoritative THEN COALESCE(EXCLUDED.position,bsd_players.position)
           ELSE COALESCE(bsd_players.position,EXCLUDED.position) END,
-        date_of_birth=COALESCE(EXCLUDED.date_of_birth,bsd_players.date_of_birth),
-        nationality=COALESCE(EXCLUDED.nationality,bsd_players.nationality),profile=bsd_players.profile||EXCLUDED.profile"""),
+        date_of_birth=CASE WHEN :authoritative THEN COALESCE(EXCLUDED.date_of_birth,bsd_players.date_of_birth)
+          ELSE COALESCE(bsd_players.date_of_birth,EXCLUDED.date_of_birth) END,
+        nationality=COALESCE(bsd_players.nationality,EXCLUDED.nationality),
+        profile=CASE WHEN :authoritative THEN bsd_players.profile||EXCLUDED.profile
+          ELSE EXCLUDED.profile||bsd_players.profile END"""),
         {"id": pid, "name": name, "fallback": f"Jugador #{pid}", "position": position, "birth": birth,
          "nationality": profile.get("nationality"), "profile": json.dumps(clean), "authoritative": authoritative})
 
@@ -212,7 +223,7 @@ def import_details(engine, client, event, code, year):
 
 
 def import_competition(engine, client, leagues, code, year, limit=None, refresh=False, workers=4):
-    league, season = select_season(leagues, code, year)
+    league, season = select_season(leagues, code, year, client)
     lid, sid = league["id"], season["id"]
     teams = list(client.pages("teams/", {"league_id": lid, "season_id": sid, "limit": 200}))
     events = list(client.pages("events/", {"league_id": lid, "season_id": sid, "limit": 200}))
@@ -229,21 +240,27 @@ def import_competition(engine, client, leagues, code, year, limit=None, refresh=
           {"code": code, "year": year, "league": lid, "season": sid, "name": season.get("name", str(year))})
         for team in teams:
             conn.execute(text("""INSERT INTO bsd_teams(id,name) VALUES(:id,:name)
-              ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name"""), {"id": valid_id(team.get("id")), "name": team["name"]})
+              ON CONFLICT(id) DO UPDATE SET name=CASE WHEN :current THEN EXCLUDED.name ELSE bsd_teams.name END"""),
+              {"id": valid_id(team.get("id")), "name": team["name"],
+               "current": (league.get("current_season") or {}).get("year") == year})
         for event in events:
             for side in ("home", "away"):
                 conn.execute(text("""INSERT INTO bsd_teams(id,name) VALUES(:id,:name) ON CONFLICT(id) DO NOTHING"""),
                              {"id": valid_id(event[f"{side}_team_id"]), "name": event[f"{side}_team"]})
-            conn.execute(text("""INSERT INTO bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status,home_goals,away_goals,matchday)
-              VALUES(:id,:code,:year,:home_team_id,:away_team_id,:event_date,:status,:home_score,:away_score,:round_number)
+            conn.execute(text("""INSERT INTO bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status,home_goals,away_goals,matchday,stage)
+              VALUES(:id,:code,:year,:home_team_id,:away_team_id,:event_date,:status,:home_score,:away_score,:round_number,:stage)
               ON CONFLICT(id) DO UPDATE SET utc_date=EXCLUDED.utc_date,status=EXCLUDED.status,
               home_team_id=EXCLUDED.home_team_id,away_team_id=EXCLUDED.away_team_id,
-              home_goals=EXCLUDED.home_goals,away_goals=EXCLUDED.away_goals,matchday=EXCLUDED.matchday"""), {**event, "code": code, "year": year})
+              home_goals=EXCLUDED.home_goals,away_goals=EXCLUDED.away_goals,matchday=EXCLUDED.matchday,
+              stage=COALESCE(EXCLUDED.stage,bsd_matches.stage)"""),
+              {**event, "code": code, "year": year, "stage": event.get("stage"),
+               "status": {"notstarted": "upcoming", "canceled": "cancelled", "inprogress": "live"}.get(event["status"], event["status"])})
         # Only invalidate explicitly replaced fixtures, never a list complement.
         if replaced:
             conn.execute(text("DELETE FROM bsd_player_matches WHERE match_id=ANY(:ids)"), {"ids": replaced})
             conn.execute(text("UPDATE bsd_matches SET status='replaced',home_goals=NULL,away_goals=NULL WHERE id=ANY(:ids)"), {"ids": replaced})
-    for team in teams:
+    # The squad endpoint is current-only; historical membership comes from lineups.
+    for team in (teams if (league.get("current_season") or {}).get("year") == year else []):
         squad = client.get(f"teams/{team['id']}/squad/")
         if squad.get("team_id") != team["id"] or not isinstance(squad.get("players"), list):
             raise BsdError("Plantilla con contrato o identidad inesperados.")

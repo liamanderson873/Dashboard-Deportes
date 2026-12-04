@@ -116,8 +116,10 @@ if (-not $ActualizarDatos) {
   } else {
     Paso "2/4 Fútbol, temporada $Season"
     Python "Partidos, equipos y goleadores" @("-m", "sports_dashboard.ingest", "--competitions", "PD,PL,SA,BL1,FL1", "--seasons", "$Season")
-    Python "Jugadores, alineaciones y tiros (Bzzoiro)" @("-m", "sports_dashboard.bsd", "--competitions", "PD", "PL", "SA", "BL1", "FL1", "--season", "$Season") -ParcialEsAviso
+    Python "Jugadores, alineaciones y tiros (Bzzoiro)" @("-m", "sports_dashboard.bsd", "--competitions", "PD", "SD", "PL", "SA", "BL1", "FL1", "--season", "$Season") -ParcialEsAviso
+    Python "Calendario y clasificación de Segunda" @("-m", "sports_dashboard.football_history", "--competitions", "SD", "--years", "$Season", "--fixtures-only", "--refresh", "--budget", "100")
     Python "Correspondencias de equipos" @("-m", "sports_dashboard.bsd", "--mapping-file", "data/bsd_team_map.json") -ParcialEsAviso
+    Python "Modelos de fútbol y simulación" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--publish")
   }
   if ($SinNba) {
     Paso "3/4 NBA: omitida (-SinNba)"

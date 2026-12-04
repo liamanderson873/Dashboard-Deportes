@@ -14,8 +14,11 @@ import {
   similarPlayers,
   type Aggregate,
   type Metric,
+  type MetricMode,
+  isPlayerPercentage,
   type PlayerData,
 } from "@/lib/player-analytics";
+import { playerMetrics } from "@/lib/statistics";
 import { pe, fmt, positionLabel } from "@/lib/players-es";
 import { nationalityLabel } from "@/lib/translate";
 import { Field, button, control } from "./PlayerShared";
@@ -33,17 +36,13 @@ export function Comparison({
 }: {
   one: Aggregate;
   two: Aggregate;
-  per90: boolean;
+  per90: boolean | MetricMode;
   cohort: Aggregate[];
   minimum: number;
   base?: string;
 }) {
   const [group, setGroup] = useState("all");
-  const groups: Record<string, Metric[]> = {
-    attack: ["goals", "assists", "shots", "shotsOnTarget", "xg", "xa"],
-    ball: ["passes", "keyPasses", "dribbles"],
-    defence: ["tackles", "interceptions", "duelsWon", "saves"],
-  };
+  const groups: Record<string, Metric[]> = Object.fromEntries([...new Set(playerMetrics.map(m=>m.category))].map(category=>[category,playerMetrics.filter(m=>m.category===category).map(m=>m.key as Metric)]));
   const shown = groups[group] ?? metricKeys;
   return (
     <>
@@ -55,9 +54,7 @@ export function Comparison({
           onChange={(e) => setGroup(e.target.value)}
         >
           <option value="all">Todas las métricas</option>
-          <option value="attack">Ataque y ocasiones</option>
-          <option value="ball">Pase y creación</option>
-          <option value="defence">Defensa y portería</option>
+          {Object.keys(groups).map(category=><option key={category} value={category}>{category}</option>)}
         </select>
       </label>
       <div className="overflow-x-auto rounded-panel border border-border bg-card">
@@ -85,7 +82,7 @@ export function Comparison({
                   const pc = percentile(r, cohort, k, minimum);
                   return (
                     <td key={r.player.id} className="num p-3">
-                      <strong>{fmt(metricValue(r, k, per90))}</strong>
+                      <strong>{fmt(metricValue(r, k, per90))}{isPlayerPercentage(k)?" %":""}</strong>
                       <span className="mt-1 block text-xs text-subtle">
                         {r.coveredMatches[k]}/{r.matches} {pe.observed}
                         {pc ? `, percentil ${fmt(pc.value, 0)} (n=${pc.size})` : ""}
@@ -116,7 +113,7 @@ export function PlayerProfile({
   activity?: FootballActivity[];
 }) {
   const [period, setPeriod] = useState<"season" | "five">("season"),
-    [per90, setPer90] = useState(false);
+    [mode, setMode] = useState<MetricMode>("total");
   const rows = useMemo(
     () => aggregatePlayers(data.players, data.appearances, period),
     [data, period],
@@ -193,10 +190,11 @@ export function PlayerProfile({
         <Field label={pe.mode}>
           <select
             className={control}
-            value={per90 ? "90" : "total"}
-            onChange={(e) => setPer90(e.target.value === "90")}
+            value={mode}
+            onChange={(e) => setMode(e.target.value as MetricMode)}
           >
             <option value="total">{pe.totals}</option>
+            <option value="game">{pe.perGame}</option>
             <option value="90">{pe.per90}</option>
           </select>
         </Field>
@@ -219,7 +217,7 @@ export function PlayerProfile({
             <div key={k} className="stat-card bg-card p-4 sm:p-5">
               <p className="eyebrow">{pe.metrics[k]}</p>
               <p className="score my-3 text-4xl">
-                {fmt(metricValue(row, k, per90))}
+                {fmt(metricValue(row, k, mode))}
               </p>
               <p className="text-xs text-subtle">
                 {row.coveredMatches[k]}/{row.matches} {pe.observed}
@@ -227,28 +225,21 @@ export function PlayerProfile({
             </div>
           ))}
         </div>
-        <details className="mt-2">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs font-semibold text-accent">
-            Explorar todas las métricas +
-          </summary>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {metricKeys
-              .filter(
-                (k) => !["goals", "assists", "shots", "passes"].includes(k),
-              )
-              .map((k) => (
-                <div key={k} className="stat-card bg-card p-4">
+        {[...new Set(playerMetrics.map(m=>m.category))].map(category=>(
+          <details className="mt-3 rounded-panel border border-border bg-card p-4" key={category}>
+            <summary className="min-h-11 cursor-pointer font-semibold text-accent">{category}</summary>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {playerMetrics.filter(m=>m.category===category).map(m=>{
+                const k=m.key as Metric;
+                return <div key={k} className="stat-card bg-card p-4">
                   <p className="eyebrow">{pe.metrics[k]}</p>
-                  <p className="score my-3 text-3xl">
-                    {fmt(metricValue(row, k, per90))}
-                  </p>
-                  <p className="text-xs text-subtle">
-                    {row.coveredMatches[k]}/{row.matches} {pe.observed}
-                  </p>
-                </div>
-              ))}
-          </div>
-        </details>
+                  <p className="score my-3 text-3xl">{fmt(metricValue(row,k,mode))}{isPlayerPercentage(k)?" %":""}</p>
+                  <p className="text-xs text-subtle">{row.coveredMatches[k]}/{row.matches} {pe.observed}</p>
+                </div>;
+              })}
+            </div>
+          </details>
+        ))}
       </section>
       <p className="mb-8 text-xs text-subtle">{pe.formula}</p>
       {points.length > 1 && allGcaKnown && (

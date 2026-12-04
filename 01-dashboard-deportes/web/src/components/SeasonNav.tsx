@@ -1,5 +1,6 @@
 import {StatisticsContextLink} from "./StatisticsContextLink";
 import Link from "next/link";
+import { HistoricalSeasonSelect } from "./HistoricalSeasonSelect";
 import { formatSeason } from "@/lib/competitions";
 import { es } from "@/lib/es";
 import { sectionHref, type SectionId } from "@/lib/sections";
@@ -18,6 +19,7 @@ export function SeasonNav({
   section?: SectionId;
   hrefFor?: (season: number) => string;
 }) {
+  if (seasons.length > 6) return <nav aria-label={es.nav.seasons} className="min-w-0 max-w-full"><HistoricalSeasonSelect active={active} options={seasons.map(season => ({ season, label: formatSeason(season), href: hrefFor ? hrefFor(season) : sectionHref(slug, season, section) }))} /></nav>;
   const Destination = section === "estadisticas" ? StatisticsContextLink : Link;
   return (
     <nav aria-label={es.nav.seasons} className="min-w-0 max-w-full shrink-0">

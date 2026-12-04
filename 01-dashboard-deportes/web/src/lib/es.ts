@@ -15,6 +15,7 @@ export const es = {
   },
 
   sections: {
+    modelos: "Laboratorio",
     clasificacion: "Clasificación",
     resultados: "Resultados",
     goleadores: "Goleadores",

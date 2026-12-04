@@ -6,7 +6,8 @@ import teams from "./club-photo-teams.json";
 it("keeps historical photos out of an unrelated season or club", () => {
   expect(clubPhotoOptions(81, 2026, "season").every((photo) => photo.id !== "barca-messi-2011")).toBe(true);
   expect(clubPhotoOptions(81, 2026, "iconic")[0].id).toBe("barca-messi-2011");
-  expect(clubPhotoOptions(81, 2010, "season")[0].id).toBe("barca-messi-2011");
+  expect(clubPhotoOptions(81, 2010, "season")).toEqual([]);
+  expect(clubPhotoOptions(81, 2025, "iconic")).toEqual([]);
   expect(clubPhotoOptions(5335, 2025, "season")).toEqual([]);
   expect(clubPhotoOptions(999999, 2026, "iconic")).toEqual([]);
 });

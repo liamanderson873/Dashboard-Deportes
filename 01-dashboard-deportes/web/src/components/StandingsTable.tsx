@@ -1,22 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { TableToolbar, foldTableName } from "./TableToolbar";
 import Link from "next/link";
 import { es } from "@/lib/es";
 import { clubColor, clubVars } from "@/lib/club-colors";
 import { teamHref } from "@/lib/sections";
-import { zoneFor, type StandingRow } from "@/lib/standings";
+import type { StandingRow } from "@/lib/standings";
+import { footballZoneFor } from "@/lib/football-zones";
+import { FootballZonesLegend } from "./FootballZonesLegend";
 import { FormDots } from "./FormDots";
 import { PointsBar } from "./PointsBar";
 import { TeamCrest } from "./TeamCrest";
-
-// 3px mark on the left edge of the position cell (inset shadow, so it does not
-// shift the column).
-const ZONE_MARK = {
-  top: "zone-mark zone-solid",
-  bottom: "zone-mark zone-danger",
-} as const;
 
 const TH = "text-[0.75rem] font-semibold text-muted";
 const LG = "hidden lg:block";
@@ -78,7 +73,7 @@ export function StandingsTable({
         </div>
         <div role="rowgroup" className="flex flex-col gap-1.5">
           {visible.map((r) => {
-            const zone = zoneFor(r.position, rows.length);
+            const zone = footballZoneFor(r.position, rows.length, slug, season);
             const name = r.shortName || r.team;
             // The club vars live on a plain wrapper so the white scope of
             // .rotulo can still derive --accent from --club-ink.
@@ -89,20 +84,19 @@ export function StandingsTable({
               >
                 <div
                   role="row"
-                  data-zone={zone ?? undefined}
+                  data-zone={zone?.key}
                   className="rotulo standings-grid standings-row"
                 >
                   <div
                     role="cell"
-                    className={`num text-right font-medium text-muted ${zone ? ZONE_MARK[zone] : ""}`}
+                    className="num text-right font-medium text-muted"
                   >
-                    {r.position}
-                    {zone ? (
-                      <span className="sr-only">
-                        {" "}
-                        ({es.standings.zones[zone]})
-                      </span>
-                    ) : null}
+                    <span className={zone ? "football-zone-position" : undefined}
+                      style={zone ? {"--football-zone-color":zone.color} as CSSProperties : undefined}
+                      title={zone?.label}>
+                      {r.position}
+                      {zone && <span className="sr-only"> ({zone.label})</span>}
+                    </span>
                   </div>
                   <div role="cell" className="row-link-cell min-w-0">
                     <Link
@@ -143,30 +137,13 @@ export function StandingsTable({
 }
 
 /** Explains the zone marks with text (not colour alone) and the form chips. */
-export function StandingsLegend({ showZones }: { showZones: boolean }) {
+export function StandingsLegend({ showZones, slug, season, total }: { showZones: boolean; slug?: string; season?: number; total?: number }) {
+  const size=total ?? (slug === "sd" ? 22 : slug === "bl1" || slug === "fl1" ? 18 : 20);
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.8125rem] text-muted">
-      <span className="sr-only">{es.standings.legendTitle}: </span>
-      {showZones ? (
-        <>
-          <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="zone-chip">
-              <span className="zone-key zone-solid" />
-            </span>
-            {es.standings.legendTop}
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="zone-chip">
-              <span className="zone-key zone-danger" />
-            </span>
-            {es.standings.legendBottom}
-          </span>
-        </>
-      ) : null}
-      <span className="inline-flex items-center gap-2">
-        <span aria-hidden="true" className="inline-flex">
-          <FormDots form={["W", "D", "L"]} />
-        </span>
+    <div className="mt-4 space-y-3">
+      {showZones && <FootballZonesLegend slug={slug ?? ""} season={season} total={size} />}
+      <span className="inline-flex items-center gap-2 text-[0.8125rem] text-muted">
+        <span aria-hidden="true" className="inline-flex"><FormDots form={["W", "D", "L"]} /></span>
         {es.standings.legendForm}
       </span>
     </div>

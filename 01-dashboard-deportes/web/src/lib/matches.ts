@@ -11,6 +11,7 @@ export type TeamRef = {
 export type MatchRow = {
   id: number;
   matchday: number | null;
+  stage?: string | null;
   utcDate: Date;
   status: string;
   home: TeamRef;

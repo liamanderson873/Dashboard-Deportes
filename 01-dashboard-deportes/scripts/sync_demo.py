@@ -38,6 +38,7 @@ FOOTBALL = (
     "bsd_squads",
     "bsd_matches",
     "bsd_player_matches",
+    "football_model_reports",
 )
 NBA = (
     "nba_teams",
@@ -52,6 +53,7 @@ NBA = (
     "nba_prediction_history",
 )
 DELETE_ORDER = (
+    "football_model_reports",
     "match_stats",
     "scorers",
     "squad_members",
@@ -288,6 +290,28 @@ def sync_connections(
     return report
 
 
+
+def prepare_football_schema(source, target):
+    """Apply only the additive columns and derived-report table used by this release."""
+    for name, additions in {
+        "matches": {"stage": "TEXT"},
+        "bsd_matches": {"stage": "TEXT", "core_match_id": "INTEGER"},
+    }.items():
+        available = {name for name, _ in columns(source, "public", name)}
+        for column, kind in additions.items():
+            if column in available:
+                target.execute(sql.SQL("ALTER TABLE {} ADD COLUMN IF NOT EXISTS {} ").format(
+                    table("public", name), sql.Identifier(column)) + sql.SQL(kind))
+    if columns(source, "public", "football_model_reports"):
+        target.execute((ROOT / "sql" / "football_models.sql").read_text(encoding="utf-8"))
+        # Preserve the existing public reader's SELECT-only access for the new report table.
+        reader = target.execute("SELECT 1 FROM pg_roles WHERE rolname='marcador_web'").fetchone()
+        if reader and target.execute(
+            "SELECT has_table_privilege('marcador_web','public.bsd_matches','SELECT')"
+        ).fetchone()[0]:
+            target.execute("GRANT SELECT ON TABLE public.football_model_reports TO marcador_web")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sport", choices=("football", "nba"), required=True)
@@ -307,6 +331,9 @@ def main():
             psycopg.connect(source_url, connect_timeout=10) as source,
             psycopg.connect(target_url, connect_timeout=15) as target,
         ):
+            if args.sport == "football":
+                prepare_football_schema(source, target)
+                source.rollback()  # Introspection must not precede the snapshot transaction.
             if args.check:
                 names = FOOTBALL if args.sport == "football" else NBA
                 for name in names:
@@ -326,6 +353,7 @@ def main():
                             raise ValueError(
                                 "La conexión de publicación no tiene permisos suficientes; usa la cuenta de administración, no la de lectura web."
                             )
+                target.rollback()  # --check must not persist the temporary additive migration.
                 print("Conexión con Neon verificada. No se han publicado cambios.")
                 return
             report = sync_connections(

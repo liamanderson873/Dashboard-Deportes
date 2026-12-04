@@ -5,7 +5,7 @@ import type {
   RankingRow,
   StatisticsState,
 } from "@/lib/statistics";
-import { statisticsQuery } from "@/lib/statistics";
+import { statisticsQuery, isStatisticsPercentage } from "@/lib/statistics";
 import { fmt } from "@/lib/players-es";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";
 
@@ -40,7 +40,7 @@ export function StatisticsResults({
         ? `${base}/equipo/${r.localId}?from=${encodeURIComponent(back)}`
         : `${base}/jugadores?team=${r.id}&min=0`;
   const value = (r: RankingRow) =>
-    `${fmt(r.value, state.mode === "total" && !["xg", "xa", "xga", "accuracy", "possession"].includes(state.metric) ? 0 : 2)}${["accuracy", "possession"].includes(state.metric) ? "%" : ""}`;
+    `${fmt(r.value, state.mode === "total" && !["xg", "xa", "xga"].includes(state.metric) && !isStatisticsPercentage(state.view,state.metric) ? 0 : 2)}${isStatisticsPercentage(state.view,state.metric) ? "%" : ""}`;
   const max = Math.max(
     1,
     ...result.rows.slice(0, 10).map((r) => Math.abs(r.value)),

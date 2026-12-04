@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { FootballShot } from "@/lib/football-events";
+import { shotXg, xgPercent, xgSourceLabel, type FootballXgSource } from "@/lib/football-xg";
+import xgModel from "@/lib/football-xg-model.json";
 import { fmt } from "@/lib/players-es";
 import { distanceMetres, shotPath, type ShotPath } from "@/lib/shot-geometry";
 import { FootballPitch } from "./FootballPitch";
@@ -63,7 +65,7 @@ const OUTLINE = "#173d1f";
 const input =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
 const keyOf = (s: MappedShot) => `${s.matchId}:${s.key}`;
-const radius = (s: FootballShot) => 0.6 + 1.6 * Math.sqrt(s.xg ?? 0.05);
+const radius = (value: number | null) => 0.6 + 1.6 * Math.sqrt(value ?? 0.05);
 
 function ShotMark({
   shot,
@@ -73,6 +75,7 @@ function ShotMark({
   selected,
   dimmed,
   onSelect,
+  source,
 }: {
   shot: MappedShot;
   path: ShotPath;
@@ -81,11 +84,13 @@ function ShotMark({
   selected: boolean;
   dimmed: boolean;
   onSelect: () => void;
+  source: FootballXgSource;
 }) {
   const { start, end } = path;
   const colour = kind === "target" ? TARGET : "#ffffff";
   const width = (kind === "goal" ? 0.4 : 0.3) * (selected ? 2 : 1);
-  const r = radius(shot);
+  const value = shotXg(shot, source);
+  const r = radius(value);
   const label = `Minuto ${shot.minute}: ${shotOutcome(shot)}`;
   return (
     <g
@@ -104,7 +109,7 @@ function ShotMark({
         }
       }}
     >
-      <title>{`${label}. xG ${fmt(shot.xg, 2)}`}</title>
+      <title>{`${label}. ${xgSourceLabel(source)}: ${xgPercent(value)}`}</title>
       {end && (
         <line
           x1={start.x}
@@ -189,6 +194,7 @@ export function FootballShotMap({
   onSideChange?: (side: "" | "home" | "away") => void;
 }) {
   const [outcome, setOutcome] = useState(""),
+    [source, setSource] = useState<FootballXgSource>("provider"),
     [selected, setSelected] = useState(""),
     [sideFilter, setSideFilter] = useState<"" | "home" | "away">(""),
     // El título de la repetición solo recibe el foco si se abrió desde el campo.
@@ -211,8 +217,12 @@ export function FootballShotMap({
       return kind && path.start.d <= PITCH_DEPTH ? [{ s, kind, path }] : [];
     })
     // Los de más xG debajo, para que los puntos pequeños sigan siendo pulsables.
-    .sort((a, b) => (b.s.xg ?? 0) - (a.s.xg ?? 0));
+    .sort((a, b) => (shotXg(b.s, source) ?? 0) - (shotXg(a.s, source) ?? 0));
   const active = visible.find((s) => keyOf(s) === selected) ?? null;
+  const scored = visible.flatMap((s) => {
+    const value = shotXg(s, source);
+    return value === null ? [] : [value];
+  });
   const activeKey = active ? selected : "";
   const replayable = active !== null && shotPath(active).end !== null;
   const root = useRef<HTMLDivElement>(null);
@@ -233,7 +243,7 @@ export function FootballShotMap({
   const dimKey = drawn.some(({ s }) => keyOf(s) === activeKey) ? activeKey : "";
   const metres = (s: MappedShot) => distanceMetres(shotPath(s).start);
   const describe = (s: MappedShot) =>
-    `${s.playerName}, ${s.matchLabel}, minuto ${s.minute}: ${shotOutcome(s)}, xG ${fmt(s.xg, 2)}, a ${fmt(metres(s), 1)} m`;
+    `${s.playerName}, ${s.matchLabel}, minuto ${s.minute}: ${shotOutcome(s)}, ${xgSourceLabel(source)}: ${xgPercent(shotXg(s, source))}, a ${fmt(metres(s), 1)} m`;
   return (
     <div
       ref={root}
@@ -251,6 +261,13 @@ export function FootballShotMap({
             </span>
           </p>
         </div>
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          Fuente de calidad del tiro
+          <select className={input} value={source} onChange={(e) => setSource(e.target.value as FootballXgSource)}>
+            <option value="provider">xG del proveedor</option>
+            <option value="model">Probabilidad de gol · nuestro modelo</option>
+          </select>
+        </label>
         {sides && (
           <div role="group" aria-label="Equipo" className="flex flex-wrap gap-2">
             {(
@@ -302,6 +319,15 @@ export function FootballShotMap({
           </select>
         </label>
       </div>
+      <div className="mb-4 rounded-control border border-border bg-card p-3 text-sm">
+        <strong>{xgSourceLabel(source)}</strong>
+        <p className="mt-1 font-semibold">xG acumulado: {fmt(scored.length ? scored.reduce((a, b) => a + b, 0) : null, 2)} · {scored.length}/{visible.length} tiros con valor. Suma de probabilidades de los tiros filtrados con dato disponible.</p>
+        <p className="mt-1 text-muted">{source === "model"
+          ? "Dificultad estimada por nuestra regresión logística: una probabilidad menor indica un tiro más difícil. Modelo experimental; usa distancia, ángulo, minuto, localía, parte del cuerpo y situación. Geometría aproximada a la portería más cercana; puede fallar en tiros desde campo propio."
+          : "Valor facilitado por el proveedor; puede ser una estimación del proveedor. No es una predicción de nuestro modelo."}</p>
+        <p className="mt-1 text-muted">El tamaño del punto representa la probabilidad de gol de la fuente elegida. Sin valor disponible se usa un tamaño fijo; no equivale a 0 %.</p>
+        {source === "model" && <p className="mt-1 text-muted">{scored.length} de {visible.length} tiros con predicción. Autogoles y tipos no admitidos quedan sin estimación. No utiliza el resultado observado para calcular la probabilidad. Versión entrenada para {xgModel.season}–{String(xgModel.season + 1).slice(-2)}.</p>}
+      </div>
       {visible.length > 0 ? (
         <>
           {/* En pantallas anchas la repetición va al lado del campo; en móvil, debajo. */}
@@ -319,6 +345,7 @@ export function FootballShotMap({
                   <ShotMark
                     key={keyOf(s)}
                     shot={s}
+                    source={source}
                     path={path}
                     kind={kind}
                     fill={sides ? sides[sideOf(s)].color : null}
@@ -336,6 +363,7 @@ export function FootballShotMap({
               <ShotReplay
                 key={activeKey}
                 shot={active}
+                xgSource={source}
                 rival={active.rival ?? null}
                 venue={active.venue ?? null}
                 onClose={closeReplay}
@@ -412,9 +440,12 @@ export function FootballShotMap({
                   </Link>
                 )}
                 <span className="mt-1 block text-subtle">
-                  {active.xg === null
+                  {shotXg(active, source) === null
                     ? "xG no disponible"
-                    : `xG: probabilidad de gol estimada para un tiro de estas características (${active.estimated === true ? "estimación del proveedor" : active.estimated === false ? "dato del proveedor" : "origen no indicado"}).`}
+                    : source === "model"
+                      ? "Probabilidad de gol estimada por nuestro modelo para un tiro de estas características; no garantiza el resultado."
+                      : `xG: probabilidad de gol estimada para un tiro de estas características (${active.estimated === true ? "estimación del proveedor" : active.estimated === false ? "dato del proveedor" : "origen no indicado"}).`}
+                  <span className="mt-1 block">xG proveedor: {xgPercent(active.xg)} · Nuestro modelo: {xgPercent(shotXg(active, "model"))}</span>
                 </span>
               </>
             ) : (
@@ -451,7 +482,7 @@ export function FootballShotMap({
                   "Jugador",
                   "Partido",
                   "Resultado",
-                  "xG",
+                  xgSourceLabel(source),
                   "Distancia (m)",
                 ].map((h) => (
                   <th className="p-2" key={h}>
@@ -483,7 +514,7 @@ export function FootballShotMap({
                     )}
                   </td>
                   <td className="p-2">{shotOutcome(s)}</td>
-                  <td className="num p-2">{fmt(s.xg, 2)}</td>
+                  <td className="num p-2">{xgPercent(shotXg(s, source))}</td>
                   <td className="num p-2">{fmt(metres(s), 1)}</td>
                 </tr>
               ))}

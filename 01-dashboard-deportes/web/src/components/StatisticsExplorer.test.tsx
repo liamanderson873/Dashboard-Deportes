@@ -37,3 +37,20 @@ it("allows estimated team xG even when no provider xG is imported",async()=>{
  await user.selectOptions(screen.getByLabelText('Origen xG'),'estimated');
  expect(screen.getByRole('table',{name:/Ranking/})).toBeTruthy();
 });
+
+it("offers per-game player rankings and updates the linked measure",async()=>{
+ const user=userEvent.setup();const expanded={...data,appearances:[data.appearances[0],{...data.appearances[0],matchId:2,date:"2026-11-02",metrics:{goals:2}},{...data.appearances[1],metrics:{goals:3}}]};
+ render(<StatisticsExplorer data={expanded} standings={[]} observations={[]} base="/pd/2026" initial={{metric:'goals'}} />);
+ await user.selectOptions(screen.getByLabelText("Medida"),"game");
+ const table=within(screen.getByRole("table",{name:/Ranking/}));
+ expect(within(table.getAllByRole("row")[1]).getByRole("link",{name:"Jugador 2"})).toBeTruthy();
+ expect(new URLSearchParams(location.search).get("mode")).toBe("game");
+ expect((screen.getByLabelText("Medida") as HTMLSelectElement).value).toBe("game");
+});
+it("keeps team points per game selectable and labels them consistently",async()=>{
+ const user=userEvent.setup();const standing={teamId:1,team:'A',position:1,shortName:'A',tla:null,crest:null,played:4,won:2,drawn:1,lost:1,goalsFor:5,goalsAgainst:7,goalDifference:-2,points:7,form:[]};
+ render(<StatisticsExplorer data={data} standings={[standing]} observations={[]} base="/pd/2026" initial={{view:'teams',metric:'points'}} />);
+ await user.selectOptions(screen.getByLabelText("Medida"),"game");
+ expect((screen.getByLabelText("Medida") as HTMLSelectElement).value).toBe("game");
+ expect(screen.getByRole("table",{name:"Ranking de Puntos (por partido)"}).textContent).toContain("1,75");
+});

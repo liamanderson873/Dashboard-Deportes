@@ -38,13 +38,13 @@ export async function getPlayerData(
     sql`SELECT p.id,p.name,p.position,p.date_of_birth,p.nationality FROM bsd_players p WHERE p.id IN (
     SELECT player_id FROM bsd_squads WHERE competition=${competition} AND season=${season}
     UNION SELECT pm.player_id FROM bsd_player_matches pm JOIN bsd_matches m ON m.id=pm.match_id
-    WHERE m.competition=${competition} AND m.season=${season}) ORDER BY p.name`,
+    WHERE m.competition=${competition} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))) ORDER BY p.name`,
     sql`SELECT pm.match_id,pm.player_id,pm.team_id,pm.minutes,pm.metrics,m.utc_date FROM bsd_player_matches pm
-    JOIN bsd_matches m ON m.id=pm.match_id WHERE m.competition=${competition} AND m.season=${season}
+    JOIN bsd_matches m ON m.id=pm.match_id WHERE m.competition=${competition} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))
     AND m.status='finished' AND m.utc_date<=now() ORDER BY m.utc_date DESC,m.id DESC`,
     sql`SELECT m.id,m.home_team_id,m.away_team_id,h.name AS home,a.name AS away,m.utc_date,m.status,m.home_goals,m.away_goals,m.imported_at
     FROM bsd_matches m JOIN bsd_teams h ON h.id=m.home_team_id JOIN bsd_teams a ON a.id=m.away_team_id
-    WHERE m.competition=${competition} AND m.season=${season} ORDER BY m.utc_date DESC,m.id DESC`,
+    WHERE m.competition=${competition} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase')) ORDER BY m.utc_date DESC,m.id DESC`,
   ]);
   const squads =
     await sql`SELECT team_id,player_id FROM bsd_squads WHERE competition=${competition} AND season=${season}`;

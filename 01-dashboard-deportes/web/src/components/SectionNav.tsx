@@ -8,6 +8,7 @@ const primary = [
   { id: "partidos", section: "partidos", label: "Partidos" },
   { id: "estadisticas", section: "estadisticas", label: "Estadísticas" },
   { id: "jugadores", section: "jugadores", label: "Jugadores" },
+  { id: "modelos", section: "modelos", label: "Laboratorio" },
   { id: "seguimiento", section: "seguimiento", label: "Mi espacio" },
 ] as const;
 

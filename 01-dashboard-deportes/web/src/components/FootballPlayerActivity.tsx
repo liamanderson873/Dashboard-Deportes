@@ -130,7 +130,7 @@ export function FootballPlayerActivity({
           figures={[
             { label: "Tiros", value: String(shots.length) },
             { label: "Goles", value: String(goals) },
-            { label: "xG", value: fmt(hasXg ? xg : null, 2) },
+            { label: "xG proveedor", value: fmt(hasXg ? xg : null, 2) },
           ]}
         />
       </div>

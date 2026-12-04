@@ -4,12 +4,14 @@ import {
   competitionBySlug,
   formatSeason,
   parseSeason,
+  pointsForWin,
 } from "@/lib/competitions";
 
 describe("competitions", () => {
-  it("test_competitions_are_the_five_leagues_in_order", () => {
+  it("test_competitions_are_the_six_leagues_in_order", () => {
     expect(COMPETITIONS.map((c) => [c.code, c.slug, c.name, c.country])).toEqual([
       ["PD", "pd", "LaLiga", "España"],
+      ["SD", "sd", "Segunda División", "España"],
       ["PL", "pl", "Premier League", "Inglaterra"],
       ["SA", "sa", "Serie A", "Italia"],
       ["BL1", "bl1", "Bundesliga", "Alemania"],
@@ -33,8 +35,18 @@ describe("competitions", () => {
 
   it("test_parse_season_accepts_four_digit_years_in_range", () => {
     expect(parseSeason("2026")).toBe(2026);
-    for (const bad of ["abc", "1999", "20260", "26", "", "2026.5", " 2026"]) {
+    expect(parseSeason("1928")).toBe(1928);
+    for (const bad of ["abc", "1799", "20260", "26", "", "2026.5", " 2026"]) {
       expect(parseSeason(bad)).toBeNull();
     }
   });
+});
+
+it("uses historical win points rather than modern scoring for every archive", () => {
+  expect(pointsForWin("PD", 1994)).toBe(2);
+  expect(pointsForWin("PD", 1995)).toBe(3);
+  expect(pointsForWin("PL", 1980)).toBe(2);
+  expect(pointsForWin("PL", 1981)).toBe(3);
+  expect(pointsForWin("SA", 1993)).toBe(2);
+  expect(pointsForWin("FL1", 1988)).toBe(3);
 });

@@ -22,6 +22,7 @@ def test_matches_table_has_expected_columns(engine):
         "matchday",
         "utc_date",
         "status",
+        "stage",
         "home_team_id",
         "away_team_id",
         "home_goals",

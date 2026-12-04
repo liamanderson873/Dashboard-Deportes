@@ -20,3 +20,24 @@ describe('player analytics',()=>{
   const cohort=aggregatePlayers(ps,apps),s=similarPlayers(cohort[0],cohort);expect(s[0].row.player.id).toBe(2);expect(s[0].score).toBe(100);expect(s[0].metrics).toHaveLength(3);
  });
 });
+
+
+describe('expanded match rates',()=>{
+ it('divides per-game by covered played appearances, excluding bench and missing observations',()=>{
+  const [a]=aggregatePlayers([player],[row(1,90,1),row(2,30,3),row(3,60,null),row(4,0,9)]);
+  expect(metricValue(a,'goals','game')).toBe(2);
+  expect(metricValue(a,'goals','90')).toBe(3);
+  expect(metricValue(a,'goals','total')).toBe(4);
+ });
+ it('weights percentages on appearances with both valid counts and keeps rates unchanged in every mode',()=>{
+  const apps=[{...row(1,90,0),metrics:{passes:10,completedPasses:5}},{...row(2,30,0),metrics:{passes:90,completedPasses:81}},{...row(3,90,0),metrics:{passes:100,completedPasses:null}},{...row(4,90,0),metrics:{passes:5,completedPasses:8}}];
+  const [a]=aggregatePlayers([player],apps);
+  expect(metricValue(a,'passAccuracy','total')).toBe(86);
+  expect(metricValue(a,'passAccuracy','game')).toBe(86);
+  expect(metricValue(a,'passAccuracy','90')).toBe(86);
+  expect(a.coveredMatches.passAccuracy).toBe(2);
+ });
+ it('normalizes new provider metrics without treating null as zero',()=>{
+  expect(normalizeMetrics({fouls:2,was_fouled:3,ball_recovery:4,total_clearance:null,accurate_pass:3,total_pass:4})).toMatchObject({fouls:2,foulsWon:3,recoveries:4,clearances:null,passAccuracy:75});
+ });
+});

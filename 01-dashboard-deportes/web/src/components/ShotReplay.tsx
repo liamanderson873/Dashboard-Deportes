@@ -10,8 +10,9 @@ import {
   type Point3,
   type Trajectory,
 } from "@/lib/shot-geometry";
-import { fmt, pe } from "@/lib/players-es";
+import { pe } from "@/lib/players-es";
 import { shotOutcome, type MappedShot } from "./FootballShotMap";
+import { shotXg, xgPercent, xgSourceLabel, type FootballXgSource } from "@/lib/football-xg";
 
 // Repetición del tiro con la cámara detrás del tirador, como en una retransmisión.
 const W = 960;
@@ -226,6 +227,7 @@ export function ShotReplay({
   venue,
   onClose,
   focusTitle = true,
+  xgSource = "provider",
 }: {
   shot: MappedShot;
   rival: string | null;
@@ -233,6 +235,7 @@ export function ShotReplay({
   onClose: () => void;
   // Falso cuando se elige desde el selector: el foco se queda en él para seguir navegando.
   focusTitle?: boolean;
+  xgSource?: FootballXgSource;
 }) {
   const { start, end, trajectory, cam, scene } = useMemo(() => {
     const path = shotPath(shot);
@@ -291,7 +294,7 @@ export function ShotReplay({
     ["Situación", sit],
     ["Parte del cuerpo", body],
     ["Distancia", `${metres.format(distanceMetres(start))} m`],
-    ["xG", fmt(shot.xg, 2)],
+    [xgSourceLabel(xgSource), xgPercent(shotXg(shot, xgSource))],
     ["Trayectoria", trajectoryText],
   ];
   const titleId = `replay-${shot.matchId}-${shot.key}`;

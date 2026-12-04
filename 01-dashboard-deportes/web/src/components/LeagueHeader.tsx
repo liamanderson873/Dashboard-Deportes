@@ -57,6 +57,7 @@ export function LeagueHeader({
           active={season} section={navSection} hrefFor={seasonNav?.hrefFor} />}
       /> : <header
         id="contenido"
+        data-football-section={section === "estadisticas" || section === "modelos" ? section : undefined}
         className="sport-hero football-hero on-ink flex scroll-mt-28 flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8"
       >
         <SportScene sport="football" />

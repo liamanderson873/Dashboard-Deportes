@@ -7,6 +7,7 @@ import {
   metricKeys,
   metricValue,
   type Metric,
+  type MetricMode,
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe } from "@/lib/players-es";
@@ -23,6 +24,7 @@ export function TeamPlayerStats({
   teamId: number;
   base: string;
 }) {
+  const [mode,setMode]=useState<MetricMode>("total");
   const [sort, setSort] = useState<Metric | "minutes">("minutes");
   const { state, update, failed } = usePersonal();
   const rows = aggregatePlayers(
@@ -35,8 +37,8 @@ export function TeamPlayerStats({
       (r) => r.player.teamIds.includes(teamId) || r.teamIds.includes(teamId),
     )
     .sort((a, b) => {
-      const av = sort === "minutes" ? a.minutes : metricValue(a, sort, false),
-        bv = sort === "minutes" ? b.minutes : metricValue(b, sort, false);
+      const av = sort === "minutes" ? a.minutes : metricValue(a, sort, mode),
+        bv = sort === "minutes" ? b.minutes : metricValue(b, sort, mode);
       return av === null
         ? bv === null
           ? a.player.id - b.player.id
@@ -48,6 +50,7 @@ export function TeamPlayerStats({
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
+        <Field label={pe.mode}><select className={control} value={mode} onChange={e=>setMode(e.target.value as MetricMode)}><option value="total">{pe.totals}</option><option value="game">{pe.perGame}</option><option value="90">{pe.per90}</option></select></Field>
         <Field label={pe.order}>
           <select
             className={control}
@@ -74,7 +77,7 @@ export function TeamPlayerStats({
         rows={rows}
         base={base}
         teams={data.teams}
-        per90={false}
+        per90={mode}
         extraMetric={sort === "minutes" ? undefined : sort}
         sort={sort}
         starred={state.players}

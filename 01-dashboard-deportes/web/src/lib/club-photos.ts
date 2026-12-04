@@ -100,7 +100,10 @@ export const CLUB_PHOTOS: readonly ClubPhoto[] = [
 ];
 
 export function clubPhotoOptions(teamId: number, season: number, mode: ClubPhotoMode): ClubPhoto[] {
+  // The editorial collection belongs to the current campaign, not archived squads.
+  const editorialSeason = Math.max(...CLUB_PHOTOS.filter(p => p.mode === "season").map(p => p.season ?? 0));
+  if (season !== editorialSeason) return [];
   return CLUB_PHOTOS.filter((photo) => photo.teamId === teamId && (
-    mode === "iconic" ? photo.mode === "iconic" : photo.season === season
+    mode === "iconic" ? photo.mode === "iconic" : photo.mode === "season" && photo.season === season
   ));
 }

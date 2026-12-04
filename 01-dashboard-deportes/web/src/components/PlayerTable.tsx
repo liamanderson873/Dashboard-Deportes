@@ -6,6 +6,8 @@ import {
   metricValue,
   type Aggregate,
   type Metric,
+  type MetricMode,
+  isPlayerPercentage,
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe, fmt, positionLabel } from "@/lib/players-es";
@@ -37,7 +39,7 @@ export function PlayerTable({
   rows: Aggregate[];
   base: string;
   teams: PlayerData["teams"];
-  per90: boolean;
+  per90: boolean | MetricMode;
   starred: number[];
   onStar: (id: number) => void;
   extraMetric?: Metric;
@@ -135,7 +137,7 @@ export function PlayerTable({
                   className={`num px-3 py-2 text-right ${sort === k ? "is-sorted" : ""}`}
                   title={`${r.coveredMatches[k]}/${r.matches} ${pe.observed}`}
                 >
-                  {fmt(metricValue(r, k, per90))}
+                  {fmt(metricValue(r, k, per90))}{isPlayerPercentage(k)?" %":""}
                 </td>
               ))}
               <td className="px-3 py-1">

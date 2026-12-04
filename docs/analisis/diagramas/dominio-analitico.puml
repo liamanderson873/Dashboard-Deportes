@@ -1,0 +1,58 @@
+@startuml
+!include _estilo.iuml
+title Dominio: estadísticas, predicciones y simulación
+
+class SeleccionAnalitica {
+    competicionYTemporada
+    entidadesYFiltros
+    metrica
+    modalidad
+}
+class ResultadoEstadistico {
+    valor
+    denominador
+    cobertura
+}
+class ModeloPredictivo {
+    objetivo
+    metodo
+    version
+    variables
+}
+class Evaluacion {
+    particionesTemporales
+    metricas
+    referencia
+}
+class PrediccionPartido {
+    valoresEstimados
+    probabilidades
+    versionModelo
+}
+class EstimacionTiro {
+    fuente
+    probabilidad
+    versionModeloOpcional
+}
+class Escenario {
+    supuestos
+    resultadosFijados
+}
+class ResultadoSimulacion {
+    numeroRepeticiones
+    balanceEsperado
+    posicionMedia
+    probabilidadesPorObjetivo
+}
+class Partido
+class Tiro
+SeleccionAnalitica "1" --> "0..*" ResultadoEstadistico : calcula
+ModeloPredictivo "1" --> "0..*" Evaluacion : seEvaluaCon
+ModeloPredictivo "1" --> "0..*" PrediccionPartido : produce
+Partido "1" --> "0..*" PrediccionPartido : recibe
+Tiro "1" --> "0..*" EstimacionTiro : admite
+ModeloPredictivo "0..1" --> "0..*" EstimacionTiro : produceSiEsPropia
+Escenario "1" --> "0..*" ResultadoSimulacion : seSimula
+ModeloPredictivo "1..*" --> "0..*" ResultadoSimulacion : aportaPredicciones
+
+@enduml

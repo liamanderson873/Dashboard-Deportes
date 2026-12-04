@@ -5,8 +5,28 @@ export const METRICS = {
   tackles: "total_tackle", interceptions: "interception", dribbles: "won_contest",
   duelsWon: "duel_won", yellow: "yellow_card", red: "red_card", saves: "saves",
   xg: "expected_goals", xa: "expected_assists",
+  completedPasses: "accurate_pass", crosses: "total_cross", completedCrosses: "accurate_cross",
+  longBalls: "total_long_balls", completedLongBalls: "accurate_long_balls",
+  dribblesAttempted: "total_contest", duelsLost: "duel_lost", aerialWon: "aerial_won", aerialLost: "aerial_lost",
+  recoveries: "ball_recovery", clearances: "total_clearance", blocks: "outfielder_block",
+  fouls: "fouls", foulsWon: "was_fouled", offsides: "total_offside",
+  touches: "touches", possessionLost: "possession_lost", dispossessed: "dispossessed",
+  bigChancesCreated: "big_chance_created", bigChancesMissed: "big_chance_missed", woodwork: "hit_woodwork",
+  blockedShots: "blocked_scoring_attempt", tacklesWon: "won_tackle", shotsInsideSaved: "saved_shots_from_inside_the_box",
+  goalsConceded: "goals_conceded", highClaims: "good_high_claim", punches: "punches",
+  errorsShot: "error_lead_to_a_shot", errorsGoal: "error_lead_to_a_goal",
+  ballCarries: "ball_carries_count", progressiveCarries: "progressive_ball_carries_count",
+  passAccuracy: "pass_accuracy", crossAccuracy: "cross_accuracy", longBallAccuracy: "long_ball_accuracy", dribbleAccuracy: "dribble_accuracy",
+
 } as const;
 export type Metric = keyof typeof METRICS;
+export type MetricMode = "total" | "game" | "90";
+/** Ratios use only appearances with both valid components, weighted by attempts. */
+export const PLAYER_RATIOS: Partial<Record<Metric, readonly [Metric, Metric]>> = {
+  passAccuracy: ["completedPasses", "passes"], crossAccuracy: ["completedCrosses", "crosses"],
+  longBallAccuracy: ["completedLongBalls", "longBalls"], dribbleAccuracy: ["dribbles", "dribblesAttempted"],
+};
+export const isPlayerPercentage = (metric: Metric) => metric in PLAYER_RATIOS;
 export type Player = { id: number; name: string; position: string | null; birth: string | null; nationality: string | null; teamIds: number[] };
 export type PlayerTeam = { id: number; name: string; localId: number | null };
 export type Appearance = { matchId: number; playerId: number; teamId: number; date: string; minutes: number | null; metrics: Partial<Record<Metric, number | null>> };
@@ -20,7 +40,12 @@ export function numberOrNull(v: unknown): number | null {
   const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null;
 }
 export function normalizeMetrics(raw: Record<string, unknown>): Appearance["metrics"] {
-  return Object.fromEntries(metricKeys.map(k => [k, numberOrNull(raw[METRICS[k]])]));
+  const metrics = Object.fromEntries(metricKeys.map(k => [k, numberOrNull(raw[METRICS[k]])])) as Appearance["metrics"];
+  for (const [key, components] of Object.entries(PLAYER_RATIOS)) {
+    const [done, attempts] = components.map(k => metrics[k]);
+    metrics[key as Metric] = done != null && attempts != null && attempts > 0 && done <= attempts ? 100 * done / attempts : null;
+  }
+  return metrics;
 }
 export function aggregatePlayers(players: Player[], appearances: Appearance[], window: "season" | "five" = "season", teamId?: number): Aggregate[] {
   return players.map(player => {
@@ -31,8 +56,13 @@ export function aggregatePlayers(players: Player[], appearances: Appearance[], w
     if (window === "five") rows = rows.slice(0,5);
     const totals = {} as Aggregate["totals"], coveredMinutes = {} as Aggregate["coveredMinutes"], coveredMatches = {} as Aggregate["coveredMatches"];
     for (const key of metricKeys) {
-      const known = rows.filter(r => r.metrics[key] !== null && r.metrics[key] !== undefined);
-      totals[key] = known.length ? known.reduce((s,r) => s + r.metrics[key]!,0) : null;
+      const ratio = PLAYER_RATIOS[key];
+      const known = rows.filter(r => ratio
+        ? r.metrics[ratio[0]] != null && r.metrics[ratio[1]] != null && r.metrics[ratio[1]]! > 0 && r.metrics[ratio[0]]! <= r.metrics[ratio[1]]!
+        : r.metrics[key] !== null && r.metrics[key] !== undefined);
+      totals[key] = known.length ? ratio
+        ? 100 * known.reduce((s,r) => s + r.metrics[ratio[0]]!,0) / known.reduce((s,r) => s + r.metrics[ratio[1]]!,0)
+        : known.reduce((s,r) => s + r.metrics[key]!,0) : null;
       coveredMinutes[key] = known.reduce((s,r) => s + r.minutes!,0);
       coveredMatches[key] = known.length;
     }
@@ -40,10 +70,12 @@ export function aggregatePlayers(players: Player[], appearances: Appearance[], w
       teamIds: [...new Set(rows.map(r=>r.teamId))], totals, coveredMinutes, coveredMatches };
   });
 }
-export function metricValue(row: Aggregate, metric: Metric, per90: boolean): number | null {
+export function metricValue(row: Aggregate, metric: Metric, mode: boolean | MetricMode): number | null {
   const value = row.totals[metric];
   if (value === null) return null;
-  return per90 ? (row.coveredMinutes[metric] > 0 ? value * 90 / row.coveredMinutes[metric] : null) : value;
+  if (isPlayerPercentage(metric)) return value;
+  if (mode === "game") return row.coveredMatches[metric] > 0 ? value / row.coveredMatches[metric] : null;
+  return mode === true || mode === "90" ? (row.coveredMinutes[metric] > 0 ? value * 90 / row.coveredMinutes[metric] : null) : value;
 }
 export function ageAt(birth: string | null, on: string): number | null {
   if (!birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) return null;

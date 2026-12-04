@@ -6,7 +6,7 @@ import { KpiCell, KpiStrip } from "@/components/KpiStrip";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { StandingsLegend, StandingsTable } from "@/components/StandingsTable";
 import { TeamCrest } from "@/components/TeamCrest";
-import { formatSeason } from "@/lib/competitions";
+import { formatSeason, pointsForWin } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
 import { es } from "@/lib/es";
 import { loadLeagueContext } from "@/lib/league-context";
@@ -94,13 +94,14 @@ export default async function StandingsPage({ params }: Props) {
               unit={es.kpi.units.perMatch}
             />
           </KpiStrip>
+          <p className="mb-4 text-xs text-muted">Clasificación calculada de la fase regular: {pointsForWin(context.competition.code, context.season)} puntos por victoria. No incorpora sanciones administrativas; los desempates usan diferencia de goles y goles a favor.</p>
           <StandingsTable
             slug={context.competition.slug}
             season={context.season}
             rows={rows}
             caption={es.standings.caption(context.competition.name, seasonLabel)}
           />
-          <StandingsLegend showZones={rows.length >= 10} />
+          <StandingsLegend showZones={rows.length >= 10 && context.season >= 2000} slug={context.competition.slug} season={context.season} total={rows.length} />
         </>
       ) : (
         <EmptyState

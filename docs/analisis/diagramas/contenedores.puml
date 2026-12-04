@@ -1,0 +1,37 @@
+@startuml
+!include _estilo.iuml
+title Contenedores y responsabilidades
+
+top to bottom direction
+rectangle "Fuentes deportivas externas" as fuentes
+package "Entorno de operación y preparación" {
+ component "Procesos Python\nIngesta, validación y entrenamiento" as python
+ database "PostgreSQL local" as localdb
+ artifact "Modelos locales y exportaciones\nPesos y metadatos" as artefactos
+ component "Sincronización validada\nde datos" as sync
+}
+package "Demo pública" {
+ component "Next.js en Vercel\nPáginas de servidor, consultas y API NBA" as nextserver
+ database "PostgreSQL en Neon\nDatos e informes publicados" as neon
+}
+package "Navegador del visitante" {
+ component "Componentes React\nTablas, gráficos, filtros y mapas" as react
+ component "Inferencia xG de fútbol\nParámetros exportados del modelo" as xg
+ storage "localStorage\nFavoritos, once y quinteto" as personal
+}
+rectangle "GitHub / Actions\nCódigo, recursos y controles" as git
+fuentes --> python : Importación
+python <--> localdb : Lectura y escritura
+python --> artefactos : Ajusta y evalúa
+python --> localdb : Publica informes derivados
+localdb --> sync
+sync --> neon
+nextserver --> neon : Consulta
+nextserver <--> react : HTML, datos y solicitudes\nde simulación
+artefactos --> git : Exportación versionada\nde logística
+git --> nextserver : Despliegue vinculado
+nextserver --> xg : Entrega código\ny parámetros
+react <--> xg : Calcula probabilidad del tiro
+react <--> personal : Preferencias locales
+
+@enduml

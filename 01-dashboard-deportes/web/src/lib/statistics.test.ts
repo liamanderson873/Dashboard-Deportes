@@ -38,3 +38,27 @@ it("rejects external or cross-season return URLs and repairs invalid filters",()
   expect(safeStatisticsReturn("/pd/2026/estadisticas?metric=xg","/pd/2026")).toBe("/pd/2026/estadisticas?metric=xg");
   expect(parseStatistics(new URLSearchParams("view=oops&metric=bad&min=-8")).metric).toBe("goals");
 });
+
+
+it('accepts player per-game mode and uses metric-specific observations',()=>{
+ const state=parseStatistics(new URLSearchParams('metric=assists&mode=game'));
+ expect(state.mode).toBe('game');
+ expect(playerRanking(data,state).rows.find(r=>r.id===1)?.value).toBe(0.5);
+});
+it('divides team result totals by played matches including signed goal difference',()=>{
+ const standing={teamId:1,team:'A',position:1,shortName:'A',tla:null,crest:null,played:4,won:2,drawn:1,lost:1,goalsFor:5,goalsAgainst:7,goalDifference:-2,points:7,form:[]};
+ expect(teamRanking([standing],data.teams,[],parseStatistics(new URLSearchParams('view=teams&metric=points&mode=game'))).rows[0].value).toBe(1.75);
+ expect(teamRanking([standing],data.teams,[],parseStatistics(new URLSearchParams('view=teams&metric=gd&mode=game'))).rows[0].value).toBe(-0.5);
+});
+
+it("weights team centres by valid attempts and preserves percentage in per-game mode",()=>{
+ const obs=[{teamId:10,matchId:1,metrics:{crosses:10,completedCrosses:5},origin:"provider" as const,againstOrigin:"provider" as const},{teamId:10,matchId:2,metrics:{crosses:90,completedCrosses:81},origin:"provider" as const,againstOrigin:"provider" as const},{teamId:10,matchId:3,metrics:{crosses:10,completedCrosses:15},origin:"provider" as const,againstOrigin:"provider" as const}];
+ expect(teamRanking([],data.teams,obs,parseStatistics(new URLSearchParams('view=teams&metric=crossAccuracy&mode=game'))).rows[0]).toMatchObject({value:86,covered:2});
+});
+
+it("treats team duel success as a weighted percentage rather than summing the provider rounded percentage",()=>{
+ const obs=[{teamId:10,matchId:1,metrics:{duels:50,duelsWon:5,duelsAttempted:10},origin:"provider" as const,againstOrigin:"provider" as const},{teamId:10,matchId:2,metrics:{duels:90,duelsWon:81,duelsAttempted:90},origin:"provider" as const,againstOrigin:"provider" as const}];
+ const state=parseStatistics(new URLSearchParams('view=teams&metric=duels&mode=game'));
+ expect(teamRanking([],data.teams,obs,state).rows[0].value).toBe(86);
+ expect(teamRanking([],data.teams,obs,{...state,mode:'total'}).rows[0].value).toBe(86);
+});

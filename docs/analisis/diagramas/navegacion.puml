@@ -1,0 +1,36 @@
+@startuml
+!include _estilo.iuml
+title Mapa de navegación de Marcador
+
+top to bottom direction
+rectangle "Deporte, liga y temporada" as inicio
+rectangle "P-01 · Clasificación" as liga
+rectangle "P-02 · Estadísticas" as estadisticas
+rectangle Partidos as partidos
+rectangle "P-04 · Laboratorio" as lab
+rectangle "Ficha de equipo" as equipo
+rectangle "Perfil de jugador" as jugador
+rectangle "Ficha de partido" as partido
+rectangle "P-03 · Tiros" as tiros
+rectangle "Comparación de jugadores" as comparador
+rectangle "Mi espacio / Mi NBA" as espacio
+rectangle Seguimiento as favoritos
+rectangle "Once / Quinteto" as alineacion
+inicio --> liga
+inicio --> estadisticas
+inicio --> partidos
+inicio --> lab
+liga --> equipo
+estadisticas --> jugador
+equipo --> jugador
+equipo --> partidos
+partidos --> partido
+jugador --> tiros
+partido --> tiros
+tiros --> partido
+jugador --> comparador
+inicio --> espacio
+espacio --> favoritos
+espacio --> alineacion
+
+@enduml

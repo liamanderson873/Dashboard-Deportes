@@ -113,6 +113,29 @@ CREATE TABLE IF NOT EXISTS bsd_player_matches (
  minutes NUMERIC, metrics JSONB NOT NULL DEFAULT '{}', PRIMARY KEY(match_id,player_id)
 );
 CREATE INDEX IF NOT EXISTS ix_bsd_player_matches_player ON bsd_player_matches(player_id);
+-- Preserve competition phase: playoff results must not affect league tables.
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS stage TEXT;
+ALTER TABLE bsd_matches ADD COLUMN IF NOT EXISTS stage TEXT;
+ALTER TABLE bsd_matches ADD COLUMN IF NOT EXISTS core_match_id INTEGER;
+CREATE TABLE IF NOT EXISTS football_history_runs (
+ competition TEXT NOT NULL, season INTEGER NOT NULL,
+ fixtures_complete BOOLEAN NOT NULL DEFAULT FALSE,
+ fetched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ PRIMARY KEY(competition,season)
+);
+CREATE TABLE IF NOT EXISTS football_detail_attempts (
+ match_id BIGINT PRIMARY KEY, attempted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ outcome TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS bsd_team_map (
  local_team_id INTEGER PRIMARY KEY, provider_team_id BIGINT UNIQUE NOT NULL
+);
+
+-- Derived model outputs only; no BSD raw datasets or model weights.
+CREATE TABLE IF NOT EXISTS football_model_reports (
+    comp TEXT NOT NULL,
+    season INTEGER NOT NULL,
+    report JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (comp, season)
 );

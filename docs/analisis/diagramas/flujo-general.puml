@@ -1,0 +1,21 @@
+@startuml
+!include _estilo.iuml
+title Cómo funciona Marcador
+left to right direction
+rectangle "Fuentes\ndeportivas" as F
+component "Ingesta y validación\nPython" as P
+database "PostgreSQL\nlocal" as D
+component "Entrenamiento fútbol y NBA\nscikit-learn" as M
+component "Sincronización\nvalidada" as S
+database "Neon\nDatos de la demo" as N
+component "Next.js en Vercel\nServidor" as V
+component "React\nNavegador" as R
+F --> P
+P --> D
+D -down-> M
+M --> D
+D --> S
+S --> N
+N --> V
+V --> R
+@enduml

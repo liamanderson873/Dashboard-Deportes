@@ -1,5 +1,5 @@
 import type { Sql } from "postgres";
-import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
+import { COMPETITIONS, pointsForWin, type CompetitionCode } from "@/lib/competitions";
 import type { Result, StandingRow } from "@/lib/standings";
 
 /** Match statuses that count towards the table. */
@@ -29,6 +29,7 @@ export async function getStandings(
   season: number,
 ): Promise<StandingRow[]> {
   const statuses = [...COUNTED_STATUSES];
+  const winPoints = pointsForWin(competition, season);
 
   const table = await sql<TableRow[]>`
     WITH sides AS (
@@ -36,12 +37,14 @@ export async function getStandings(
       FROM matches
       WHERE competition = ${competition} AND season = ${season}
         AND status = ANY(${statuses})
+        AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
         AND home_goals IS NOT NULL AND away_goals IS NOT NULL
       UNION ALL
       SELECT away_team_id, away_goals, home_goals
       FROM matches
       WHERE competition = ${competition} AND season = ${season}
         AND status = ANY(${statuses})
+        AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
         AND home_goals IS NOT NULL AND away_goals IS NOT NULL
     )
     SELECT
@@ -57,7 +60,7 @@ export async function getStandings(
       SUM(s.gf)::int AS goals_for,
       SUM(s.ga)::int AS goals_against,
       (SUM(s.gf) - SUM(s.ga))::int AS goal_difference,
-      (3 * COUNT(*) FILTER (WHERE s.gf > s.ga)
+      (${winPoints}::int * COUNT(*) FILTER (WHERE s.gf > s.ga)
          + COUNT(*) FILTER (WHERE s.gf = s.ga))::int AS points
     FROM sides s
     JOIN teams t ON t.id = s.team_id
@@ -72,12 +75,14 @@ export async function getStandings(
       FROM matches
       WHERE competition = ${competition} AND season = ${season}
         AND status = ANY(${statuses})
+        AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
         AND home_goals IS NOT NULL AND away_goals IS NOT NULL
       UNION ALL
       SELECT id, utc_date, away_team_id, away_goals, home_goals
       FROM matches
       WHERE competition = ${competition} AND season = ${season}
         AND status = ANY(${statuses})
+        AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
         AND home_goals IS NOT NULL AND away_goals IS NOT NULL
     ), ranked AS (
       SELECT team_id,

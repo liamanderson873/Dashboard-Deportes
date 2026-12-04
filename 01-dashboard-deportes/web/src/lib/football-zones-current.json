@@ -1,0 +1,213 @@
+{
+  "season": 2026,
+  "retrievedAt": "2026-12-04",
+  "source": "https://sports.bzzoiro.com/docs/football/leagues/#qualification-relegation-zones",
+  "method": "Zonas devueltas por /api/v2/leagues/{id}/standings/ con el season_id de 2026–27. No se consultan API durante el renderizado.",
+  "competitions": {
+    "PD": {
+      "teams": 20,
+      "zones": [
+        {
+          "key": "cl",
+          "label": "Champions League",
+          "type": "qualification",
+          "from": 1,
+          "to": 4
+        },
+        {
+          "key": "el",
+          "label": "Europa League",
+          "type": "qualification",
+          "from": 5,
+          "to": 5
+        },
+        {
+          "key": "uecl",
+          "label": "Conference League Qualification",
+          "type": "qualification",
+          "from": 6,
+          "to": 6
+        },
+        {
+          "key": "rel",
+          "label": "Relegation",
+          "type": "relegation",
+          "from": 18,
+          "to": 20
+        }
+      ]
+    },
+    "PL": {
+      "teams": 20,
+      "zones": [
+        {
+          "key": "cl",
+          "label": "Champions League",
+          "type": "qualification",
+          "from": 1,
+          "to": 4
+        },
+        {
+          "key": "el",
+          "label": "Europa League",
+          "type": "qualification",
+          "from": 5,
+          "to": 5
+        },
+        {
+          "key": "rel",
+          "label": "Relegation",
+          "type": "relegation",
+          "from": 18,
+          "to": 20
+        }
+      ]
+    },
+    "SA": {
+      "teams": 20,
+      "zones": [
+        {
+          "key": "cl",
+          "label": "Champions League",
+          "type": "qualification",
+          "from": 1,
+          "to": 4
+        },
+        {
+          "key": "el",
+          "label": "Europa League",
+          "type": "qualification",
+          "from": 5,
+          "to": 5
+        },
+        {
+          "key": "uecl",
+          "label": "Conference League Qualification",
+          "type": "qualification",
+          "from": 6,
+          "to": 6
+        },
+        {
+          "key": "rel",
+          "label": "Relegation",
+          "type": "relegation",
+          "from": 18,
+          "to": 20
+        }
+      ]
+    },
+    "BL1": {
+      "teams": 18,
+      "zones": [
+        {
+          "key": "cl",
+          "label": "Champions League",
+          "type": "qualification",
+          "from": 1,
+          "to": 4
+        },
+        {
+          "key": "el",
+          "label": "Europa League",
+          "type": "qualification",
+          "from": 5,
+          "to": 5
+        },
+        {
+          "key": "uecl",
+          "label": "Conference League Qualification",
+          "type": "qualification",
+          "from": 6,
+          "to": 6
+        },
+        {
+          "key": "relq",
+          "label": "Relegation Playoffs",
+          "type": "relegation",
+          "from": 16,
+          "to": 16
+        },
+        {
+          "key": "rel",
+          "label": "Relegation",
+          "type": "relegation",
+          "from": 17,
+          "to": 18
+        }
+      ]
+    },
+    "FL1": {
+      "teams": 18,
+      "zones": [
+        {
+          "key": "cl",
+          "label": "Champions League",
+          "type": "qualification",
+          "from": 1,
+          "to": 3
+        },
+        {
+          "key": "clq",
+          "label": "Champions League Qualification",
+          "type": "qualification",
+          "from": 4,
+          "to": 4
+        },
+        {
+          "key": "el",
+          "label": "Europa League",
+          "type": "qualification",
+          "from": 5,
+          "to": 5
+        },
+        {
+          "key": "uecl",
+          "label": "Conference League Qualification",
+          "type": "qualification",
+          "from": 6,
+          "to": 6
+        },
+        {
+          "key": "relq",
+          "label": "Relegation Playoffs",
+          "type": "relegation",
+          "from": 16,
+          "to": 16
+        },
+        {
+          "key": "rel",
+          "label": "Relegation",
+          "type": "relegation",
+          "from": 17,
+          "to": 18
+        }
+      ]
+    },
+    "SD": {
+      "teams": 22,
+      "zones": [
+        {
+          "key": "promo",
+          "label": "Promotion",
+          "type": "promotion",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "key": "playoff",
+          "label": "Promotion Playoffs",
+          "type": "promotion",
+          "from": 3,
+          "to": 6
+        },
+        {
+          "key": "rel",
+          "label": "Relegation",
+          "type": "relegation",
+          "from": 19,
+          "to": 22
+        }
+      ]
+    }
+  }
+}

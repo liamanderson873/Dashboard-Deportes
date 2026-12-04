@@ -1,0 +1,22 @@
+@startuml
+!include _estilo.iuml
+title Estados de interacción del mapa de tiros
+
+state "Cargando" as Carga
+state "Mapa disponible" as Mapa
+state "Sin tiros disponibles" as SinTiros
+state "Tiro seleccionado" as Seleccion
+state "Fuente sin estimación" as SinEstimacion
+state "Sin coincidencias" as SinCoincidencias
+[*] --> Carga
+Carga --> Mapa : Hay tiros localizados
+Carga --> SinTiros : No hay cobertura disponible
+Mapa --> Seleccion : Elegir tiro
+Seleccion --> Seleccion : Cambiar fuente y conservar tiro
+Seleccion --> SinEstimacion : Fuente sin valor para ese tiro
+SinEstimacion --> Seleccion : Cambiar a fuente con valor
+Seleccion --> Mapa : Cerrar detalle
+Mapa --> SinCoincidencias : Aplicar filtro sin resultados
+SinCoincidencias --> Mapa : Modificar filtro
+
+@enduml

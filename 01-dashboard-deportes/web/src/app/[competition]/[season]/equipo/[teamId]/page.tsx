@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
@@ -23,17 +24,19 @@ import {
 } from "@/components/TeamSeasonsTable";
 import type { Series } from "@/lib/chart";
 import { clubProfileVars } from "@/lib/club-colors";
-import { formatSeason } from "@/lib/competitions";
+import { formatSeason, pointsForWin } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
 import { es } from "@/lib/es";
 import { loadLeagueContext } from "@/lib/league-context";
 import { getStandings } from "@/lib/queries/standings";
 import {
   getAdvancedStats,
+  getBsdAdvancedStats,
   getSquad,
   getTeamMatches,
   getTeamProfile,
   getTeamSeasons,
+  getTeamSeasonSummaries,
 } from "@/lib/queries/team";
 import { formatDecimalEs, resolveRoute } from "@/lib/route-params";
 import { teamHref } from "@/lib/sections";
@@ -91,7 +94,7 @@ export default async function TeamPage({ params }: Props) {
 
   const sql = getSql();
   const { code } = route.competition;
-  const [context, profile, teamSeasons, rawMatches, standings, squad, stats] =
+  const [context, profile, teamSeasons, rawMatches, standings, squad, legacyStats] =
     await Promise.all([
       loadLeagueContext(sql, slug, rawSeason),
       loadProfile(sql, teamId),
@@ -104,10 +107,12 @@ export default async function TeamPage({ params }: Props) {
   if (!profile || rawMatches.length === 0) notFound();
 
   const matches = toTeamMatches(rawMatches, teamId);
-  const total = splitRecord(matches, "all");
-  const home = splitRecord(matches, "home");
-  const away = splitRecord(matches, "away");
-  const form: Result[] = matches
+  const leagueMatches = matches.filter(t => !t.match.stage || ["regular-season", "league-phase"].includes(t.match.stage));
+  const winPoints = pointsForWin(code, route.season);
+  const total = splitRecord(leagueMatches, "all", winPoints);
+  const home = splitRecord(leagueMatches, "home", winPoints);
+  const away = splitRecord(leagueMatches, "away", winPoints);
+  const form: Result[] = leagueMatches
     .map((t) => t.result)
     .filter((r): r is Result => r !== null)
     .slice(-5);
@@ -115,6 +120,8 @@ export default async function TeamPage({ params }: Props) {
   const season = formatSeason(context.season);
   const detailLinks = await getEnrichedMatchLinks(sql, code, route.season);
   const providerTeamId = await getProviderTeamId(sql, teamId);
+  const useBsdStats=legacyStats.matchesWithStats===0&&providerTeamId!==null;
+  const stats=useBsdStats?await getBsdAdvancedStats(sql,code,route.season,providerTeamId!):legacyStats;
   const playerData =
     providerTeamId === null
       ? null
@@ -122,30 +129,27 @@ export default async function TeamPage({ params }: Props) {
   const s = es.team.stats;
 
   const evo = es.team.evolution;
-  const perSeason = await Promise.all(
-    teamSeasons.map(async (y) => {
-      if (y === context.season) return { y, matches, standings };
-      const [raw, table] = await Promise.all([
-        getTeamMatches(sql, code, y, teamId),
-        getStandings(sql, code, y),
-      ]);
-      return { y, matches: toTeamMatches(raw, teamId), standings: table };
-    }),
-  );
+  // Keep the entire archive in one summary query; only six seasons need match logs.
+  const chartYears=[...new Set([...teamSeasons.slice(0,5),context.season])].sort((a,b)=>b-a);
+  const [summaries,perSeason]=await Promise.all([
+    getTeamSeasonSummaries(sql,code,teamId,teamSeasons),
+    Promise.all(chartYears.map(async y=>({y,matches:y===context.season?matches:toTeamMatches(await getTeamMatches(sql,code,y,teamId),teamId)}))),
+  ]);
   const chartSeries: Series[] = perSeason
+    .filter(({y}) => teamSeasons.slice(0, 5).includes(y) || y === context.season)
     .map(({ y, matches: tm }) => ({
       id: String(y),
       label: formatSeason(y),
       highlight: y === context.season,
-      points: pointsProgression(tm).map((p, i) => ({
+      points: pointsProgression(tm.filter(t => !t.match.stage || ["regular-season", "league-phase"].includes(t.match.stage)), pointsForWin(code, y)).map((p, i) => ({
         x: i + 1,
         y: p.cumulative,
       })),
     }))
     .filter((sr) => sr.points.length > 0);
-  const seasonRows: TeamSeasonRow[] = perSeason.map(
-    ({ y, standings: table }) => {
-      const r = table.find((t) => t.teamId === teamId);
+  const seasonRows: TeamSeasonRow[] = teamSeasons.map(
+    (y) => {
+      const r = summaries.find((t) => t.season === y);
       return {
         season: y,
         label: formatSeason(y),
@@ -179,6 +183,7 @@ export default async function TeamPage({ params }: Props) {
       {providerTeamId !== null && (
         <div className="mb-6">
           <TeamFollow id={providerTeamId} />
+          <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4" href={`/${context.competition.slug}/${context.season}/estadisticas?view=teams&team=${providerTeamId}`}>Explorar todas las estadísticas del equipo ↗</Link>
         </div>
       )}
 
@@ -229,7 +234,7 @@ export default async function TeamPage({ params }: Props) {
 
       <PanelSection
         title={s.title}
-        note={s.note(stats.matchesWithStats, stats.matchesWithXg)}
+        note={`${s.note(stats.matchesWithStats, stats.matchesWithXg)} · ${useBsdStats ? "Fuente: BSD. Cada media usa partidos con dato; xG solo de origen proveedor, sin mezclar estimaciones." : "Fuente: estadísticas de partidos importadas por CSV."}`}
       >
         <StatGrid
           items={[

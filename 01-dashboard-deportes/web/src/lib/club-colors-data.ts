@@ -169,6 +169,7 @@ const nba: Record<number, ClubEntry> = {
 export const CLUB_COLORS = { football, nba } as const;
 
 export const COMPETITION_COLORS: Record<string, string> = {
+  sd: "#155e75",
   pd: "#ff4b44",
   pl: "#9b5cff",
   sa: "#2f9bff",

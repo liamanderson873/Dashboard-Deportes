@@ -8,10 +8,12 @@ import {
 } from "../../../tests/helpers/test-db";
 import {
   getAdvancedStats,
+  getBsdAdvancedStats,
   getSquad,
   getTeamMatches,
   getTeamProfile,
   getTeamSeasons,
+  getTeamSeasonSummaries,
 } from "@/lib/queries/team";
 import { getStandings } from "@/lib/queries/standings";
 import { splitRecord, toTeamMatches } from "@/lib/team";
@@ -173,4 +175,44 @@ describe("team record vs standings", () => {
       points: row.points,
     });
   });
+});
+
+
+describe("batched historical season summaries",()=>{
+ test("matches the existing standings while respecting historical points and excluding playoffs",async()=>{
+  await sql`INSERT INTO matches(id,competition,season,utc_date,status,home_team_id,away_team_id,home_goals,away_goals,stage) VALUES
+    (401,'PD',1985,'1985-09-01','FINISHED',1,2,1,0,'league-phase'),
+    (402,'PD',1985,'1985-09-08','FINISHED',2,1,2,0,'promotion-playoffs'),
+    (403,'PD',2025,'2025-09-01','SCHEDULED',1,2,null,null,'regular-season'),
+    (404,'PL',1985,'1985-09-01','FINISHED',1,2,9,0,'regular-season')`;
+  const rows=await getTeamSeasonSummaries(sql,'PD',1,[1985,2024,2025]);
+  expect(rows.map(r=>r.season)).toEqual([2024,1985]);
+  expect(rows[1]).toMatchObject({position:1,played:1,points:2,goalsFor:1,goalsAgainst:0});
+  const standings=await getStandings(sql,'PD',2024);
+  const team=standings.find(r=>r.teamId===1)!;
+  expect(rows[0]).toEqual({season:2024,position:team.position,played:team.played,points:team.points,goalsFor:team.goalsFor,goalsAgainst:team.goalsAgainst});
+  expect(await getTeamSeasonSummaries(sql,'PD',999,[2024])).toEqual([]);
+  expect(await getTeamSeasonSummaries(sql,'PD',1,[])).toEqual([]);
+ });
+});
+
+test("team advanced rates exclude promotion playoffs from the league sample",async()=>{
+ await sql`INSERT INTO matches(id,competition,season,utc_date,status,home_team_id,away_team_id,home_goals,away_goals,stage) VALUES (405,'PD',2024,'2024-10-01','FINISHED',1,2,1,0,'promotion-playoffs')`;
+ await sql`INSERT INTO match_stats(match_id,home_shots,away_shots) VALUES(405,100,1)`;
+ const stats=await getAdvancedStats(sql,'PD',2024,1);
+ expect(stats.matchesWithStats).toBe(2);expect(stats.shots).toBe(15);
+});
+
+test("BSD fallback uses explicit provider team IDs, covered denominators and measured xG only",async()=>{
+ await sql`INSERT INTO bsd_teams(id,name) VALUES(100,'BSD A'),(200,'BSD B')`;
+ const full={stats:{home:{total_shots:10,shots_on_target:4,fouls:3,xg:{actual:1,estimated:false}},away:{xg:{actual:2,estimated:true}}}};
+ const partial={stats:{home:{fouls:1,xg:{actual:9,estimated:true}},away:{xg:{actual:3,estimated:false}}}};
+ await sql`INSERT INTO bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status,stage,stats) VALUES
+   (501,'SD',2026,100,200,'2026-10-01','finished','league-phase',${sql.json(full)}),
+   (502,'SD',2026,100,200,'2026-10-02','finished','regular-season',${sql.json(partial)}),
+   (503,'SD',2026,100,200,'2026-10-03','finished','promotion-playoffs',${sql.json(full)}),
+   (504,'PD',2026,100,200,'2026-10-01','finished','league-phase',${sql.json(full)})`;
+ expect(await getBsdAdvancedStats(sql,'SD',2026,100)).toEqual({matchesWithStats:2,matchesWithXg:1,xgFor:1,xgAgainst:3,shots:10,shotsOnTarget:4,corners:null,fouls:2,yellow:null,red:null});
+ expect((await getBsdAdvancedStats(sql,'SD',2026,1)).matchesWithStats).toBe(0);
+ expect((await getBsdAdvancedStats(sql,'SD',2025,100)).shots).toBeNull();
 });

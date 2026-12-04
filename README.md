@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/liamanderson873/Dashboard-Deportes/actions/workflows/ci.yml/badge.svg)](https://github.com/liamanderson873/Dashboard-Deportes/actions/workflows/ci.yml)
 
-**Una aplicación web para explorar equipos, jugadores y partidos de las cinco grandes ligas europeas y de la NBA.** Combina estadísticas reales, gráficos interactivos y modelos de aprendizaje automático para estudiar resultados y probabilidades.
+**Una aplicación web para explorar equipos, jugadores y partidos de las cinco grandes ligas europeas, Segunda División española y la NBA.** Combina estadísticas reales, gráficos interactivos y modelos de aprendizaje automático para estudiar resultados y probabilidades.
 
 **[Ver la demo](https://marcador-xi.vercel.app)** · [Fútbol](https://marcador-xi.vercel.app/pd/2026) · [NBA](https://marcador-xi.vercel.app/nba/2026) · [Arquitectura](#cómo-funciona) · [Modelos](#modelos-de-la-nba)
 
@@ -12,7 +12,7 @@
 
 ### Fútbol
 
-LaLiga, Premier League, Serie A, Bundesliga y Ligue 1. La temporada principal es **2026-27**; las páginas permiten cambiar a las temporadas históricas que están cargadas.
+LaLiga, Segunda División, Premier League, Serie A, Bundesliga y Ligue 1. La temporada principal es **2026-27**; las páginas permiten cambiar a las temporadas históricas que están cargadas.
 
 | Herramienta | Qué permite hacer |
 |---|---|
@@ -20,9 +20,12 @@ LaLiga, Premier League, Serie A, Bundesliga y Ligue 1. La temporada principal es
 | **Centro de partidos** | Encontrar próximos encuentros, recorrer jornadas y abrir el análisis con alineaciones, eventos, estadísticas y tiros cuando el proveedor los ofrece. |
 | **Estadísticas** | Explorar rankings de jugadores y equipos: goles, asistencias, tarjetas, xG y otras métricas; filtrar por equipo, posición, minutos y nombre; comparar totales, cifras por 90 minutos o por partido. |
 | **Jugadores** | Consultar perfiles, percentiles, jugadores similares, evolución, mapas de tiros y pases intentados/completados por encuentro. Comparar dos jugadores y filtrar últimos 5/10 partidos o toda la temporada. |
+| **Laboratorio de fútbol** | Consultar previsiones de goles y remates, xG experimental y simulaciones de la fase regular; clasificación proyectada con balance final V–E–D, puntos y posición media, además de probabilidades por objetivo. |
 | **Mi espacio** | Seguir equipos y jugadores favoritos y construir un once con búsqueda por nombre y posiciones. |
 
-La tabla, el podio y el gráfico de un ranking usan los mismos filtros. La cobertura se indica por métrica y los datos ausentes se distinguen de los ceros.
+La tabla, el podio y el gráfico de un ranking usan los mismos filtros. Hay 50 métricas de jugadores y 49 de equipos organizadas por categorías. Los conteos admiten totales, por partido y, para jugadores, por 90 minutos; los porcentajes conservan denominadores ponderados. La cobertura se indica por métrica: los nulos no se convierten en cero, aunque el proveedor puede devolver ceros por defecto.
+
+El archivo gratuito contiene **288 combinaciones competición/temporada y 101.199 registros de partidos**. Incluye fechas desde 1965–66 según competición; Segunda, desde 2008–09. El detalle es parcial: **1.793 encuentros con actuaciones y 48.066 tiros**, concentrados en 2023–2026. Consultar [historial y cobertura](01-dashboard-deportes/docs/football/datos-historicos.md) y [modelos de fútbol](01-dashboard-deportes/docs/football-models.md).
 
 | Identidad de club y fotografía | Rankings y gráficos |
 |---|---|
@@ -46,25 +49,27 @@ La tabla, el podio y el gráfico de un ranking usan los mismos filtros. La cober
 
 ## Una interfaz con identidad deportiva
 
-El fútbol utiliza césped estilizado, líneas de campo y una barra lateral verde bosque. La clasificación conserva sus filas inclinadas, escudos, franjas de club y puntos destacados. La NBA tiene su propia atmósfera de parquet y colores de franquicia.
+El fútbol utiliza césped estilizado, líneas de campo y una barra lateral verde bosque. La clasificación conserva sus filas inclinadas, escudos, franjas de club y puntos destacados. Estadísticas usa azul petróleo y Laboratorio índigo, con superficies claras para leer tablas y gráficos; la clasificación conserva el césped verde. La NBA tiene su propia atmósfera de parquet y colores de franquicia.
 
-Las fichas de fútbol permiten elegir **Esta temporada / Momento icónico**. Cada imagen tiene procedencia, fecha y encuadres para escritorio y móvil. La temporada de la fotografía se comprueba por separado de la temporada de los datos: una imagen histórica no se presenta como actual. El catálogo incluye **193 fotografías para los 96 clubes de la temporada 2026-27**: una actual y otra icónica por club, más una alternativa de equipo para el Racing. La cobertura, las fuentes y las excepciones de resolución nativa se detallan en [fotografía de clubes](01-dashboard-deportes/docs/fotografia-clubes.md).
+En la temporada actual, las fichas de fútbol permiten elegir **Esta temporada / Momento icónico**. El archivo de temporadas anteriores conserva colores y escudos y no reutiliza esta colección de fotografías. Cada imagen tiene procedencia, fecha y encuadres para escritorio y móvil. La temporada de la fotografía se comprueba por separado de la temporada de los datos: una imagen histórica no se presenta como actual. El catálogo incluye **193 fotografías para los 96 clubes de las cinco grandes ligas de la temporada 2026-27**: una actual y otra icónica por club, más una alternativa de equipo para el Racing. La cobertura, las fuentes y las excepciones de resolución nativa se detallan en [fotografía de clubes](01-dashboard-deportes/docs/fotografia-clubes.md).
 
 Los gráficos permiten seleccionar encuentros, activar series, consultar cifras y abrir tablas de valores. El botón **Explorar** reúne herramientas por liga y temporada; los perfiles incluyen migas de pan, accesos al equipo y enlaces a vistas relacionadas. Los favoritos, el once y el quinteto se guardan en el navegador, sin registro.
 
+## Análisis y diseño del sistema
+
+La documentación describe el dominio, las relaciones con otros sistemas y los recorridos de la aplicación. Los [diagramas PlantUML](docs/analisis/diagramas/README.md) incluyen fuentes editables `.puml` y versiones SVG que se pueden consultar directamente en GitHub.
+
+| Apartado | Qué encontrarás |
+|---|---|
+| [1. Modelo del dominio](docs/analisis/modelo-del-dominio.md) | Entidades, relaciones, cardinalidades y reglas de negocio de fútbol, NBA y modelos predictivos. |
+| [2. Diagramas de contexto](docs/analisis/diagramas-de-contexto.md) | Actores, sistemas externos, límites de Marcador y distribución de responsabilidades. |
+| [3. Casos de uso y prototipado](docs/analisis/README.md#3-casos-de-uso-y-prototipado) | Catálogo y detalle de casos de uso, flujos alternativos, criterios de aceptación y maquetas vinculadas a las pantallas. |
+
 ## Cómo funciona
 
-```mermaid
-flowchart LR
-    F[Fuentes deportivas] --> P[Ingesta y validación · Python]
-    P --> D[(PostgreSQL local)]
-    D --> M[Entrenamiento NBA · scikit-learn]
-    M --> D
-    D --> S[Sincronización validada]
-    S --> N[(Neon · datos de la demo)]
-    N --> V[Next.js en Vercel · servidor]
-    V --> R[React · navegador]
-```
+![Flujo general de datos y aplicación](docs/analisis/diagramas/flujo-general.svg)
+
+[Editar fuente PlantUML](docs/analisis/diagramas/flujo-general.puml)
 
 1. **Python importa y valida** equipos, partidos, jugadores y tiros. Las cargas se pueden repetir sin duplicar registros; pandas transforma las tablas y SQLAlchemy gestiona la persistencia.
 2. **Los modelos se entrenan fuera de la web.** Sus metadatos y predicciones se guardan en PostgreSQL. El navegador no entrena modelos ni necesita claves de las API deportivas.

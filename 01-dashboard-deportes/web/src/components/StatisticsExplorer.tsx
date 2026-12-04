@@ -9,6 +9,7 @@ import {
   playerMetrics,
   teamMetrics,
   statisticsQuery,
+  isStatisticsPercentage,
   type StatisticsState,
   type TeamObservation,
 } from "@/lib/statistics";
@@ -83,19 +84,8 @@ export function StatisticsExplorer({
       team: "",
     }).rows.length === 0;
   const isResults = selected.category === "Resultados",
-    percentage = ["accuracy", "possession"].includes(state.metric);
-  const mode =
-    state.view === "players"
-      ? state.mode === "90"
-        ? "por 90 min"
-        : "total"
-      : isResults
-        ? "total"
-        : percentage
-          ? "%"
-          : state.mode === "game"
-            ? "por partido"
-            : "total";
+    percentage = isStatisticsPercentage(state.view, state.metric);
+  const mode = percentage ? "%" : state.mode === "90" ? "por 90 min" : state.mode === "game" ? "por partido" : "total";
   const selectedTeam = data.teams.find((t) => t.id === Number(state.team));
   return (
     <section className={`mb-8${selectedTeam ? " club-filter-scope" : ""}`} style={clubVars(selectedTeam ? clubColor("football", { id: selectedTeam.localId, name: selectedTeam.name }) : null)} aria-label="Centro de estadísticas">
@@ -165,12 +155,8 @@ export function StatisticsExplorer({
           <span>Medida</span>
           <select
             className={control}
-            disabled={state.view === "teams" && (isResults || percentage)}
-            value={
-              state.view === "teams" && (isResults || percentage)
-                ? "total"
-                : state.mode
-            }
+            disabled={percentage}
+            value={percentage ? "total" : state.mode}
             onChange={(e) =>
               change({
                 mode: e.target.value as StatisticsState["mode"],
@@ -179,11 +165,8 @@ export function StatisticsExplorer({
             }
           >
             <option value="total">{percentage ? "Porcentaje" : "Total"}</option>
-            <option value={state.view === "players" ? "90" : "game"}>
-              {state.view === "players"
-                ? "Por 90 minutos"
-                : "Por partido cubierto"}
-            </option>
+            <option value="game">Por partido con dato</option>
+            {state.view === "players" && <option value="90">Por 90 minutos</option>}
           </select>
         </label>
         <label>
@@ -302,7 +285,7 @@ export function StatisticsExplorer({
         </p>
         <p>
           {isResults
-            ? "Fuente: resultados de liga de football-data.org."
+            ? "Fuente: resultados de liga importados."
             : "Fuente: actuaciones importadas de BSD; la cobertura varía por métrica."}
           {data.imported
             ? ` Actualizado el ${new Date(data.imported).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}.`
@@ -360,7 +343,7 @@ export function StatisticsExplorer({
       <p className="mt-4 text-xs leading-relaxed text-subtle">
         El puesto corresponde a la muestra filtrada, no a una clasificación
         oficial. Los empates comparten puesto. Las cifras pueden diferir entre
-        fuentes por cobertura o criterio. En xG de equipos se separa el origen
+        fuentes por cobertura o criterio. Algunos ceros pueden ser valores por defecto del proveedor; la cobertura indica presencia del campo. Por partido usa solo actuaciones jugadas o partidos con dato; por 90 usa sus minutos. En xG de equipos se separa el origen
         estimado del proveedor; los de origen desconocido no participan.
       </p>
     </section>

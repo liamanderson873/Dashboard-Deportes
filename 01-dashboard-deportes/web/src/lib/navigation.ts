@@ -55,6 +55,7 @@ export function navigationDestinations(
           "Recorre los resultados de cada jornada",
           "/resultados",
         ],
+        ["Laboratorio de fútbol", "Modelos de remates, xG y simulación de liga", "/modelos"],
         ["Estadísticas", "Rankings de goles, asistencias, xG, tarjetas y equipos", "/estadisticas"],
         [
           "Comparar equipos",
@@ -82,7 +83,7 @@ export function navigationDestinations(
 
 export function navigationContext(pathname: string, nba: boolean) {
   const match = pathname.match(
-    nba ? /^\/nba\/(\d{4})(?:\/|$)/ : /^\/(pd|pl|bl1|sa|fl1)\/(\d{4})(?:\/|$)/,
+    nba ? /^\/nba\/(\d{4})(?:\/|$)/ : /^\/(pd|sd|pl|bl1|sa|fl1)\/(\d{4})(?:\/|$)/,
   );
   return match
     ? nba

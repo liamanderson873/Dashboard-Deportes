@@ -1,0 +1,22 @@
+@startuml
+!include _estilo.iuml
+title Contexto de Marcador
+
+left to right direction
+actor "Visitante\nExplora fútbol y NBA" as visitante
+actor "Mantenedor\nActualiza datos, modelos y código" as mantenedor
+rectangle "Marcador\nConsulta y análisis deportivo" as marcador #DDEEE3
+rectangle "Proveedores de fútbol\nfootball-data.org, CSV y BSD" as futbol <<externo>>
+rectangle "Archivos públicos NBA\nSportsDataverse / hoopR" as nba <<externo>>
+rectangle "Fuentes editoriales de imágenes\nProcedencia por fotografía" as fotos <<externo>>
+rectangle "GitHub y GitHub Actions\nRepositorio y comprobaciones" as github <<externo>>
+visitante --> marcador : Consulta, filtra,\ncompara y simula
+marcador --> visitante : Estadísticas, gráficos\ny probabilidades
+mantenedor --> marcador : Importa, evalúa\ny publica
+futbol --> marcador : Datos importados\npor ingesta
+nba --> marcador : Datos importados\npor ingesta
+fotos --> marcador : Imágenes seleccionadas\ny atribución
+mantenedor --> github : Publica cambios
+github --> marcador : Código para\ndespliegue vinculado
+
+@enduml

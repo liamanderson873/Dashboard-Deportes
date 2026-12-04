@@ -1,0 +1,66 @@
+@startuml
+!include _estilo.iuml
+title Dominio: competición y actividad deportiva
+
+class Deporte {
+    nombre
+}
+class Competicion {
+    codigo
+    nombre
+}
+class Edicion {
+    temporada
+    fechaUltimaImportacion
+}
+class Equipo {
+    identificador
+    nombre
+    escudo
+}
+class Jugador {
+    identificador
+    nombre
+    posicion
+}
+class VinculoPlantilla {
+    temporada
+}
+class Partido {
+    identificador
+    fecha
+    estado
+    fase
+    resultado
+}
+class ActuacionJugador {
+    minutos
+    metricas
+}
+class ActuacionEquipo {
+    metricas
+}
+class Tiro {
+    coordenadas
+    minutoOContextoTemporal
+    resultado
+    contextoDisponible
+}
+Deporte "1" --> "1..*" Competicion : agrupa
+Competicion "1" --> "0..*" Edicion : tiene
+Edicion "1" --> "0..*" Partido : contiene
+Equipo "1" <-- "0..*" Partido : local
+Equipo "1" <-- "0..*" Partido : visitante
+Jugador "1" --> "0..*" VinculoPlantilla : figuraEn
+Equipo "1" --> "0..*" VinculoPlantilla : registra
+Edicion "1" --> "0..*" VinculoPlantilla : delimita
+Partido "1" --> "0..*" ActuacionJugador : registra
+Jugador "1" --> "0..*" ActuacionJugador : realiza
+Equipo "1" --> "0..*" ActuacionJugador : representado
+Partido "1" --> "0..*" ActuacionEquipo : registra
+Equipo "1" --> "0..*" ActuacionEquipo : realiza
+Partido "1" --> "0..*" Tiro : incluye
+Equipo "1" --> "0..*" Tiro : asociado
+Jugador "0..1" --> "0..*" Tiro : autorIdentificado
+
+@enduml

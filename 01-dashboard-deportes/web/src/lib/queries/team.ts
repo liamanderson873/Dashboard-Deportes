@@ -1,7 +1,8 @@
 import type { Sql } from "postgres";
-import type { CompetitionCode } from "@/lib/competitions";
+import { pointsForWin, type CompetitionCode } from "@/lib/competitions";
 import type { MatchRow } from "@/lib/matches";
 import { toMatchRow, type MatchSqlRow } from "@/lib/queries/matches";
+import { getTeamObservations } from "@/lib/queries/statistics";
 import { COUNTED_STATUSES } from "@/lib/queries/standings";
 
 export type TeamProfile = {
@@ -89,6 +90,7 @@ export async function getTeamMatches(
     SELECT
       m.id::int AS id,
       m.matchday::int AS matchday,
+      m.stage,
       m.utc_date,
       m.status,
       m.home_goals::int AS home_goals,
@@ -198,6 +200,7 @@ export async function getAdvancedStats(
       WHERE m.competition = ${competition} AND m.season = ${season}
         AND (m.home_team_id = ${teamId} OR m.away_team_id = ${teamId})
         AND m.status = ANY(${statuses})
+        AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))
         AND m.home_goals IS NOT NULL AND m.away_goals IS NOT NULL
     )
     SELECT
@@ -227,4 +230,55 @@ export async function getAdvancedStats(
     yellow: round2(r?.yellow ?? null),
     red: round2(r?.red ?? null),
   };
+}
+
+
+export type TeamSeasonSummary = {
+  season:number; position:number; played:number; points:number;
+  goalsFor:number; goalsAgainst:number;
+};
+
+/** One standings aggregate for the whole archive, instead of two queries per year. */
+export async function getTeamSeasonSummaries(
+  sql:Sql, competition:CompetitionCode, teamId:number, seasons:readonly number[],
+):Promise<TeamSeasonSummary[]> {
+  if (!seasons.length) return [];
+  const rules=[...new Set(seasons)].map(season=>({season,win_points:pointsForWin(competition,season)}));
+  return sql<TeamSeasonSummary[]>`
+    WITH rules AS (
+      SELECT * FROM jsonb_to_recordset(${sql.json(rules)}::jsonb) AS r(season integer,win_points integer)
+    ), valid AS (
+      SELECT m.*,r.win_points FROM matches m JOIN rules r ON r.season=m.season
+      WHERE m.competition=${competition} AND m.status=ANY(${[...COUNTED_STATUSES]})
+        AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))
+        AND m.home_goals IS NOT NULL AND m.away_goals IS NOT NULL
+    ), sides AS (
+      SELECT season,win_points,home_team_id AS team_id,home_goals AS gf,away_goals AS ga FROM valid
+      UNION ALL
+      SELECT season,win_points,away_team_id,away_goals,home_goals FROM valid
+    ), totals AS (
+      SELECT s.season,t.id AS team_id,t.name,COUNT(*)::int AS played,
+        SUM(s.gf)::int AS gf,SUM(s.ga)::int AS ga,
+        SUM(CASE WHEN s.gf>s.ga THEN s.win_points WHEN s.gf=s.ga THEN 1 ELSE 0 END)::int AS points
+      FROM sides s JOIN teams t ON t.id=s.team_id GROUP BY s.season,t.id,t.name
+    ), ranked AS (
+      SELECT *,row_number() OVER(PARTITION BY season ORDER BY points DESC,(gf-ga) DESC,gf DESC,name ASC,team_id ASC)::int AS position FROM totals
+    )
+    SELECT season,position,played,points,gf AS "goalsFor",ga AS "goalsAgainst"
+    FROM ranked WHERE team_id=${teamId} ORDER BY season DESC`;
+}
+
+
+/** BSD-only alternative for teams without legacy match_stats. Provider IDs are explicit. */
+export async function getBsdAdvancedStats(sql:Sql,competition:CompetitionCode,season:number,providerTeamId:number):Promise<AdvancedStats> {
+  const observations=(await getTeamObservations(sql,competition,season)).filter(r=>r.teamId===providerTeamId);
+  const fields=["shots","target","corners","fouls","yellow","red","xg","xga"];
+  const rows=observations.filter(r=>fields.some(key=>r.metrics[key]!==null&&r.metrics[key]!==undefined));
+  const mean=(key:string,origin?:"origin"|"againstOrigin")=>{
+    const known=rows.filter(r=>r.metrics[key]!=null&&(!origin||r[origin]==="provider"));
+    return known.length?round2(known.reduce((sum,r)=>sum+r.metrics[key]!,0)/known.length):null;
+  };
+  return {matchesWithStats:rows.length,matchesWithXg:rows.filter(r=>r.origin==="provider"&&r.metrics.xg!=null).length,
+    xgFor:mean("xg","origin"),xgAgainst:mean("xga","againstOrigin"),shots:mean("shots"),shotsOnTarget:mean("target"),
+    corners:mean("corners"),fouls:mean("fouls"),yellow:mean("yellow"),red:mean("red")};
 }
