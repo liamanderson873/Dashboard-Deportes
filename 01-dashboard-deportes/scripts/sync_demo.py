@@ -39,6 +39,7 @@ FOOTBALL = (
     "bsd_matches",
     "bsd_player_matches",
     "football_model_reports",
+    "football_prediction_history",
 )
 NBA = (
     "nba_teams",
@@ -272,12 +273,12 @@ def sync_connections(
             q += sql.SQL(" ON CONFLICT ({}) DO UPDATE SET {}").format(
                 sql.SQL(",").join(map(sql.Identifier, pk)), assignments
             )
-        elif name == "nba_prediction_history":
+        elif name in {"nba_prediction_history", "football_prediction_history"}:
             q += sql.SQL(" ON CONFLICT DO NOTHING")
         target.execute(q)
     # Verify each non-global scope before committing; the public role keeps its grants.
     for name in names:
-        if name in GLOBAL or name == "nba_prediction_history":
+        if name in GLOBAL or name in {"nba_prediction_history", "football_prediction_history"}:
             continue
         actual = target.execute(
             sql.SQL("SELECT count(*) FROM {} WHERE {}").format(
@@ -304,12 +305,14 @@ def prepare_football_schema(source, target):
                     table("public", name), sql.Identifier(column)) + sql.SQL(kind))
     if columns(source, "public", "football_model_reports"):
         target.execute((ROOT / "sql" / "football_models.sql").read_text(encoding="utf-8"))
+        target.execute((ROOT / "sql" / "football_predictions.sql").read_text(encoding="utf-8"))
         # Preserve the existing public reader's SELECT-only access for the new report table.
         reader = target.execute("SELECT 1 FROM pg_roles WHERE rolname='marcador_web'").fetchone()
         if reader and target.execute(
             "SELECT has_table_privilege('marcador_web','public.bsd_matches','SELECT')"
         ).fetchone()[0]:
             target.execute("GRANT SELECT ON TABLE public.football_model_reports TO marcador_web")
+            target.execute("GRANT SELECT ON TABLE public.football_prediction_history TO marcador_web")
 
 
 def main():

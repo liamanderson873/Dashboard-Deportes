@@ -464,7 +464,7 @@ export function NbaShotMap({
           </p>
         </div>
       </div>
-      <div className="mt-5 overflow-x-auto rounded-panel border border-border bg-card">
+      <div tabIndex={0} role="region" aria-label="Tabla desplazable de rendimiento por zonas" className="mt-5 overflow-x-auto rounded-panel border border-border bg-card">
         <table className="w-full text-left text-sm">
           <caption className="p-4 text-left font-semibold">
             Rendimiento por zonas en el periodo y el valor seleccionados

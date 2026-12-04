@@ -67,3 +67,20 @@ El selector «Fuente de calidad del tiro» de `FootballShotMap` alterna entre pr
 `football.export_shots` exporta el pipeline ajustado a `web/src/lib/football-xg-model.json`; el entrenamiento regenera esta exportación. La web aplica la misma mediana, normalización, categorías one-hot y función logística sin un servicio Python. El JSON identifica el SHA-256 del artefacto y su temporada. Las referencias sintéticas de `football-xg-reference.json`, calculadas por sklearn, comprueban paridad con TypeScript a doce decimales; no contienen tiros reales de entrenamiento.
 
 Autogoles, tandas, coordenadas inválidas y tipos no admitidos quedan sin predicción; nunca se sustituyen por el proveedor. El resultado solo delimita tipos compatibles y no entra como variable. Categorías desconocidas y minutos ausentes siguen el pipeline. Se conserva la geometría aproximada a la portería más cercana y sus limitaciones; sin defensor ni dirección confirmada. El exportador rechaza otros estimadores: si una futura validación selecciona boosting hay que implementar y validar su formato antes de actualizar la web.
+
+
+## Evaluación visual y comparación emparejada
+
+Laboratorio → Cómo funcionan muestra MAE/Brier frente a referencias, medias estimadas/observadas y calibración interactiva. Las frecuencias incluyen intervalos descriptivos Wilson del 95 %, sin corregir la dependencia entre tiros del mismo partido. Los gráficos tienen ejes y tabla alternativa. NBA utiliza el mismo componente de calibración con sus propios metadatos de evaluación.
+
+`football.refresh_evidence --publish` reconstruye los ajustes de evaluación con las particiones originales y comprueba identidad de muestra y MAE/Brier antes de añadir diagnósticos. No modifica los pesos de producción. Las futuras ejecuciones de `football.train` generan estos diagnósticos directamente. El resumen agregado está en [evidencia-2026.json](football/evidencia-2026.json).
+
+Comparar xG utiliza solo tiros de test con valores válidos de ambas fuentes. Se puede agrupar por distancia, ángulo de apertura de portería y situación. No usa el modelo reajustado de producción sobre tiros que ya vio: vuelve al ajuste anterior al test. Las dos fuentes se puntúan sobre la misma muestra dentro de cada grupo. En la prueba actual hay 8.924 tiros emparejados y el proveedor tiene menor Brier; se desconoce su entrenamiento, por lo que no se afirma independencia ni superioridad universal.
+
+## Historial prospectivo de fútbol
+
+`football_prediction_history` conserva la primera emisión de cada versión por partido: emisión, instantánea del modelo como límite de corte, versión, probabilidades, goles medios e identidad de los equipos. Solo se insertan futuros partidos admitidos cuyo emparejamiento y fecha siguen coincidiendo con el calendario importado. Se rechazan emisiones sin zona horaria, instantáneas futuras y partidos ya iniciados, resueltos, cancelados o movidos respecto a la instantánea. `ON CONFLICT DO NOTHING` conserva el registro original.
+
+`football.train --publish` registra los pronósticos al publicar. `football.history --season 2026` permite registrar los informes existentes con la fecha real de ejecución, sin backdating. La web muestra la primera emisión por partido y se une al resultado importado solo si este corresponde a los mismos equipos y su inicio es posterior a la emisión. No fabrica resultados para emisiones pendientes. Las métricas se calculan sobre la selección resuelta: Brier multiclase (suma de tres errores), log loss y MAE de goles por equipo.
+
+El sincronizador publica el registro de forma acumulativa, sin borrar emisiones existentes ni sobrescribir las que tengan la misma clave. El rol público solo recibe SELECT sobre la nueva tabla. El historial comienza con 1.428 emisiones registradas el 4 de diciembre de 2026; todavía no constituye una evaluación prospectiva concluida. Las métricas crecerán al actualizar los resultados, sin que haga falta reconstruir el pasado.

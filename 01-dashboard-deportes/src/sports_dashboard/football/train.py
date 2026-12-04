@@ -306,10 +306,13 @@ def run(engine, season=2026, output=DEFAULT_OUTPUT, publish=False, runs=10000, m
         schema = (ROOT / "sql" / "football_models.sql").read_text(encoding="utf-8")
         with engine.begin() as conn:
             conn.exec_driver_sql(schema)
+            conn.exec_driver_sql((ROOT / "sql" / "football_predictions.sql").read_text(encoding="utf-8"))
+            from .history import record_forecasts
             for comp, report in reports.items():
                 conn.execute(text("""INSERT INTO football_model_reports(comp,season,report) VALUES(:comp,:season,CAST(:report AS jsonb))
                     ON CONFLICT(comp,season) DO UPDATE SET report=EXCLUDED.report,updated_at=now()"""),
                     dict(comp=comp, season=season, report=json.dumps(report, allow_nan=False)))
+                record_forecasts(conn, report)
     return reports
 
 

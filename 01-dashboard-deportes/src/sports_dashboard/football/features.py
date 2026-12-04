@@ -108,6 +108,8 @@ def normalize_shots(matches):
             rows.append(dict(match_id=int(match["id"]), date=pd.Timestamp(match["utc_date"]),
                              season=int(match["season"]), competition=match["competition"],
                              target=int(outcome == "goal"), distance=distance, angle=angle,
+                             provider_xg=(finite(shot.get("xg")) if finite(shot.get("xg")) is not None
+                                          and 0 <= finite(shot.get("xg")) <= 1 else None),
                              lateral=lateral, minute=minute if minute is not None and minute >= 0 else None,
                              home=int(bool(shot.get("home"))), body=str(shot.get("body") or "unknown"),
                              situation=str(shot.get("sit") or "unknown")))

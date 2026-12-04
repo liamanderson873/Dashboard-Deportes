@@ -2,80 +2,393 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { FootballEvidence, XgComparison } from "./FootballEvidence";
+import { FootballForecastHistory } from "./FootballForecastHistory";
+import type { FootballHistoryRow } from "@/lib/model-evidence";
 import { FootballProjectionTable } from "./FootballProjectionTable";
 import type { FootballModelReport } from "@/lib/football-models";
 
-const pct = (n: number) => `${(n * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`;
-const decimal = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 2 });
-const names: Record<string, string> = { mae: "Error absoluto medio", rmse: "Raíz del error cuadrático", auc: "AUC", brier: "Brier", log_loss: "Log loss", logloss: "Log loss", r2: "R²", poisson_deviance: "Desviación de Poisson", accuracy: "Acierto" };
-
-function ModelEvidence({ title, model }: { title: string; model: Record<string, unknown> | null }) {
-  return <details className="rounded-panel border border-border bg-card p-5">
-    <summary className="cursor-pointer text-lg font-bold">{title}</summary>
-    {model ? <div className="mt-4 space-y-4 text-sm">
-      <p className="text-muted">Evaluación con partidos posteriores a los utilizados para entrenar. Un modelo más complejo solo se elige si mejora la referencia en validación.</p>
-      {Object.entries(model).filter(([key]) => ["method", "validation", "test", "baseline", "recent_form_baseline", "test_outcomes", "baseline_outcomes", "history_selection", "split", "selection", "features", "coordinate_warning"].includes(key)).map(([key, value]) => <div key={key}>
-        <h3 className="font-semibold">{({ method: "Modelo utilizado", validation: "Validación", recent_form_baseline: "Referencia de forma reciente", test_outcomes: "Probabilidades de victoria, empate y derrota", baseline_outcomes: "Referencia de probabilidades", history_selection: "Historial seleccionado", test: "Prueba final", baseline: "Modelo de referencia", split: "Separación temporal", selection: "Selección", features: "Variables utilizadas", coordinate_warning: "Coordenadas" } as Record<string, string>)[key]}</h3>
-        <EvidenceValue value={value} />
-      </div>)}
-    </div> : <p className="mt-3 text-sm text-muted">Todavía no hay una evaluación publicada con datos suficientes para este modelo.</p>}
-  </details>;
-}
-
-function EvidenceValue({ value }: { value: unknown }) {
-  if (value == null) return <span>Sin dato</span>;
-  if (typeof value === "number") return <span className="num">{decimal(value)}</span>;
-  if (typeof value === "string" || typeof value === "boolean") return <p className="break-words text-muted">{String(value)}</p>;
-  if (Array.isArray(value)) return <p className="break-words text-muted">{value.map(v => typeof v === "object" ? JSON.stringify(v) : String(v)).join(", ")}</p>;
-  return <dl className="grid gap-2 sm:grid-cols-2">{Object.entries(value as Record<string, unknown>).map(([k, v]) => <div key={k} className="border-l-2 border-border pl-3"><dt className="text-muted">{names[k] ?? k.replaceAll("_", " ")}</dt><dd><EvidenceValue value={v} /></dd></div>)}</dl>;
-}
-
-export function FootballModels({ report, segunda, base }: { report: FootballModelReport; segunda: boolean; base: string }) {
-  const [view, setView] = useState<"fixtures" | "simulation" | "evidence">("simulation");
-  const [simulationView, setSimulationView] = useState<"table" | "probabilities">("table");
-  const [showProvisional,setShowProvisional] = useState(true);
-  const activeSimulation = report.simulation ?? (showProvisional ? report.provisional_simulation : null);
+const pct = (n: number) =>
+  `${(n * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`;
+const decimal = (n: number) =>
+  n.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+export function FootballModels({
+  report,
+  segunda,
+  base,
+  history = [],
+}: {
+  history?: FootballHistoryRow[];
+  report: FootballModelReport;
+  segunda: boolean;
+  base: string;
+}) {
+  const [view, setView] = useState<
+    "fixtures" | "simulation" | "evidence" | "comparison" | "history"
+  >("simulation");
+  const [simulationView, setSimulationView] = useState<
+    "table" | "probabilities"
+  >("table");
+  const [showProvisional, setShowProvisional] = useState(true);
+  const activeSimulation =
+    report.simulation ??
+    (showProvisional ? report.provisional_simulation : null);
   const isProvisional = !report.simulation && !!activeSimulation;
   const [team, setTeam] = useState("");
-  const [metric, setMetric] = useState<"champion" | "relegation" | "direct_promotion" | "promotion_playoff_place" | "top4">("champion");
-  const fixtures = report.fixtures.filter(f => `${f.home} ${f.away}`.toLocaleLowerCase("es").includes(team.toLocaleLowerCase("es")));
-  const simulations = [...(activeSimulation?.teams ?? [])].sort((a, b) => (b[metric] ?? 0) - (a[metric] ?? 0));
-  return <div className="min-w-0 space-y-6">
-    <div className="rounded-panel border border-border bg-card p-5">
-      <p className="font-semibold">Modelos experimentales · datos BSD</p>
-      <p className="mt-2 text-sm text-muted">{report.coverage.matches.toLocaleString("es")} partidos y {report.coverage.shots.toLocaleString("es")} tiros en el conjunto de las seis competiciones. Las cifras de cada modelo y su prueba aparecen en «Cómo funcionan».</p>
-      <p className="mt-1 text-xs text-muted">Informe: {new Date(report.created).toLocaleDateString("es-ES")} · Las probabilidades expresan incertidumbre, no resultados garantizados.</p>
-      {report.warnings.length > 0 && <details className="mt-3"><summary className="cursor-pointer text-sm font-medium">Cobertura y limitaciones ({report.warnings.length})</summary><ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-muted">{report.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul></details>}
+  const [metric, setMetric] = useState<
+    | "champion"
+    | "relegation"
+    | "direct_promotion"
+    | "promotion_playoff_place"
+    | "top4"
+  >("champion");
+  const fixtures = report.fixtures.filter((f) =>
+    `${f.home} ${f.away}`
+      .toLocaleLowerCase("es")
+      .includes(team.toLocaleLowerCase("es")),
+  );
+  const simulations = [...(activeSimulation?.teams ?? [])].sort(
+    (a, b) => (b[metric] ?? 0) - (a[metric] ?? 0),
+  );
+  return (
+    <div className="min-w-0 space-y-6">
+      <div className="rounded-panel border border-border bg-card p-5">
+        <p className="font-semibold">Modelos experimentales · datos BSD</p>
+        <p className="mt-2 text-sm text-muted">
+          {report.coverage.matches.toLocaleString("es")} partidos y{" "}
+          {report.coverage.shots.toLocaleString("es")} tiros en el conjunto de
+          las seis competiciones. Las cifras de cada modelo y su prueba aparecen
+          en «Cómo funcionan».
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          Informe: {new Date(report.created).toLocaleDateString("es-ES")} · Las
+          probabilidades expresan incertidumbre, no resultados garantizados.
+        </p>
+        {report.warnings.length > 0 && (
+          <details className="mt-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              Cobertura y limitaciones ({report.warnings.length})
+            </summary>
+            <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-muted">
+              {report.warnings.map((w, i) => (
+                <li key={i}>{w}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+      <div
+        role="group"
+        aria-label="Secciones del laboratorio"
+        className="flex w-fit max-w-full flex-wrap gap-2 rounded-control bg-card p-1"
+      >
+        {(
+          [
+            ["fixtures", "Próximos partidos"],
+            ["simulation", "Simulación de liga"],
+            ["evidence", "Cómo funcionan"],
+            ["comparison", "Comparar xG"],
+            ["history", "Historial"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+            className={`min-h-11 rounded-control border border-border px-4 text-sm font-semibold ${view === id ? "bg-accent text-white" : "bg-card text-fg"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === "fixtures" && (
+        <section className="space-y-4" aria-label="Predicciones de partidos">
+          <label className="block text-sm font-semibold">
+            Buscar equipo
+            <input
+              type="search"
+              value={team}
+              onChange={(e) => setTeam(e.target.value)}
+              className="mt-2 block h-11 w-full rounded-control border border-border bg-card px-3 text-fg"
+              placeholder="Nombre del equipo"
+            />
+          </label>
+          {fixtures.length ? (
+            fixtures.slice(0, 60).map((f) => (
+              <article
+                key={f.match_id}
+                className="rounded-panel border border-border bg-card p-5"
+              >
+                <p className="text-xs text-muted">
+                  {new Date(f.date).toLocaleString("es-ES", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
+                <h2 className="mt-2 text-lg font-bold">
+                  {f.home_local_id ? (
+                    <Link
+                      className="underline decoration-border underline-offset-4 hover:text-accent"
+                      href={`${base}/equipo/${f.home_local_id}`}
+                    >
+                      {f.home}
+                    </Link>
+                  ) : (
+                    f.home
+                  )}{" "}
+                  <span className="font-normal text-muted">vs.</span>{" "}
+                  {f.away_local_id ? (
+                    <Link
+                      className="underline decoration-border underline-offset-4 hover:text-accent"
+                      href={`${base}/equipo/${f.away_local_id}`}
+                    >
+                      {f.away}
+                    </Link>
+                  ) : (
+                    f.away
+                  )}
+                </h2>
+                <div className="mt-4 grid grid-cols-3 gap-3">
+                  {(
+                    [
+                      ["home", f.home],
+                      ["draw", "Empate"],
+                      ["away", f.away],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <div key={key}>
+                      <p className="truncate text-xs text-muted" title={label}>
+                        {label}
+                      </p>
+                      <p className="num text-xl font-bold">
+                        {pct(f.probabilities[key])}
+                      </p>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
+                        <div
+                          className="h-full bg-accent"
+                          style={{
+                            width: `${Math.min(1, Math.max(0, f.probabilities[key])) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-4 text-sm text-muted">
+                  Media de goles del modelo: {decimal(f.home_rate)} –{" "}
+                  {decimal(f.away_rate)}
+                  {f.home_shots != null && f.away_shots != null
+                    ? ` · Remates estimados: ${decimal(f.home_shots)} – ${decimal(f.away_shots)}`
+                    : ""}
+                </p>
+                <Link
+                  className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4"
+                  href={`${base}/partido/${f.match_id}`}
+                >
+                  Abrir centro de partido ↗
+                </Link>
+              </article>
+            ))
+          ) : (
+            <p className="rounded-panel bg-card p-6 text-muted">
+              No hay próximos partidos con predicción para esta selección.
+            </p>
+          )}
+          {fixtures.length > 60 && (
+            <p className="text-sm text-muted">
+              Se muestran los primeros 60 partidos. Busca un equipo para acotar
+              la lista.
+            </p>
+          )}
+        </section>
+      )}
+      {view === "simulation" && (
+        <section className="min-w-0 rounded-panel border border-border bg-card p-5">
+          {!report.simulation && report.provisional_simulation && (
+            <div
+              role="note"
+              aria-label="Supuesto de la simulación provisional"
+              className="mb-5 rounded-control border border-amber-400 bg-amber-50 p-4 text-amber-950"
+            >
+              <h3 className="font-bold">
+                Simulación provisional · partido pendiente supuesto
+              </h3>
+              <p className="mt-2 text-sm">
+                El proveedor marca{" "}
+                {report.provisional_simulation.assumed_fixtures
+                  .map((f) => `${f.home}–${f.away}`)
+                  .join(", ")}{" "}
+                como cancelado. Este escenario supone que se disputará como
+                pendiente para completar los 38 partidos; no confirma una nueva
+                fecha.
+              </p>
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer font-semibold">
+                  Supuestos del escenario
+                </summary>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {report.provisional_simulation.assumptions.map((a, i) => (
+                    <li key={i}>{a}</li>
+                  ))}
+                </ul>
+              </details>
+              <button
+                type="button"
+                className="mt-3 min-h-11 rounded-control border border-amber-700 px-3 text-sm font-semibold"
+                aria-pressed={showProvisional}
+                onClick={() => setShowProvisional(!showProvisional)}
+              >
+                {showProvisional
+                  ? "Ocultar escenario provisional"
+                  : "Mostrar escenario provisional"}
+              </button>
+            </div>
+          )}
+          <h2 className="display text-2xl">
+            {isProvisional
+              ? "LaLiga · escenario provisional"
+              : "La temporada, en probabilidades"}
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            {activeSimulation
+              ? `${activeSimulation.runs.toLocaleString("es")} simulaciones del calendario pendiente con el modelo de goles. `
+              : ""}
+            {segunda
+              ? "Las plazas de playoff no equivalen a ascender: las eliminatorias no están simuladas."
+              : "Las cuatro primeras plazas son una posición deportiva, no una garantía de clasificación europea."}
+          </p>
+          <label className="mt-4 block text-sm font-semibold">
+            Objetivo
+            <select
+              value={metric}
+              onChange={(e) => setMetric(e.target.value as typeof metric)}
+              className="ml-3 h-11 max-w-full rounded-control border border-border bg-card px-3 text-fg"
+            >
+              <option value="champion">Ser campeón</option>
+              {segunda ? (
+                <>
+                  <option value="direct_promotion">Ascenso directo</option>
+                  <option value="promotion_playoff_place">
+                    Plaza de playoff
+                  </option>
+                </>
+              ) : (
+                <option value="top4">Entre los cuatro primeros</option>
+              )}
+              <option value="relegation">Descenso</option>
+            </select>
+          </label>
+          <div
+            role="group"
+            aria-label="Vista de la simulación"
+            className="mt-5 flex flex-wrap gap-2"
+          >
+            {(
+              [
+                ["table", "Clasificación proyectada"],
+                ["probabilities", "Probabilidades"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={simulationView === id}
+                onClick={() => setSimulationView(id)}
+                className={`min-h-11 rounded-control border border-border px-4 text-sm font-semibold ${simulationView === id ? "bg-accent text-white" : "bg-card text-fg"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {simulationView === "table" && activeSimulation && (
+            <FootballProjectionTable
+              simulation={activeSimulation}
+              base={base}
+              objective={metric}
+              slug={base.split("/")[1]}
+              season={Number(base.split("/")[2])}
+            />
+          )}
+          {simulationView === "probabilities" &&
+            (simulations.length ? (
+              <div className="mt-5 space-y-4">
+                {simulations.map((t) => (
+                  <div
+                    key={t.team_id}
+                    className="grid grid-cols-[minmax(90px,1fr)_2fr_65px] items-center gap-3 text-sm"
+                  >
+                    <span className="truncate" title={t.name}>
+                      {t.local_id ? (
+                        <Link
+                          className="underline decoration-border underline-offset-4 hover:text-accent"
+                          href={`${base}/equipo/${t.local_id}`}
+                        >
+                          {t.name}
+                        </Link>
+                      ) : (
+                        t.name
+                      )}
+                    </span>
+                    <div className="h-3 overflow-hidden rounded-full bg-surface-2">
+                      <div
+                        className="h-full bg-accent"
+                        style={{
+                          width: `${Math.min(1, Math.max(0, t[metric] ?? 0)) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="num text-right font-bold">
+                      {t[metric] == null ? "—" : pct(t[metric]!)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-5 text-muted">
+                {report.simulation_unavailable_reason ??
+                  "Todavía no hay una simulación publicada para esta temporada."}
+              </p>
+            ))}
+          {simulationView === "table" && !activeSimulation && (
+            <p className="mt-5 text-muted">
+              {report.simulation_unavailable_reason ??
+                "Todavía no hay una simulación publicada para esta temporada."}
+            </p>
+          )}
+          {activeSimulation?.simulated_at && (
+            <p className="mt-4 text-xs text-muted">
+              Simulación calculada el{" "}
+              {new Date(activeSimulation.simulated_at).toLocaleString("es-ES")}.
+            </p>
+          )}
+          {activeSimulation && (
+            <p className="mt-5 text-xs text-muted">
+              {activeSimulation.tie_break_warning}
+            </p>
+          )}
+        </section>
+      )}
+      {view === "comparison" && <XgComparison model={report.shots} />}
+      {view === "history" && (
+        <FootballForecastHistory rows={history} base={base} />
+      )}
+      {view === "evidence" && (
+        <section className="space-y-4" aria-label="Evaluación de modelos">
+          <FootballEvidence
+            title="Goles y resultado · Poisson"
+            model={report.goals}
+          />
+          <FootballEvidence
+            title="Remates de equipo · regresión"
+            model={report.remates}
+          />
+          <FootballEvidence
+            title="Calidad del tiro · xG"
+            model={report.shots}
+          />
+        </section>
+      )}
     </div>
-    <div role="group" aria-label="Secciones del laboratorio" className="flex w-fit max-w-full flex-wrap gap-2 rounded-control bg-card p-1">{([['fixtures', 'Próximos partidos'], ['simulation', 'Simulación de liga'], ['evidence', 'Cómo funcionan']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={`min-h-11 rounded-control border border-border px-4 text-sm font-semibold ${view === id ? 'bg-accent text-white' : 'bg-card text-fg'}`}>{label}</button>)}</div>
-    {view === "fixtures" && <section className="space-y-4" aria-label="Predicciones de partidos">
-      <label className="block text-sm font-semibold">Buscar equipo<input type="search" value={team} onChange={e => setTeam(e.target.value)} className="mt-2 block h-11 w-full rounded-control border border-border bg-card px-3 text-fg" placeholder="Nombre del equipo" /></label>
-      {fixtures.length ? fixtures.slice(0, 60).map(f => <article key={f.match_id} className="rounded-panel border border-border bg-card p-5">
-        <p className="text-xs text-muted">{new Date(f.date).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}</p>
-        <h2 className="mt-2 text-lg font-bold">{f.home_local_id ? <Link className="underline decoration-border underline-offset-4 hover:text-accent" href={`${base}/equipo/${f.home_local_id}`}>{f.home}</Link> : f.home} <span className="font-normal text-muted">vs.</span> {f.away_local_id ? <Link className="underline decoration-border underline-offset-4 hover:text-accent" href={`${base}/equipo/${f.away_local_id}`}>{f.away}</Link> : f.away}</h2>
-        <div className="mt-4 grid grid-cols-3 gap-3">{([['home', f.home], ['draw', 'Empate'], ['away', f.away]] as const).map(([key, label]) => <div key={key}><p className="truncate text-xs text-muted" title={label}>{label}</p><p className="num text-xl font-bold">{pct(f.probabilities[key])}</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full bg-accent" style={{ width: `${Math.min(1, Math.max(0, f.probabilities[key])) * 100}%` }} /></div></div>)}</div>
-        <p className="mt-4 text-sm text-muted">Media de goles del modelo: {decimal(f.home_rate)} – {decimal(f.away_rate)}{f.home_shots != null && f.away_shots != null ? ` · Remates estimados: ${decimal(f.home_shots)} – ${decimal(f.away_shots)}` : ''}</p>
-        <Link className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4" href={`${base}/partido/${f.match_id}`}>Abrir centro de partido ↗</Link>
-      </article>) : <p className="rounded-panel bg-card p-6 text-muted">No hay próximos partidos con predicción para esta selección.</p>}
-      {fixtures.length > 60 && <p className="text-sm text-muted">Se muestran los primeros 60 partidos. Busca un equipo para acotar la lista.</p>}
-    </section>}
-    {view === "simulation" && <section className="min-w-0 rounded-panel border border-border bg-card p-5">
-      {!report.simulation && report.provisional_simulation && <div role="note" aria-label="Supuesto de la simulación provisional" className="mb-5 rounded-control border border-amber-400 bg-amber-50 p-4 text-amber-950">
-        <h3 className="font-bold">Simulación provisional · partido pendiente supuesto</h3>
-        <p className="mt-2 text-sm">El proveedor marca {report.provisional_simulation.assumed_fixtures.map(f=>`${f.home}–${f.away}`).join(", ")} como cancelado. Este escenario supone que se disputará como pendiente para completar los 38 partidos; no confirma una nueva fecha.</p>
-        <details className="mt-2 text-sm"><summary className="cursor-pointer font-semibold">Supuestos del escenario</summary><ul className="mt-2 list-disc space-y-1 pl-5">{report.provisional_simulation.assumptions.map((a,i)=><li key={i}>{a}</li>)}</ul></details>
-        <button type="button" className="mt-3 min-h-11 rounded-control border border-amber-700 px-3 text-sm font-semibold" aria-pressed={showProvisional} onClick={()=>setShowProvisional(!showProvisional)}>{showProvisional?"Ocultar escenario provisional":"Mostrar escenario provisional"}</button>
-      </div>}
-      <h2 className="display text-2xl">{isProvisional?"LaLiga · escenario provisional":"La temporada, en probabilidades"}</h2>
-      <p className="mt-2 text-sm text-muted">{activeSimulation ? `${activeSimulation.runs.toLocaleString('es')} simulaciones del calendario pendiente con el modelo de goles. ` : ''}{segunda ? 'Las plazas de playoff no equivalen a ascender: las eliminatorias no están simuladas.' : 'Las cuatro primeras plazas son una posición deportiva, no una garantía de clasificación europea.'}</p>
-      <label className="mt-4 block text-sm font-semibold">Objetivo<select value={metric} onChange={e => setMetric(e.target.value as typeof metric)} className="ml-3 h-11 max-w-full rounded-control border border-border bg-card px-3 text-fg"><option value="champion">Ser campeón</option>{segunda ? <><option value="direct_promotion">Ascenso directo</option><option value="promotion_playoff_place">Plaza de playoff</option></> : <option value="top4">Entre los cuatro primeros</option>}<option value="relegation">Descenso</option></select></label>
-      <div role="group" aria-label="Vista de la simulación" className="mt-5 flex flex-wrap gap-2">{([['table','Clasificación proyectada'],['probabilities','Probabilidades']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={simulationView===id} onClick={()=>setSimulationView(id)} className={`min-h-11 rounded-control border border-border px-4 text-sm font-semibold ${simulationView===id?'bg-accent text-white':'bg-card text-fg'}`}>{label}</button>)}</div>
-      {simulationView === "table" && activeSimulation && <FootballProjectionTable simulation={activeSimulation} base={base} objective={metric} slug={base.split("/")[1]} season={Number(base.split("/")[2])} />}
-      {simulationView === "probabilities" && (simulations.length ? <div className="mt-5 space-y-4">{simulations.map(t => <div key={t.team_id} className="grid grid-cols-[minmax(90px,1fr)_2fr_65px] items-center gap-3 text-sm"><span className="truncate" title={t.name}>{t.local_id ? <Link className="underline decoration-border underline-offset-4 hover:text-accent" href={`${base}/equipo/${t.local_id}`}>{t.name}</Link> : t.name}</span><div className="h-3 overflow-hidden rounded-full bg-surface-2"><div className="h-full bg-accent" style={{ width: `${Math.min(1, Math.max(0, t[metric] ?? 0)) * 100}%` }} /></div><span className="num text-right font-bold">{t[metric] == null ? '—' : pct(t[metric]!)}</span></div>)}</div> : <p className="mt-5 text-muted">{report.simulation_unavailable_reason ?? "Todavía no hay una simulación publicada para esta temporada."}</p>)}
-      {simulationView === "table" && !activeSimulation && <p className="mt-5 text-muted">{report.simulation_unavailable_reason ?? "Todavía no hay una simulación publicada para esta temporada."}</p>}
-      {activeSimulation?.simulated_at && <p className="mt-4 text-xs text-muted">Simulación calculada el {new Date(activeSimulation.simulated_at).toLocaleString("es-ES")}.</p>}
-      {activeSimulation && <p className="mt-5 text-xs text-muted">{activeSimulation.tie_break_warning}</p>}
-    </section>}
-    {view === "evidence" && <section className="space-y-4" aria-label="Evaluación de modelos"><ModelEvidence title="Goles y resultado · Poisson" model={report.goals} /><ModelEvidence title="Remates de equipo · regresión" model={report.remates} /><ModelEvidence title="Calidad del tiro · xG" model={report.shots} /></section>}
-  </div>;
+  );
 }

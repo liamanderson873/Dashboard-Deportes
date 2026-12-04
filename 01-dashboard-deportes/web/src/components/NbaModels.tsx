@@ -1,5 +1,8 @@
 "use client";
 
+import { EvaluationChart } from "./EvaluationChart";
+import { evidenceBins } from "@/lib/model-evidence";
+import { MetricComparison } from "./FootballEvidence";
 import { NbaLaboratory } from "./NbaLaboratory";
 import {
   type Evaluation,
@@ -10,83 +13,7 @@ import {
 } from "@/lib/nba";
 
 function Calibration({ evaluation }: { evaluation: Evaluation }) {
-  return (
-    <details className="mt-4 rounded-control border border-border p-3">
-      <summary className="cursor-pointer py-3 text-sm font-semibold">
-        Ver calibración: probabilidad estimada frente a frecuencia real
-      </summary>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <svg
-          role="img"
-          aria-label="Calibración por intervalos. La diagonal representa probabilidades perfectamente calibradas; la tabla contiene los valores."
-          viewBox="0 0 260 260"
-          className="mx-auto w-full max-w-xs"
-        >
-          <path
-            d="M30 15v215h215M30 230 245 15"
-            fill="none"
-            stroke="var(--border-strong)"
-            strokeDasharray="4 4"
-          />
-          <polyline
-            points={evaluation.calibration
-              .map((b) => `${30 + b.predicted * 215},${230 - b.observed * 215}`)
-              .join(" ")}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="2"
-          />
-          {evaluation.calibration.map((b, i) => (
-            <circle
-              key={i}
-              cx={30 + b.predicted * 215}
-              cy={230 - b.observed * 215}
-              r="3"
-              fill="var(--accent)"
-            >
-              {/* One string child: React treats <title> as metadata and
-                  mismatches on hydration when it holds several text nodes. */}
-              <title>{`${nbaFormat(b.predicted * 100)}% estimado; ${nbaFormat(b.observed * 100)}% observado; n=${b.n}`}</title>
-            </circle>
-          ))}
-          <text x="35" y="250" fontSize="11" fill="var(--muted)">
-            0
-          </text>
-          <text x="215" y="250" fontSize="11" fill="var(--muted)">
-            100%
-          </text>
-          <text x="35" y="14" fontSize="11" fill="var(--muted)">
-            Frecuencia real
-          </text>
-        </svg>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <caption className="sr-only">Calibración del modelo</caption>
-            <thead>
-              <tr>
-                <th className="p-2">Estimada</th>
-                <th className="p-2">Real</th>
-                <th className="p-2">Muestra</th>
-              </tr>
-            </thead>
-            <tbody>
-              {evaluation.calibration.map((b, i) => (
-                <tr key={i} className="border-t border-border">
-                  <td className="num p-2">{nbaFormat(b.predicted * 100)}%</td>
-                  <td className="num p-2">{nbaFormat(b.observed * 100)}%</td>
-                  <td className="num p-2">{nbaFormat(b.n, 0)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-subtle">
-        Las diferencias respecto a la diagonal indican descalibración. Los
-        intervalos con pocas observaciones tienen mayor incertidumbre.
-      </p>
-    </details>
-  );
+  return <details className="mt-4 rounded-control border border-border p-3"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Ver calibración: probabilidad estimada frente a frecuencia real</summary><EvaluationChart bins={evidenceBins(evaluation.calibration)} /></details>;
 }
 function ModelReport({
   model,
@@ -172,6 +99,7 @@ function ModelReport({
         temporadas completas. Menor log loss y Brier indican mejor estimación de
         probabilidades; AUC mide ordenación, no porcentaje de aciertos.
       </p>
+      <MetricComparison label="Error de probabilidades frente a referencias" metric="Brier" entries={references.map(([name,score])=>({name,value:score.brier}))} />
       <Calibration evaluation={test} />
       {meta.features && (
         <details className="mt-3">

@@ -1,0 +1,1313 @@
+{
+  "created": "2026-12-04T20:48:24.961Z",
+  "base": "http://localhost:3000",
+  "routes": [
+    {
+      "route": "/pd/2026",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 684,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/sd/2026",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 144,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/estadisticas",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 856,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/jugadores",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 656,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/jugador/2163",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 676,
+        "cls": 0
+      },
+      "violations": [],
+      "retestedAt": "2026-12-04T20:57:04.383Z"
+    },
+    {
+      "route": "/pd/2026/equipo/81",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 716,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/partidos",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 840,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/partido/215745",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 516,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/comparar",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 188,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 184,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Cómo funcionan",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Comparar xG",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Historial",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/seguimiento",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 672,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 204,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/jugadores",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 456,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/jugador/1643407",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 540,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/partido/0022600055",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 452,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/modelos",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 440,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/quinteto",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 724,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/acerca",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 390
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 148,
+        "cls": 0
+      },
+      "violations": [],
+      "retestedAt": "2026-12-04T20:57:04.990Z"
+    },
+    {
+      "route": "/pd/2026",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 192,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/sd/2026",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 140,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/estadisticas",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 752,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/jugadores",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 632,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/jugador/2163",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 676,
+        "cls": 0
+      },
+      "violations": [],
+      "retestedAt": "2026-12-04T20:57:06.872Z"
+    },
+    {
+      "route": "/pd/2026/equipo/81",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 760,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/partidos",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 668,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/partido/215745",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 496,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/comparar",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 128,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 176,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Cómo funcionan",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Comparar xG",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Historial",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/seguimiento",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 1056,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 500,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/jugadores",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 456,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/jugador/1643407",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 456,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/partido/0022600055",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 476,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/modelos",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 764,
+        "cls": 0.080625
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/quinteto",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 420,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/acerca",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 768
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 164,
+        "cls": 0
+      },
+      "violations": [],
+      "retestedAt": "2026-12-04T20:57:07.444Z"
+    },
+    {
+      "route": "/pd/2026",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 184,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/sd/2026",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 140,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/estadisticas",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 776,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/jugadores",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 660,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/jugador/2163",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 752,
+        "cls": 0
+      },
+      "violations": [],
+      "retestedAt": "2026-12-04T20:57:09.333Z"
+    },
+    {
+      "route": "/pd/2026/equipo/81",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 760,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/partidos",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 892,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/partido/215745",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 500,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/comparar",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 132,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 180,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Cómo funcionan",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Comparar xG",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/modelos#Historial",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/pd/2026/seguimiento",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 676,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 460,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/jugadores",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 524,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/jugador/1643407",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 492,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/partido/0022600055",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 484,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/modelos",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 776,
+        "cls": 0.06975555555555556
+      },
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/quinteto",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 424,
+        "cls": 0
+      },
+      "violations": []
+    },
+    {
+      "route": "/acerca",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false,
+        "width": 1440
+      },
+      "errors": [],
+      "network": [],
+      "performance": {
+        "lcp": 152,
+        "cls": 0
+      },
+      "violations": [],
+      "retestedAt": "2026-12-04T20:57:10.036Z"
+    },
+    {
+      "route": "/nba/2026/modelos#evaluacion",
+      "width": 390,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/modelos#evaluacion",
+      "width": 768,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    },
+    {
+      "route": "/nba/2026/modelos#evaluacion",
+      "width": 1440,
+      "status": 200,
+      "overflow": {
+        "page": false
+      },
+      "errors": [],
+      "network": [],
+      "violations": []
+    }
+  ],
+  "links": [
+    {
+      "href": "/",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/estadisticas",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/acerca",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/estadisticas",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/estadisticas?",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/estadisticas?",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026/estadisticas?",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026/estadisticas?",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026/estadisticas?",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026/estadisticas?",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/equipo/81",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/jugadores?tab=comparar&a=2163",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/comparar",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sd/2026/comparar",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026/comparar",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026/comparar",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026/comparar",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026/comparar",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pl/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/sa/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/bl1/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/fl1/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/pd/2026/mi-once",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/partidos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/jugadores",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/modelos",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/seguimiento",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/equipo/1610612764",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/jugadores?tab=compare&a=1643407",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/jugadores?tab=chart",
+      "status": 200,
+      "notFound": false
+    },
+    {
+      "href": "/nba/2026/quinteto",
+      "status": 200,
+      "notFound": false
+    }
+  ],
+  "interactions": [
+    "Calibration point selected using keyboard",
+    "Paired xG grouping changed",
+    "Empty resolved history is explicit",
+    "Shot source switched to own model"
+  ],
+  "visualRegression": "INCONCLUSIVE: no matching committed baselines for these viewport/state combinations",
+  "fieldPerformance": "Not measured. LCP/CLS are synthetic observations; INP requires field/user interactions."
+}

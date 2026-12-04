@@ -13,6 +13,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from sports_dashboard.nba.models import evaluate
 
+from .evidence import provider_comparison, regression_diagnostics
 from .features import SHOT_CATEGORICAL, SHOT_FEATURES, SHOT_NUMERIC, TEAM_FEATURES
 
 
@@ -122,6 +123,7 @@ def train_regression(frame, kind, current_season=2026):
               "history_selection_rule": "Menor MAE de validación entre todo el historial y últimas diez/cinco temporadas disponibles; sin consultar el test.",
               "evaluation_scope": "Cinco ligas y Segunda disponibles, modelo conjunto; métricas globales.",
               "production_refit_rows": len(frame)}
+    report["diagnostics"] = regression_diagnostics(test[target], predictions)
     naive = test.recent_shots.fillna(fit[target].mean()) if kind == "shots" else (test.recent_gf + test.opponent_ga) / 2
     report["recent_form_baseline"] = regression_metrics(test[target], naive)
     report["beats_recent_form_mae"] = report["test"]["mae"] < report["recent_form_baseline"]["mae"]
@@ -155,14 +157,16 @@ def train_shots(frame, current_season=2026):
         candidates[kind] = evaluate(validation.target, fit.predict_proba(validation[SHOT_FEATURES])[:, 1])
     selected = min(candidates, key=lambda k: candidates[k]["brier"])
     fit = pd.concat([train, validation])
-    test_metrics = {}
+    test_metrics, test_predictions = {}, {}
     for kind in ("logistic", "boosting"):
         model = _shot_model(kind).fit(fit[SHOT_FEATURES], fit.target)
-        test_metrics[kind] = evaluate(test.target, model.predict_proba(test[SHOT_FEATURES])[:, 1])
+        test_predictions[kind] = model.predict_proba(test[SHOT_FEATURES])[:, 1]
+        test_metrics[kind] = evaluate(test.target, test_predictions[kind])
     report = {"features": SHOT_FEATURES, "split": split, "validation": candidates,
               "test": test_metrics[selected], "test_candidates": test_metrics,
               "baseline": evaluate(test.target, np.full(len(test), fit.target.mean())),
               "selection": selected, "selection_rule": "Menor Brier de validación; test reservado.",
               "evaluation_scope": "Tiros de todas las competiciones disponibles; métricas globales.",
               "production_refit_rows": len(frame)}
+    report["provider_comparison"] = provider_comparison(test, test_predictions[selected])
     return _shot_model(selected).fit(frame[SHOT_FEATURES], frame.target), report

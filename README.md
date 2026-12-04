@@ -6,6 +6,8 @@
 
 **[Ver la demo](https://marcador-xi.vercel.app)** · [Fútbol](https://marcador-xi.vercel.app/pd/2026) · [NBA](https://marcador-xi.vercel.app/nba/2026) · [Modelos](#modelos-y-simulaciones) · [Análisis y diseño](#análisis-y-diseño-del-sistema)
 
+**[Caso de estudio para portfolio](https://marcador-xi.vercel.app/acerca)** · [Vídeo del recorrido](01-dashboard-deportes/web/public/demo/marcador-recorrido.webm) · [Presentación para CV y entrevista](docs/presentacion-marcador.md)
+
 Proyecto personal de **desarrollo web, ingeniería de datos y aprendizaje automático**. La temporada principal es **2026–27**; el archivo histórico y el detalle disponible dependen de la competición y de los datos importados. Documentación revisada el **4 de diciembre de 2026**.
 
 ![Clasificación de LaLiga: césped, navegación lateral y filas con identidad de club](01-dashboard-deportes/docs/img/marcador-liga.png)
@@ -23,6 +25,7 @@ LaLiga, Segunda División, Premier League, Serie A, Bundesliga y Ligue 1. La tem
 | **Estadísticas** | Explorar rankings de jugadores y equipos: goles, asistencias, tarjetas, xG y otras métricas; filtrar por equipo, posición, minutos y nombre; comparar totales, cifras por 90 minutos o por partido. |
 | **Jugadores** | Consultar perfiles, percentiles, jugadores similares, evolución, mapas de tiros y pases intentados/completados por encuentro. Comparar dos jugadores y filtrar últimos 5/10 partidos o toda la temporada. |
 | **Laboratorio de fútbol** | Consultar previsiones de goles y remates y simulaciones de la fase regular: clasificación proyectada, balance final V–E–D, puntos y posición media, además de probabilidades por objetivo. Revisar la evaluación de cada modelo en «Cómo funcionan». |
+| **Evaluación e historial** | Ver calibración, tamaño de muestra y error frente a referencias; comparar nuestro xG con el proveedor en los mismos tiros de prueba. Consultar emisiones prepartido inmutables y sus resultados importados posteriores. |
 | **Mi espacio** | Seguir equipos y jugadores favoritos y construir un once con búsqueda por nombre y posiciones. |
 
 La tabla, el podio y el gráfico de un ranking usan los mismos filtros. Hay 50 métricas de jugadores y 49 de equipos organizadas por categorías. Los conteos admiten totales, por partido y, para jugadores, por 90 minutos; los porcentajes conservan denominadores ponderados. La cobertura se indica por métrica: los nulos no se convierten en cero, aunque el proveedor puede devolver ceros por defecto.
@@ -66,6 +69,12 @@ En los mapas de fútbol de partidos y perfiles, **«Fuente de calidad del tiro»
 ![Mapa de tiros de fútbol con el modelo propio seleccionado y comparación con el proveedor](01-dashboard-deportes/docs/img/marcador-futbol-xg.png)
 
 El xG acumulado del mapa suma las probabilidades de los tiros filtrados con dato disponible y muestra su cobertura. No sustituye al xG oficial del partido. Un tiro sin estimación propia permanece sin valor; no se rellena con el dato del proveedor. [Método, variables y límites](01-dashboard-deportes/docs/football-models.md#xg-propio-en-mapas-de-tiros).
+
+En **Laboratorio → Comparar xG**, la evaluación empareja 8.924 tiros reservados y permite agrupar por distancia, ángulo o situación. El proveedor obtiene menor Brier en esa muestra; se publica la comparación sin asumir que su entrenamiento sea independiente. En **Historial**, las métricas prospectivas aparecerán conforme se disputen e importen los partidos registrados, sin reconstruir pronósticos pasados.
+
+| Evaluación visual | Comparación de fuentes |
+|---|---|
+| ![Calibración del xG propio y evaluación reservada](01-dashboard-deportes/docs/img/marcador-evaluacion.png) | ![Comparación emparejada de nuestro xG con el proveedor](01-dashboard-deportes/docs/img/marcador-comparacion-xg.png) |
 
 ## Análisis y diseño del sistema
 
@@ -208,6 +217,8 @@ docs/
 | [Modelos de fútbol](01-dashboard-deportes/docs/football-models.md) · [Archivo histórico](01-dashboard-deportes/docs/football/datos-historicos.md) | Poisson, Ridge, xG, simulación y cobertura por temporada. |
 | [NBA](docs/nba/metodologia.md) · [Lectura de gráficos](docs/nba/lectura-de-graficos.md) | Variables, evaluación e interpretación de probabilidades. |
 | [Análisis y diseño](docs/analisis/README.md) · [PlantUML](docs/analisis/diagramas/README.md) | Modelo del dominio, contexto, 12 casos de uso y prototipado. |
+| [Presentación del proyecto](docs/presentacion-marcador.md) | Caso de estudio, descripción para CV, vídeo y recorrido de entrevista. |
+| [Revisión de interfaz](docs/qa/2026-12-04-modelos.md) | Rutas y estados probados, accesibilidad automática y límites de la revisión. |
 | [Diseño](docs/diseno/sistema-visual.md) · [Fotografías](01-dashboard-deportes/docs/fotografia-clubes.md) | Identidad visual, selección y procedencia de las imágenes. |
 | [Despliegue](docs/despliegue-demo.md) · [CI](.github/workflows/ci.yml) | Vercel, Neon y comprobaciones automáticas. |
 

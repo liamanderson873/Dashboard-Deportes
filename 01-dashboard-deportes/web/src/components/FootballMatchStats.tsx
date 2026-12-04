@@ -51,23 +51,23 @@ export function FootballMatchStats({
           <span>{home}</span>
           <span className="text-right">{away}</span>
         </div>
-        <dl className="space-y-5">
+        <div role="list" aria-label="Estadísticas comparadas" className="space-y-5">
           {metrics.map(([key, label, suffix]) => {
             const h = teamStat(stats, period, "home", key),
               a = teamStat(stats, period, "away", key),
               sum = (h ?? 0) + (a ?? 0);
             return (
-              <div key={key}>
+              <div key={key} role="listitem">
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
-                  <dd className="num font-semibold">
+                  <span className="num font-semibold">
                     {fmt(h, key === "xg" ? 2 : suffix ? 1 : 0)}
                     {h !== null ? suffix : ""}
-                  </dd>
-                  <dt className="text-center text-muted">{label}</dt>
-                  <dd className="num text-right font-semibold">
+                  </span>
+                  <span className="text-center text-muted">{label}</span>
+                  <span className="num text-right font-semibold">
                     {fmt(a, key === "xg" ? 2 : suffix ? 1 : 0)}
                     {a !== null ? suffix : ""}
-                  </dd>
+                  </span>
                 </div>
                 {h !== null && a !== null && sum > 0 && (
                   <div
@@ -99,7 +99,7 @@ export function FootballMatchStats({
               </div>
             );
           })}
-        </dl>
+        </div>
         <p className="mt-5 text-xs text-subtle">
           — indica dato no disponible. Cada mitad se consulta por separado;
           puede tener cobertura distinta del partido completo. xG expresa la

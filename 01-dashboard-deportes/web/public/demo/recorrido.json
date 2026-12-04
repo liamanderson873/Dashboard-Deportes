@@ -1,0 +1,38 @@
+{
+  "created": "2026-12-04T20:58:09.750Z",
+  "durationSeconds": 41.784,
+  "chapters": [
+    {
+      "start": 0.018,
+      "label": "Clasificación, forma e identidad deportiva"
+    },
+    {
+      "start": 4.948,
+      "label": "Estadísticas con filtros y cifras por 90 minutos"
+    },
+    {
+      "start": 10.653,
+      "label": "Tiros: proveedor y probabilidad de nuestro modelo"
+    },
+    {
+      "start": 15.832,
+      "label": "Evaluación histórica: calibración y tamaño de muestra"
+    },
+    {
+      "start": 21.528,
+      "label": "xG comparado sobre los mismos tiros de prueba"
+    },
+    {
+      "start": 26.424,
+      "label": "Historial prepartido: pendiente de resultados reales"
+    },
+    {
+      "start": 31.331,
+      "label": "NBA: comparación de jugadores en dos dimensiones"
+    },
+    {
+      "start": 36.916,
+      "label": "Caso de estudio: arquitectura, resultados y decisiones"
+    }
+  ]
+}

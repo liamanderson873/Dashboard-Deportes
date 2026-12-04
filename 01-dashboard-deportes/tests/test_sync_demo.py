@@ -228,3 +228,19 @@ def test_missing_model_kind_cannot_erase_newer_public_model(pair):
         )
     with pytest.raises(ValueError, match="más reciente"):
         run(pair)
+
+
+def test_football_forecast_ledger_keeps_target_only_records_and_original_probabilities(pair):
+    with psycopg.connect(pair) as c:
+        c.execute("INSERT INTO sync_source_test.teams(id,name) VALUES(1,'A'),(2,'B')")
+        c.execute("INSERT INTO sync_source_test.matches(id,competition,season,utc_date,status,home_team_id,away_team_id) VALUES(1,'PD',2026,'2026-12-10','SCHEDULED',1,2)")
+        c.execute("INSERT INTO sync_source_test.bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status) VALUES(1,'PD',2026,1,2,'2026-12-10','upcoming')")
+        template = "INSERT INTO {}.football_prediction_history(comp,season,match_id,model_version,issued_at,data_cutoff,kickoff,home_team_id,away_team_id,home,away,home_rate,away_rate,p_home,p_draw,p_away) VALUES('PD',2026,%s,'v1','2026-12-04','2026-12-03','2026-12-10',1,2,'A','B',1,1,%s,.3,%s)"
+        c.execute(template.format('sync_source_test'), (1, .5, .2))
+        c.execute(template.format('sync_target_test'), (1, .4, .3))
+        c.execute(template.format('sync_target_test'), (2, .4, .3))
+    run(pair, sport="football")
+    run(pair, sport="football")
+    with psycopg.connect(pair) as c:
+        assert c.execute("SELECT count(*) FROM sync_target_test.football_prediction_history").fetchone()[0] == 2
+        assert c.execute("SELECT p_home FROM sync_target_test.football_prediction_history WHERE match_id=1").fetchone()[0] == .4

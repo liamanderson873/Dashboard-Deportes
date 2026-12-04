@@ -178,11 +178,11 @@ export function FootballPlayerActivity({
                 w = Math.min(36, (chartWidth - 75) / chart.length),
                 p = r.passing;
               return (
+                <g key={r.matchId}>
                 <g
-                  key={r.matchId}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} – ${r.away}`}
+                  aria-label={`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} – ${r.away}, ${fmt(p.attempted, 0)} pases intentados, ${fmt(p.completed, 0)} completados` }
                   onClick={() => setMatch(String(r.matchId))}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -199,7 +199,7 @@ export function FootballPlayerActivity({
                     height="160"
                     fill="transparent"
                   />
-                  <title>{`${r.date.slice(0, 10)}: ${fmt(p.attempted, 0)} intentados, ${fmt(p.completed, 0)} completados, ${fmt(p.accuracy, 1)}%`}</title>
+                  <title id={`pass-title-${r.matchId}`}>{`Seleccionar partido ${r.date.slice(0, 10)}: ${r.home} – ${r.away}. ${fmt(p.attempted, 0)} intentados, ${fmt(p.completed, 0)} completados, ${fmt(p.accuracy, 1)}%`}</title>
                   {p.attempted !== null && (
                     <rect
                       x={x}
@@ -219,16 +219,17 @@ export function FootballPlayerActivity({
                       fill="var(--accent)"
                     />
                   )}
+                </g>
                   {p.attempted === null && (
-                    <text x={x} y="195" fontSize="11" fill="var(--muted)">
+                    <text aria-hidden="true" x={x} y="195" fontSize="11" fill="var(--muted)">
                       ?
                     </text>
                   )}
-                  {chart.length <= 10 && p.attempted !== null && <text x={x + w / 2} y={Math.max(28, 192 - (p.attempted / max) * 160)} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">{fmt(p.attempted, 0)}</text>}
+                  {chart.length <= 10 && p.attempted !== null && <text aria-hidden="true" x={x + w / 2} y={Math.max(28, 192 - (p.attempted / max) * 160)} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">{fmt(p.attempted, 0)}</text>}
                   {(chart.length <= 10 ||
                     i === 0 ||
                     i === chart.length - 1) && (
-                    <text x={x} y="220" fontSize="10" fill="var(--muted)">
+                    <text aria-hidden="true" x={x} y="220" fontSize="10" fill="var(--muted)">
                       {r.date.slice(5, 10)}
                     </text>
                   )}

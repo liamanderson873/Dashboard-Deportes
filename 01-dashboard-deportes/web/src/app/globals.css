@@ -1477,3 +1477,13 @@ body {
 :root:has([data-football-section]) .analysis-panel {
   --accent: var(--club-accent,var(--section-glow));
 }
+
+.evaluation-node:focus-visible { outline: none; }
+.evaluation-node:focus-visible circle:first-of-type { stroke: var(--fg); stroke-width: 4; stroke-dasharray: 3 2; }
+
+/* Keep reading controls legible when the pitch hero lends white text to its shell. */
+@media (min-width:640px) and (max-width:1279px) {
+  .sport-primary-nav[data-sport="football"] li a:not([aria-current]) { color:#476253; }
+  .sport-primary-nav[data-sport="football"] li a:hover { color:#173a2c; }
+}
+.shell:has(> .football-hero) button.bg-accent-soft { color:#145c39; }
