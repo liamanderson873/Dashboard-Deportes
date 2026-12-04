@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {afterEach,expect,it} from "vitest";
 import {cleanup,fireEvent,render,screen} from "@testing-library/react";
+import {renderToString} from "react-dom/server";
 import {FootballModels} from "./FootballModels";
 import {footballReport,type FootballModelReport,type ProvisionalFootballSimulation} from "@/lib/football-models";
 afterEach(cleanup);
@@ -20,4 +21,18 @@ it("does not accept an unlabelled provisional forecast as a regular simulation",
  expect(footballReport(report)).not.toBeNull();
  expect(footballReport({...report,provisional_simulation:{...provisional,kind:"confirmed"}})).toBeNull();
  expect(footballReport({...report,provisional_simulation:{...provisional,assumptions:[]}})).toBeNull();
+});
+
+it("renders the same simulation date across server and browser default timezones",()=>{
+ const previous=process.env.TZ;
+ const dated={...report,created:"2026-12-04T23:30:00Z",provisional_simulation:{...provisional,simulated_at:"2026-12-04T23:30:00Z"}};
+ try {
+  process.env.TZ="UTC";
+  const server=renderToString(<FootballModels report={dated} segunda={false} base="/pd/2026" />);
+  process.env.TZ="America/New_York";
+  const browser=renderToString(<FootballModels report={dated} segunda={false} base="/pd/2026" />);
+  expect(browser).toBe(server);
+  expect(server).toContain("5/12/2026");
+  expect(server).toContain("0:30:00");
+ } finally { if(previous===undefined)delete process.env.TZ;else process.env.TZ=previous; }
 });

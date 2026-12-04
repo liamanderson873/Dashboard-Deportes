@@ -1,5 +1,7 @@
 "use client";
 
+import { MATCH_TIME_ZONE } from "@/lib/matches";
+
 import Link from "next/link";
 import { useState } from "react";
 import { FootballEvidence, XgComparison } from "./FootballEvidence";
@@ -61,8 +63,8 @@ export function FootballModels({
           en «Cómo funcionan».
         </p>
         <p className="mt-1 text-xs text-muted">
-          Informe: {new Date(report.created).toLocaleDateString("es-ES")} · Las
-          probabilidades expresan incertidumbre, no resultados garantizados.
+          Informe: {new Date(report.created).toLocaleDateString("es-ES", { timeZone: MATCH_TIME_ZONE })} · Las
+          probabilidades expresan incertidumbre, no resultados garantizados. Horas en Madrid.
         </p>
         {report.warnings.length > 0 && (
           <details className="mt-3">
@@ -122,6 +124,7 @@ export function FootballModels({
               >
                 <p className="text-xs text-muted">
                   {new Date(f.date).toLocaleString("es-ES", {
+                    timeZone: MATCH_TIME_ZONE,
                     dateStyle: "medium",
                     timeStyle: "short",
                   })}
@@ -359,7 +362,7 @@ export function FootballModels({
           {activeSimulation?.simulated_at && (
             <p className="mt-4 text-xs text-muted">
               Simulación calculada el{" "}
-              {new Date(activeSimulation.simulated_at).toLocaleString("es-ES")}.
+              {new Date(activeSimulation.simulated_at).toLocaleString("es-ES", { timeZone: MATCH_TIME_ZONE })}.
             </p>
           )}
           {activeSimulation && (

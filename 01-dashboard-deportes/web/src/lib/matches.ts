@@ -44,10 +44,10 @@ export function plateStatus(status: string): string | null {
     : statusLabel(status);
 }
 
-const TZ = "Europe/Madrid";
+export const MATCH_TIME_ZONE = "Europe/Madrid";
 
 const dateFormat = new Intl.DateTimeFormat("es-ES", {
-  timeZone: TZ,
+  timeZone: MATCH_TIME_ZONE,
   weekday: "short",
   day: "numeric",
   month: "short",
@@ -55,7 +55,7 @@ const dateFormat = new Intl.DateTimeFormat("es-ES", {
 });
 
 const timeFormat = new Intl.DateTimeFormat("es-ES", {
-  timeZone: TZ,
+  timeZone: MATCH_TIME_ZONE,
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",

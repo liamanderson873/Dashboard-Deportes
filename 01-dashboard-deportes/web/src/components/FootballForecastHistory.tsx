@@ -1,4 +1,6 @@
 "use client";
+
+import { MATCH_TIME_ZONE } from "@/lib/matches";
 import Link from "next/link";
 import { useState } from "react";
 import { historyScore, type FootballHistoryRow } from "@/lib/model-evidence";
@@ -34,7 +36,7 @@ export function FootballForecastHistory({
         Predicciones registradas antes del partido
       </h2>
       <p className="mt-2 text-sm text-muted">
-        Primera emisión prepartido por encuentro, conservada sin sobrescribirla.
+        Primera emisión prepartido por encuentro, conservada sin sobrescribirla. Fechas y horas de Madrid.
         El corte corresponde a la fecha de la instantánea del modelo. Los
         resultados se incorporan al importar partidos terminados; no se han
         reconstruido pronósticos pasados.
@@ -120,15 +122,16 @@ export function FootballForecastHistory({
                     </Link>
                     <span className="mt-1 block text-xs text-muted">
                       {new Date(r.kickoff).toLocaleString("es-ES", {
+                        timeZone: MATCH_TIME_ZONE,
                         dateStyle: "short",
                         timeStyle: "short",
                       })}
                     </span>
                   </th>
                   <td className="p-3 text-xs">
-                    {new Date(r.issued_at).toLocaleString("es-ES")}
+                    {new Date(r.issued_at).toLocaleString("es-ES", { timeZone: MATCH_TIME_ZONE })}
                     <span className="mt-1 block">
-                      Corte: {new Date(r.data_cutoff).toLocaleString("es-ES")}
+                      Corte: {new Date(r.data_cutoff).toLocaleString("es-ES", { timeZone: MATCH_TIME_ZONE })}
                     </span>
                     <code title={r.model_version}>
                       {r.model_version.slice(0, 10)}
