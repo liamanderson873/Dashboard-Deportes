@@ -105,6 +105,21 @@ def configuration():
     return normalized(source), normalized(target)
 
 
+COPY_CHUNK = 1 << 20
+
+
+def chunks(blocks, size=COPY_CHUNK):
+    """Group COPY rows into large writes; one write per row stalls on a remote link."""
+    buffer = bytearray()
+    for block in blocks:
+        buffer += block
+        if len(buffer) >= size:
+            yield bytes(buffer)
+            buffer.clear()
+    if buffer:
+        yield bytes(buffer)
+
+
 def table(schema, name):
     return sql.Identifier(schema, name)
 
@@ -235,7 +250,7 @@ def sync_connections(
             with target.cursor().copy(
                 sql.SQL("COPY {} FROM STDIN (FORMAT BINARY)").format(stage)
             ) as writer:
-                for block in reader:
+                for block in chunks(reader):
                     writer.write(block)
         copied = target.execute(
             sql.SQL("SELECT count(*) FROM {}").format(stage)

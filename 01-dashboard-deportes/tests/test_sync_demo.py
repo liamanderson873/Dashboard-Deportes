@@ -197,6 +197,12 @@ def test_configuration_rejects_same_database_and_disabled_tls(monkeypatch):
         sync.configuration()
 
 
+def test_copy_rows_are_grouped_into_large_writes_without_losing_bytes():
+    rows = [b"a" * 300, b"b" * 300, b"c" * 300, b"d" * 50]
+    assert list(sync.chunks(rows, size=600)) == [b"a" * 300 + b"b" * 300, b"c" * 300 + b"d" * 50]
+    assert list(sync.chunks([], size=600)) == []
+
+
 def test_refuses_simultaneous_publication(pair):
     seed_nba(pair)
     with psycopg.connect(pair) as lock:
