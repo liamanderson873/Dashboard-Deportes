@@ -72,6 +72,8 @@ El xG acumulado del mapa suma las probabilidades de los tiros filtrados con dato
 
 En **Laboratorio → Comparar xG**, la evaluación empareja 8.924 tiros reservados y permite agrupar por distancia, ángulo o situación. El proveedor obtiene menor Brier en esa muestra; se publica la comparación sin asumir que su entrenamiento sea independiente. En **Historial**, las métricas prospectivas aparecerán conforme se disputen e importen los partidos registrados, sin reconstruir pronósticos pasados.
 
+El seguimiento dispone de una primera evaluación prospectiva fechada el **9 de diciembre de 2026**: **55 partidos**, Brier multiclase **0,6597** frente a **0,6667** de una referencia uniforme. Es una muestra inicial pequeña. El laboratorio distingue la fecha de consulta del calendario de la importación de estadísticas detalladas y cuenta los pronósticos evaluables, futuros y en espera de resultado. [Informe y límites de esta actualización](docs/qa/2026-12-09-pronosticos.md).
+
 | Evaluación visual | Comparación de fuentes |
 |---|---|
 | ![Calibración del xG propio y evaluación reservada](01-dashboard-deportes/docs/img/marcador-evaluacion.png) | ![Comparación emparejada de nuestro xG con el proveedor](01-dashboard-deportes/docs/img/marcador-comparacion-xg.png) |
@@ -186,6 +188,8 @@ Las claves y las conexiones se configuran mediante variables de entorno y perman
 - **Trabajo futuro:** ampliar la evaluación temporal, estudiar la calibración extrema y mejorar la cobertura conforme se publiquen nuevos datos.
 
 ## Código y documentación
+
+**[Índice de documentación](docs/README.md)** · **[Marcador por dentro: explicación y mapa de archivos](docs/guia-explicada.md)**. La guía distingue aplicación web, procesamiento de datos, modelos y publicación, e indica qué archivo consultar para cada cambio.
 
 ```text
 01-dashboard-deportes/

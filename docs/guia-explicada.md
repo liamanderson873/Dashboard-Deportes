@@ -1,382 +1,336 @@
-# Guía explicada: qué hemos usado, cómo funciona y por qué
+# Marcador por dentro
 
-Esta guía está escrita para alguien que empieza de cero. Cada herramienta tiene cuatro partes:
-**qué es** (con una comparación de la vida real), **cómo se usa en este proyecto**, **por qué la elegimos**
-y **qué alternativas había**. Si algo todavía no está construido, se marca como *pendiente*. La web de Next.js ya está hecha, así que
-sus herramientas (secciones 11 a 19) están explicadas a fondo.
+Guía revisada el 9 de diciembre de 2026 a partir del código local. Empieza por las secciones 1 a 3; usa el resto como consulta. No necesitas memorizar los nombres de los archivos.
 
-## 1. El mapa general
+## Cómo presentar Marcador en una entrevista
 
-Imagina una cadena de montaje de una tienda:
+Empieza por lo que resuelve el proyecto. Después explica cómo está construido, según el detalle que te pidan. Estos párrafos son una propuesta de presentación: adáptalos a tu forma de hablar y a lo que puedas explicar con seguridad.
 
-```
-Proveedores de datos  ->  Cocinero (Python)  ->  Almacén (PostgreSQL)  ->  Escaparate (la web)
- (APIs y archivos CSV)    (descarga y limpia)    (guarda ordenado)         (lo que ve el usuario)
-```
+### Presentación del proyecto
 
-- Los **proveedores** publican datos de fútbol: football-data.org (partidos, equipos, plantillas, goleadores)
-  y football-data.co.uk (estadísticas de partido como xG, tiros y córners, en archivos CSV).
-- El **cocinero** es un programa en Python. Pide los datos, les quita la suciedad y los guarda.
-- El **almacén** es PostgreSQL: una base de datos, es decir, archivadores con tablas muy ordenadas.
-- El **escaparate** es la parte visual. Primero fue Streamlit y ahora es una web hecha con Next.js (carpeta `web/`).
+«Marcador es una aplicación web para analizar fútbol y NBA. Permite consultar estadísticas de equipos y jugadores, comparar su rendimiento y explorar predicciones y simulaciones.
 
-Regla de oro del proyecto: **la web solo lee del almacén, nunca llama a las APIs.** Así los límites de las
-APIs gratuitas no pueden romper la web.
+La aplicación está construida con Next.js y React, usando TypeScript. Next.js organiza las páginas y la lógica de servidor: consulta PostgreSQL y entrega los datos a la interfaz. Node.js ejecuta esa parte del servidor, mientras que las interacciones visuales se ejecutan en el navegador.
 
-## 2. Python y su "caja de herramientas"
+Por separado, utilizamos Python para recopilar y preparar los datos y entrenar modelos con scikit-learn. Tenemos modelos para estimar resultados, cantidades como goles o remates y probabilidades de acierto de tiros. Después utilizamos esas probabilidades para simular competiciones.
 
-**Qué es.** Un lenguaje de programación. Es como el idioma en el que le damos órdenes al ordenador.
-**Cómo se usa aquí.** Todo el proceso de descarga, limpieza y guardado está escrito en Python, dentro de la
-carpeta `src/sports_dashboard/`.
-**Por qué.** Es el idioma más usado para trabajar con datos, tiene muchas librerías gratuitas y se lee casi
-como inglés. Además las ofertas de prácticas de datos lo piden.
-**Alternativas.** JavaScript/TypeScript (también sirve, y lo usaremos para la web) y R (muy bueno en estadística).
+La demo está publicada en Vercel y utiliza PostgreSQL alojado en Neon. También incluye pruebas automáticas y evaluaciones de los modelos con datos separados del entrenamiento».
 
-### El entorno virtual (`.venv`) y `pip`
-**Qué es.** Una caja de herramientas propia de cada proyecto. Cada proyecto necesita versiones distintas de
-las librerías; si mezclaras todo, unas romperían a otras. `pip` es la tienda de la que se descargan las
-librerías, y `requirements.txt` es la lista de la compra.
-**Cómo se usa.** `python -m venv .venv` crea la caja, `pip install -r requirements.txt` mete las
-librerías y `pip install -e .` hace que Python encuentre nuestro propio paquete, `sports_dashboard`.
-**Por qué.** Que el proyecto funcione igual en tu ordenador, en otro o en GitHub.
+### Si te preguntan qué destacarías
 
-## 3. pandas: la hoja de cálculo con superpoderes
+«Destacaría haber conectado el proceso completo: obtener datos, prepararlos, entrenar modelos, evaluar sus resultados y presentarlos en una aplicación interactiva. También aprendí que publicar código y actualizar los datos son procesos diferentes».
 
-**Qué es.** Una librería para manejar tablas de datos en código (un `DataFrame` es una tabla).
-**Cómo se usa.** En `transform.py` convierte los datos crudos de la API en tablas limpias: fechas a una zona
-horaria común (UTC), huecos vacíos tratados como "sin dato" y no como cero, equipos y jugadores sin duplicados.
-**Por qué.** Es el estándar para limpiar datos y se aprende rápido.
-**Alternativas.** Hacerlo todo en SQL, o `polars` (más rápida, menos conocida).
+### Si te preguntan por el uso de IA
 
-## 4. Hablar con una API: `requests`, claves y límites
+«He utilizado asistentes de IA para desarrollar y revisar partes del proyecto. Mi participación ha incluido definir funcionalidades, tomar decisiones y revisar los resultados. Estoy profundizando en la arquitectura y los modelos para comprender y justificar cada parte».
 
-**Qué es una API.** Un camarero: tú pides "los partidos de LaLiga 2025" y te traen el plato, en un formato
-ordenado llamado JSON. Una **clave de API** es tu carné de socio: sin él no te atienden.
-**Los límites.** El plan gratuito de football-data.org atiende unas 10 peticiones por minuto. Por eso nuestro
-cliente (`client.py`) espera 6,5 segundos entre peticiones y, si la API contesta "demasiado rápido" (error
-429), espera y reintenta. Cargar 5 ligas y 3 temporadas tarda unos 5 minutos por eso.
-**Errores que entendemos.** 401 = clave mala. 403 = ese recurso no entra en tu plan (por ejemplo, una
-temporada antigua). Los explicamos con un mensaje claro y no con un traceback.
-**Por qué esta API.** Es gratuita, estable y trae lo básico. **Alternativas:** API-Football (planificada,
-con 100 peticiones al día y solo temporadas 2022 a 2024 en el plan gratis) y StatsBomb Open Data
-(planificada, datos de eventos de partidos históricos). Raspar webs lo descartamos: sus condiciones lo prohíben.
+### Cómo practicarlo
 
-## 5. `.env`, secretos y `.gitignore`
+Lee en voz alta el primer párrafo de la presentación. Después añade la arquitectura o los modelos según lo que te pregunten. Si todavía no dominas un detalle, explica lo que sabes y señala qué estás aprendiendo.
 
-**Qué es.** El `.env` es un archivo con tus llaves (la clave de la API y la dirección de la base de datos).
-`.gitignore` es la lista de cosas que Git nunca debe subir a internet.
-**Cómo se usa.** Tus claves van en `.env`. `.env.example` es una plantilla **vacía** que sí se sube, para que
-cualquiera sepa qué llaves hacen falta.
-**Por qué.** Una clave subida a un repositorio público se roba en minutos. Ya pasó una vez en este proyecto:
-se pegó una clave en `.env.example` (que se sube) en vez de en `.env`. Lo cazamos antes de subir nada y
-revisamos que no hubiera ninguna clave en el historial.
+## 1. Qué es cada herramienta
 
-## 6. PostgreSQL y SQL: el almacén
+**Marcador tiene dos programas principales que comparten una base de datos:** Python prepara los datos y entrena modelos; una aplicación Next.js permite consultarlos e interactuar con ellos.
 
-**Qué es.** Una base de datos "relacional": muchos archivadores (tablas) con reglas. **SQL** es el idioma para
-pedirle cosas ("dame los equipos de LaLiga ordenados por puntos").
-**Conceptos clave que usamos**
-- **Tabla:** una hoja con columnas fijas (`matches`, `teams`, `players`, `scorers`, `squad_members`, `match_stats`...).
-- **Clave primaria:** el DNI de cada fila; no puede repetirse (el `id` de un partido).
-- **Clave foránea:** una fila que apunta a otra ("este partido lo juega el equipo con id 86"); la base impide
-  apuntar a algo que no existe.
-**Cómo se usa.** La tabla de clasificación no se guarda: se calcula con SQL desde los partidos terminados
-(victoria 3 puntos, empate 1), así nunca se desincroniza.
-**Por qué PostgreSQL.** Es profesional, gratuito, muy potente y lo piden las ofertas.
-**Alternativas.** SQLite (más simple, un archivo; lo descartamos para parecernos a un entorno real) y MySQL.
+| Nombre | Qué es | Para qué lo usamos |
+|---|---|---|
+| Python | Lenguaje de programación | Descargar, limpiar y guardar datos; entrenar modelos. |
+| pandas | Biblioteca de Python para trabajar con tablas | Preparar columnas, fechas y estadísticas. No es una base de datos. |
+| scikit-learn | Biblioteca de aprendizaje automático | Ajustar regresiones y árboles a ejemplos históricos. |
+| PostgreSQL / SQL | Sistema de base de datos / lenguaje de consultas | Guardar datos y pedir filas o resúmenes. |
+| JavaScript / TypeScript | JavaScript es un lenguaje; TypeScript añade comprobaciones de tipos | Programar tanto el servidor web como el navegador. |
+| React | Biblioteca para construir interfaces con componentes | Crear piezas reutilizables: tabla, escudo, filtro, gráfico. No es un lenguaje. |
+| Next.js | Framework basado en React | Organizar páginas, ejecutar código de servidor y conectarlo con la interfaz. No es solo un conector entre dos proyectos. |
+| CSS / Tailwind CSS | Herramientas de estilos | Colores, fondos, distribución y adaptación a móvil. |
+| Docker | Herramienta que ejecuta servicios en contenedores | Tener PostgreSQL local sin instalar su servidor directamente en Windows. |
+| Git / GitHub | Control de versiones / alojamiento del repositorio | Guardar cambios del código y colaborar. |
+| Vercel / Neon | Alojamiento de la aplicación / PostgreSQL en internet | Publicar Next.js y servir los datos de la demo. |
 
-### Upsert e idempotencia (palabras raras, idea sencilla)
-**Upsert** = "inserta si no existe, actualiza si ya existe". **Idempotente** = ejecutarlo dos veces deja el
-mismo resultado que una. Es como escribir tu nombre en un formulario con lápiz sobre el mismo hueco: no
-sale duplicado. Así podemos repetir una descarga sin miedo; si un partido pasa de "programado" a
-"terminado", se actualiza solo.
+**Stack** significa el conjunto de tecnologías usadas. No es otra herramienta. Aquí hay un stack de datos (Python, pandas, scikit-learn y PostgreSQL) y otro de aplicación web (Next.js, React, TypeScript y CSS).
 
-### SQLAlchemy y psycopg
-Son los **traductores** entre Python y PostgreSQL. `psycopg` habla con la base y `SQLAlchemy` nos da una forma
-cómoda de enviarle órdenes.
+## 2. Cómo llega un dato a la pantalla
 
-## 7. Docker: PostgreSQL en una caja precintada
+Un resultado nuevo no aparece por arte de magia al actualizar el navegador: primero debemos importarlo.
 
-**Qué es.** Un programa que ejecuta aplicaciones dentro de cajas aisladas ("contenedores") que ya vienen
-preparadas. **Docker Compose** lee un archivo (`docker-compose.yml`) que describe qué cajas levantar.
-**Cómo se usa.** `docker compose up -d` levanta una caja con PostgreSQL ya instalado y configurado, sin
-instalarlo en Windows. Los datos viven en un "volumen" (el disco de la caja), así que sobreviven aunque la
-apagues.
-**El puerto 5433.** Tu Windows ya tenía otro PostgreSQL ocupando el 5432, así que la caja se publica en el 5433
-y solo para tu ordenador (`127.0.0.1`), para que nadie más de tu red pueda entrar.
-**Por qué.** Que cualquiera pueda montar el mismo entorno con un comando. **Alternativa:** instalar PostgreSQL
-directamente en Windows.
+1. **La fuente publica datos.** football-data.org aporta información básica; los CSV de football-data.co.uk aportan histórico; Bzzoiro añade estadísticas detalladas según cobertura. NBA usa archivos públicos de SportsDataverse.
+2. **Python descarga y prepara.** Convierte fechas, relaciona identificadores y trata valores ausentes. Guarda los resultados en PostgreSQL. Repetir una carga actualiza registros sin tener que duplicarlos.
+3. **La actualización puede publicar en Neon.** Los actualizadores de la raíz importan y entrenan; al terminar correctamente sincronizan el deporte seleccionado con la demo, salvo que se desactive esa opción. Abrir la web no equivale a actualizar sus datos.
+4. **Next.js consulta PostgreSQL desde el servidor.** La página obtiene los datos y se los pasa a componentes de React. Las claves de los proveedores no se envían al navegador.
+5. **React presenta los datos y responde a acciones.** Ordenar una tabla puede hacerse con datos ya cargados. Otras acciones, como recalcular un escenario NBA, piden un resultado al servidor.
 
-## 8. Git, ramas, commits, GitHub y CI
-
-**Git** es una máquina del tiempo para el código. Un **commit** es una foto con nombre ("feat: ingest teams").
-Una **rama** es una copia paralela donde trabajas sin tocar la versión buena (`main`). **GitHub** es la nube
-donde se guarda el repositorio.
-**CI (integración continua)** es un robot de GitHub que, cada vez que subes código, lo ejecuta en un ordenador
-limpio y corre los tests. Si falla ves una ✘ roja. Nos cazó un fallo real: un test funcionaba en tu equipo y no
-allí porque dependía de una variable que el CI define distinto.
-**Por qué.** Es el estándar del sector, y cualquiera que visite el repositorio ve el historial de pruebas y el check verde.
-
-## 9. pytest y TDD: el examen antes de la respuesta
-
-**Qué es.** `pytest` ejecuta **tests**: pequeños programas que comprueban que otro programa hace lo que debe.
-**TDD** (desarrollo guiado por tests) significa escribir primero el examen, ver que suspende (rojo), escribir el
-código y ver que aprueba (verde). Así sabes que el test comprueba algo real.
-**Cómo se usa.** Hay 100 tests. Los que tocan la base de datos usan una base aparte, `sports_test`, para no
-mezclarse con tus datos reales.
-**Por qué.** Los tests cazaron fallos que de otra forma habrían salido con datos reales: un jugador cedido que
-rompía la clave primaria, un archivo con tildes en otro formato, números con decimales en columnas de enteros...
-
-
-## 10. Streamlit: la primera interfaz (ya retirada)
-
-**Qué es.** Una herramienta que convierte un script de Python en una web de datos con pocas líneas. Es como
-montar un puesto de feria con piezas ya hechas: rápido, pero todos los puestos se parecen.
-**Cómo se usó aquí.** Fue la primera interfaz, para ver los datos pronto. Ya se ha **retirado**: la sustituye la
-web de Next.js, que cubre las mismas secciones y más.
-**Por qué se cambió.** Su límite es el aspecto visual. Para un diseño totalmente a medida hace falta una web "de verdad".
-**Alternativas.** Dash, Gradio o Panel (parecidos, también en Python).
-
-## 11. Next.js: la web (carpeta `01-dashboard-deportes/web/`)
-
-**Qué es.** Un marco para hacer webs completas. Imagina un edificio de oficinas ya construido: tiene
-estructura, ascensores y electricidad, y tú solo decides qué hay en cada despacho.
-**Cómo se usa aquí (versión App Router).** Las **carpetas son las direcciones** (URL) de la web:
-
-```
-src/app/page.tsx                                  ->  /                      (te lleva a LaLiga)
-src/app/[competition]/[season]/page.tsx           ->  /pd/2024               (clasificación)
-src/app/[competition]/[season]/resultados/...     ->  /pd/2024/resultados/38
-src/app/[competition]/[season]/goleadores/        ->  /pd/2024/goleadores
-src/app/[competition]/[season]/equipo/[teamId]/   ->  /pd/2024/equipo/81
-src/app/[competition]/[season]/comparar/          ->  /pd/2024/comparar?a=81&b=86
+```text
+FUENTES → Python → PostgreSQL local → sincronización → PostgreSQL en Neon
+                         ↓                                  ↓
+                 Next.js en local                   Next.js en Vercel
+                         ↓                                  ↓
+                    Tu navegador                      Visitantes
 ```
 
-- **Ruta dinámica:** lo que va entre corchetes, como `[competition]` o `[season]`, es un hueco. Una sola
-  carpeta sirve para todas las ligas y temporadas: en `/pd/2024`, `competition` vale `pd` y `season` vale `2024`.
-- **Componente de servidor:** cada `page.tsx` se ejecuta **en el servidor**, no en tu navegador. Por eso puede
-  hablar directamente con PostgreSQL (`getSql()` y `getStandings(...)`) y mandarte ya la página terminada.
-  Es como un camarero que te trae el plato hecho en vez de darte los ingredientes. A esto se le llama
-  *renderizado en el servidor* (SSR). La línea `export const dynamic = "force-dynamic"` dice "pide los datos
-  frescos en cada visita".
-- **`notFound()` y `redirect()`:** si alguien escribe `/xx/2024` (una liga que no existe), `resolveRoute` no la
-  reconoce y la página llama a `notFound()`, que enseña la página 404. Si la dirección se puede corregir (por
-  ejemplo, otra forma de escribir la liga), `redirect()` te manda a la dirección buena.
-- **Archivos con nombre especial:** `layout.tsx` (el marco común: fuentes, enlace "Saltar al contenido"),
-  `loading.tsx` (esqueleto mientras llegan los datos), `error.tsx` (qué mostrar si algo falla) y
-  `not-found.tsx` (el 404). Next.js los busca por su nombre y los usa solo.
-- **`dev` y `build`:** `npm run dev` arranca una versión de **desarrollo**: se actualiza al guardar un archivo,
-  es lenta pero cómoda. `npm run build` crea la versión **de producción** (optimizada, la que se publicaría) y
-  `npm start` la sirve.
-- **Lección aprendida: no ejecutes `npm run build` con `npm run dev` abierto.** Los dos escriben en la misma
-  carpeta de trabajo (`.next`). Es como dos cocineros usando la misma tabla de cortar a la vez: se pisan y la
-  web empieza a dar errores raros. Para el build, para antes el `dev` con Ctrl+C.
+La web no consulta las API deportivas para cada visita. Sí puede solicitar recursos visuales y llamar a sus propias rutas de servidor. Así el tráfico de visitantes no consume una petición deportiva por cada pantalla.
 
-**Por qué Next.js.** Mezcla servidor y pantalla en un solo proyecto, tiene rutas por carpetas y es muy pedido
-en ofertas de frontend. **Alternativas.** Vite + React (más simple, pero sin servidor propio), Remix, Astro o SvelteKit.
+## 3. Mapa de carpetas
 
-## 12. React: la web como piezas de Lego
+Las rutas de esta guía parten de la raíz: `C:/Users/flany/OneDrive/Desktop/Portfolio-Practicas`.
 
-**Qué es.** Una librería para construir interfaces con **componentes**: piezas pequeñas y reutilizables. Un
-componente es una función que devuelve un trozo de pantalla. Los **props** son los datos que le pasas, como las
-instrucciones de una pieza de Lego ("hazme de color rojo, de 4 pitones").
-**Cómo se usa aquí.** Los componentes están en `web/src/components/`. La clasificación (`[season]/page.tsx`)
-se monta juntando piezas:
-
-```
-LeagueHeader   (banda superior, título, temporadas y pestañas)
-KpiStrip       (franja con líder, mejor ataque, mejor defensa, goles por partido)
-  KpiCell x4
-StandingsTable (la tabla)  ->  TeamCrest (escudo), FormDots (últimos 5), PointsBar (barra)
-StandingsLegend
+```text
+Portfolio-Practicas/
+  README.md                         Presentación pública
+  iniciar-marcador.cmd               Arranque local; no importa datos nuevos
+  actualizar-futbol.cmd              Actualiza fútbol, modelos y demo
+  actualizar-nba.cmd                 Actualiza NBA, modelos y demo
+  actualizar-resultados.cmd          Actualiza marcadores sin reentrenar modelos
+  01-dashboard-deportes/             Aplicación y procesamiento de datos
+    src/sports_dashboard/            Código Python
+      football/                     Modelos y simulación de fútbol
+      nba/                          Ingesta, modelos y simulación NBA
+    sql/                            Estructura de tablas PostgreSQL
+    scripts/                        Arranque y sincronización
+    tests/                          Pruebas Python
+    data/                           Correspondencias y datos generados
+    docs/                           Detalle técnico, fotos y capturas
+    web/                            Aplicación Next.js
+      src/app/                      Páginas, rutas del servidor y estilos
+      src/components/               Interfaz y gráficos React
+      src/lib/                      Consultas, cálculos, tipos y catálogos
+      public/                       Fotos, logos, texturas y vídeo
+      scripts/                      Capturas y comprobaciones de interfaz
+  docs/                             Explicaciones, análisis y evaluaciones
+  personal/                         Guías personales; fuera de GitHub
+  .github/workflows/                 Comprobaciones automáticas
 ```
 
-Cuando no hay partidos terminados se usa `EmptyState` en su lugar. Una misma pieza se reutiliza: `TeamCrest`
-(escudo) aparece en varias pantallas; `ScorePill` (el marcador) en Resultados y en la ficha de equipo.
-Los textos visibles están todos en un archivo, `src/lib/es.ts`, así que los componentes no llevan frases
-escritas a mano.
-**Por qué React.** Es la librería de interfaces más usada. **Alternativas.** Vue, Svelte, Angular.
+**Las dos carpetas docs tienen propósitos distintos.** `docs/` explica el sistema completo. `01-dashboard-deportes/docs/` conserva documentación próxima al módulo de datos y recursos del dashboard. El [índice de documentación](README.md) enlaza ambas desde un solo lugar.
 
-## 13. TypeScript: etiquetas en las cajas
+`.venv`, `node_modules`, `.next`, las cachés y `data/external/` contienen dependencias o resultados generados. No son el punto de partida para entender el código. Los datos de PostgreSQL viven en la base de datos, no dentro de `src/`.
 
-**Qué es.** JavaScript con **tipos**. Un tipo es una etiqueta en una caja: "aquí solo cabe un número". Si
-intentas meter texto, te avisa **antes** de ejecutar nada.
-**Cómo se usa aquí.** En `web/src/lib/standings.ts` el tipo `StandingRow` describe una fila de la clasificación
-(`position`, `team`, `points`, `goalsFor`, `form`...). En `matches.ts`, `MatchRow` describe un partido
-(`homeGoals: number | null`: los goles son un número **o** nada, si el partido no se ha jugado). Si un
-componente pide `row.puntos` en vez de `row.points`, o se olvida del caso `null`, el editor y
-`npm run typecheck` lo marcan. También los resultados de las consultas SQL llevan tipo (`sql<TableRow[]>`).
-**Qué caza `npm run typecheck`:** nombres mal escritos, campos que faltan y valores que pueden ser `null` y no se
-han tratado. No ejecuta la web: solo la lee y la comprueba.
-**Por qué.** Cuesta poco y evita muchos fallos tontos. **Alternativa:** JavaScript sin tipos (más rápido de
-escribir, más fallos).
+## 4. Next.js: dónde están el front y el back
 
-## 14. Tailwind CSS y los tokens de diseño
+**El frontend y parte del backend están en la misma aplicación Next.js.** Python cubre otro trabajo de backend: importar datos y entrenar fuera de las peticiones de los visitantes.
 
-**Qué es.** Tailwind es una forma de dar estilo con **clases cortas** escritas en el propio componente, como
-pegatinas: `rounded-control` (esquinas redondeadas), `bg-card` (fondo de tarjeta), `text-muted` (texto gris).
-Así no hay que saltar a un archivo CSS enorme.
-**Los tokens.** Un **token de diseño** es un valor con nombre: en vez de repetir `#0d6b4c` por todas partes,
-se define una vez `--accent` en `web/src/app/globals.css` y se usa su nombre. Es como la paleta de un pintor:
-los colores están en un sitio y todo se pinta con ellos (`--bg`, `--fg`, `--accent`, `--win`, `--loss`...).
-**Por qué una sola fuente de colores.** Si mañana cambias el verde, lo cambias en un sitio y toda la web se
-actualiza. Y se puede **comprobar**: el test `src/lib/design-tokens.test.ts` lee `globals.css` y calcula el
-**contraste** (cuánto se distingue el texto del fondo) de cada pareja de colores que usa la web. Si alguien elige
-un gris demasiado claro, el test suspende.
-**Por qué Tailwind.** Es rápido, consistente y muy usado. **Alternativas.** CSS normal, CSS Modules, styled-components.
+En las tablas de archivos, las rutas son relativas a la carpeta indicada en el título. Cada nombre de archivo identifica una pieza concreta del proyecto.
 
-## 15. El diseño "Marcador"
+### Dentro de 01-dashboard-deportes/web/
 
-El rediseño visual está descrito en `docs/historial/especificaciones/2026-11-13-rediseno-visual.md`. La idea: la web se
-lee como el marcador de un estadio impreso en papel técnico. Tema claro, fondo tiza, tinta casi negra y un único
-acento verde césped. Tiene **tres ideas visuales**:
+| Parte | Archivo o carpeta | Qué hace |
+|---|---|---|
+| Página de servidor | `src/app/` | Una `page.tsx` obtiene datos antes de presentar la vista. |
+| Acceso a PostgreSQL | `src/lib/db.ts` y `src/lib/queries/` | `getSql()` reutiliza conexiones; las consultas obtienen filas. |
+| Interfaz React | `src/components/` | Tabla de clasificación, mapa de tiros y filtros. |
+| Ruta que devuelve datos | `src/app/api/` | Atiende acciones del navegador y puede responder JSON. |
+| Estilos generales | `src/app/globals.css` | Fondos deportivos, colores y reglas compartidas. |
 
-1. **Cifras de marcador.** Puntos, goles y marcadores en una letra estrecha y gruesa, que es lo primero que se ve.
-2. **Banda de marcador.** Una barra superior oscura con la marca y las ligas (`SiteBand`).
-3. **Duelo.** En el comparador, cada métrica son dos barras enfrentadas desde el centro.
+`.ts` contiene TypeScript. `.tsx` permite además JSX, la sintaxis con la que describimos elementos de la interfaz. La extensión no decide si es front o back: importa dónde se usa el código y si el componente está marcado con `"use client"`.
 
-**Tipografías** (cargadas con `next/font/google` en `layout.tsx`): **Inter** para texto, **Archivo** (versión
-estrecha) para cifras y títulos, y **JetBrains Mono** para fechas, códigos y ejes.
-**Accesibilidad básica** (para que pueda usarla cualquiera):
-- **Contraste** suficiente en todo el texto (lo vigila el test de tokens).
-- **Foco visible:** al navegar con el teclado se ve dónde estás (regla `:focus-visible` en `globals.css`).
-- **Tabla alternativa:** el gráfico de evolución (`LineChart`) tiene una descripción y una tabla con los mismos
-  datos para lectores de pantalla.
-- **No depender solo del color:** las zonas de la tabla llevan además texto oculto ("zona alta", "descenso") y
-  una leyenda.
-- **`prefers-reduced-motion`:** si el sistema pide menos animación, se quitan las transiciones.
-- **Móvil:** se diseña y se prueba a 390 px de ancho; las tablas anchas se desplazan dentro de su contenedor, no
-  la página entera. Hay también un enlace "Saltar al contenido" al principio.
+### Un recorrido real: abrir el laboratorio de fútbol
 
-## 16. postgres.js y SQL desde la web
+1. Entras en `/pd/2026/modelos`: `pd` significa LaLiga y `2026` indica 2026–27.
+2. Next.js ejecuta `src/app/[competition]/[season]/modelos/page.tsx`. Los corchetes son huecos que se rellenan con la URL.
+3. Esa página llama a `getSql()` y a funciones de `src/lib/queries/football-models.ts` para leer el informe y el historial de predicciones.
+4. Pasa los datos a `src/components/FootballModels.tsx`, que organiza las pestañas. Sus componentes muestran las cifras y permiten interactuar.
+5. Cambiar una pestaña no reentrena el modelo: presenta otra parte del informe que ya existe.
 
-**Qué es.** `postgres` (postgres.js) es la librería de Node que habla con PostgreSQL. Es el equivalente en la
-web de `psycopg` y SQLAlchemy en Python.
-**Cómo se usa aquí.** `src/lib/db.ts` crea **un grupo de conexiones compartido** (`getSql()`) y las consultas
-viven en `src/lib/queries/` (`standings.ts`, `matches.ts`, `scorers.ts`, `team.ts`, `head-to-head.ts`). La
-clasificación se calcula con SQL desde los partidos terminados, igual que en la parte de Python.
-- **Consultas parametrizadas = protección contra inyección SQL.** Se escribe
-  `WHERE competition = ${competition} AND season = ${season}` dentro de una plantilla `sql`. Los `${...}` no se
-  pegan como texto: se envían aparte como **datos**. Es como rellenar un formulario con casillas: aunque alguien
-  escriba una orden maliciosa en una casilla, se trata como un valor y no se ejecuta. Esa trampa se llama
-  *inyección SQL*.
-- **Los `::int`:** PostgreSQL devuelve algunos números (como `COUNT(*)`) en un formato que JavaScript recibe como
-  texto. `COUNT(*)::int` los convierte a número normal, para que los tipos y la pantalla los traten como números.
-- **La web nunca llama a la API de fútbol.** Solo lee de PostgreSQL (la regla de oro de la sección 1). La
-  dirección de la base de datos viene de `DATABASE_URL`, en `web/.env.local` (no se sube a Git).
-**Por qué.** Es directo y SQL ya lo usábamos. **Alternativas.** Prisma o Drizzle (ORM: trabajan con objetos en
-vez de SQL; más cómodos, más capas que aprender).
+No hace falta una ruta `/api` para cada lectura: una página de servidor puede consultar PostgreSQL directamente. Una ruta API resulta útil cuando una acción del navegador necesita pedir un cálculo o nuevos datos al servidor.
 
-## 17. Vitest, ESLint y el CI con dos trabajos
+### Un ejemplo que acabamos de construir: fecha y estado de los pronósticos
 
-- **Vitest** es el `pytest` de la web: ejecuta los tests (`npm test`). Hay tests de las consultas, de los
-  componentes y de los tokens. Los que tocan la base de datos usan **`sports_test`**, una base aparte; el
-  ayudante `tests/helpers/test-db.ts` **se niega a borrar** cualquier base que no se llame exactamente
-  `sports_test`, así que los tests **nunca tocan `sports`**, donde están tus datos reales. Se ejecutan los
-  archivos de uno en uno (`fileParallelism: false` en `vitest.config.ts`) porque comparten esa base.
-- **ESLint** (`npm run lint`) es el corrector ortográfico del código: avisa de malas prácticas y errores típicos.
-- **GitHub Actions (CI).** El archivo `.github/workflows/ci.yml` define **dos trabajos**, cada uno en un
-  ordenador limpio con una base PostgreSQL de prueba:
-  1. **`python`**: instala dependencias y ejecuta `pytest -q`.
-  2. **`web`**: `npm ci` (instalación exacta), `npm run lint`, `npm run typecheck`, `npm test` y
-     `npm run build`. Si cualquier paso falla, ves la ✘ roja.
+En la cabecera del laboratorio aparece «Datos y seguimiento de predicciones». Este es el recorrido real de esa mejora:
 
-**Por qué.** Cada cambio se comprueba solo, sin fiarse de "en mi ordenador funciona".
+1. **Los datos se preparan aparte.** `actualizar-resultados.cmd` pide a Python que importe calendarios y marcadores de las seis ligas y los sincronice con Neon. Mantiene los modelos y los pronósticos anteriores. No importa nuevas estadísticas detalladas de jugadores ni tiros.
+2. **La consulta cuenta lo que hay.** `getFootballForecastStatus`, en `src/lib/queries/football-models.ts` dentro de web, lee la última consulta de calendario y clasifica las primeras predicciones prepartido: con resultado evaluable, con fecha futura, en espera de resultado o excluidas por cambios que impiden compararlas con seguridad.
+3. **La página pide esos datos.** `src/app/[competition]/[season]/modelos/page.tsx` ejecuta esa función en el servidor. Node.js ejecuta la aplicación Next.js; la biblioteca `postgres` comunica nuestro código con PostgreSQL.
+4. **El componente los presenta.** La página entrega los datos a `src/components/FootballDataStatus.tsx`. Este componente React describe los textos y contadores; no descarga datos ni entrena modelos.
+5. **Tú recibes la página.** Al abrir o recargar el laboratorio ves la información calculada. El historial permite filtrar los encuentros y calcular métricas sobre los resultados importados. Una hora de inicio ya pasada no demuestra por sí sola que un partido haya terminado.
 
-## 18. Capturas con Playwright y el GIF con Pillow
+La fecha del calendario se muestra por separado de la del detalle de partidos y de la fecha del informe del modelo. Así sabemos qué se ha actualizado realmente. El informe del 9 de diciembre registra una primera muestra de 55 partidos evaluables; es evidencia fechada, no un contador permanentemente actual.
 
-**Qué es.** Playwright es un robot que maneja un navegador (aquí Microsoft Edge) como si fuese una persona.
-Pillow es una librería de Python para editar imágenes.
-**Cómo se usa aquí.** Con la web arrancada y datos reales, `npm run screenshots` (en `web/`) ejecuta
-`scripts/capture-screenshots.mjs`: entra en las páginas, espera a que carguen las fuentes y los escudos, y guarda
-las imágenes de `01-dashboard-deportes/docs/img/` (clasificación, resultados, goleadores, ficha, comparador y
-versión móvil) más los fotogramas de un recorrido. Después `scripts/make_demo_gif.py` (Python + Pillow) une esos
-fotogramas en `docs/img/demo.gif`. Son las imágenes que ves en el README. La carpeta `frames/` no se sube a Git.
-**Por qué.** Las imágenes se regeneran con un comando cuando cambia el diseño. **Alternativa:** hacerlas a mano.
+### Nombres especiales de Next.js
 
-## 19. Understand-Anything: el mapa del código
-
-**Qué es.** Una herramienta (un *plugin* de Claude Code) que lee todo el proyecto y construye un **grafo de
-conocimiento**: un mapa de cajas y flechas con los archivos, funciones y cómo se relacionan. Es como el plano de
-un edificio donde ves qué sala conecta con cuál.
-**Cómo se usa.** `/understand` analiza el proyecto y crea el grafo; `/understand-dashboard` abre un panel web
-interactivo para explorarlo. El grafo se guarda en la carpeta `.ua/`, que **no se sube a Git** (está excluida
-localmente): es tuyo.
-**Por qué.** Ayuda a entender un proyecto grande sin leer cada archivo. **Alternativa:** leer el código a mano.
-
-## 20. Conceptos de fútbol y de datos que conviene saber
-
-- **Temporada "2024"** significa la 2024-25: la API la identifica por el año en que empieza.
-- **Plantilla por temporada:** la API devuelve la plantilla *de esa temporada* (Real Madrid tuvo 40 jugadores
-  en 2024 y 28 en 2026). Por eso existe la tabla `squad_members`. El **entrenador**, en cambio, es siempre el
-  actual en cualquier temporada.
-- **xG (goles esperados):** una cifra que estima cuántos goles "merecía" un equipo según la calidad de sus
-  ocasiones. Viene de los CSV de football-data.co.uk, por partido. En el plan gratuito no hay xG de jugadores.
-- **Datos no disponibles:** donde no hay fuente gratuita y permitida (estadísticas avanzadas de jugadores en
-  2025 y 2026) lo indicaremos en la web con claridad, en lugar de mostrar algo falso.
-- **Desempate de la clasificación:** usamos diferencia de goles y luego goles a favor, no el enfrentamiento
-  directo de LaLiga. Está avisado en el README y en la propia página.
-
-## 21. Cómo trabajamos: ayudantes que construyen y ayudantes que revisan
-
-Para la fase de datos usamos un método con **subagentes**: por cada tarea, un ayudante nuevo la programa y otro,
-distinto, la revisa sin haberla escrito. Al final, un revisor con el modelo más capaz mira la rama entera.
-**Por qué.** Quien escribe un código no ve sus propios fallos; una segunda mirada fresca sí. Entre las revisiones
-encontraron, por ejemplo: la posición de los jugadores borrada por la lista de goleadores, nombres de equipo
-ambiguos que se asignaban al azar, y un archivo de alias que se rompía con un error ilegible.
-
-
-## 22. Chuleta de comandos
-
-Desde la carpeta `01-dashboard-deportes` (salvo donde se indique):
-
-```bash
-# ARRANCAR TODO
-docker compose up -d                       # levanta PostgreSQL (puerto 5433)
-python -m sports_dashboard.ingest --competitions PD,PL,SA,BL1,FL1 --seasons 2024,2025,2026   # descarga datos
-python -m sports_dashboard.stats_import    # importa los CSV de football-data.co.uk
-cd web
-npm run dev                                # web en http://localhost:3000
-
-# PARAR TODO
-# Ctrl+C en la terminal del `npm run dev`
-docker compose stop                        # apaga PostgreSQL (los datos se conservan)
-
-# TESTS Y COMPROBACIONES
-pytest -q                                  # tests de Python (desde 01-dashboard-deportes)
-npm test                                   # tests de la web (Vitest, desde web/)
-npm run lint                               # ESLint
-npm run typecheck                          # comprueba los tipos de TypeScript
-npm run build                              # versión de producción (con `dev` PARADO)
-npm run screenshots                        # capturas del README (web arrancada)
-python scripts/make_demo_gif.py            # GIF a partir de las capturas (desde 01-dashboard-deportes)
-```
-
-## 23. Glosario rápido
-
-| Palabra | Significado sencillo |
+| Archivo | Función |
 |---|---|
-| API | Camarero que te trae datos de otro programa |
-| JSON / CSV | Dos formatos de archivo de datos (el primero para APIs, el segundo como una hoja de cálculo) |
-| DataFrame | Tabla de pandas |
-| Clave primaria / foránea | DNI de una fila / referencia a otra fila |
-| Upsert | Insertar o actualizar, según exista o no |
-| Idempotente | Repetirlo no cambia el resultado |
-| Contenedor | Caja aislada con un programa dentro (Docker) |
-| Rama | Copia paralela del código |
-| CI | Robot que ejecuta los tests al subir código |
-| TDD | Escribir el test antes del código |
-| Componente | Pieza reutilizable de la pantalla (React), como una pieza de Lego |
-| Prop | Dato que le pasas a un componente para que se configure |
-| Ruta dinámica | Carpeta con corchetes (`[season]`) que sirve para muchas direcciones |
-| SSR / componente de servidor | La página se prepara en el servidor, con los datos, y llega ya hecha |
-| Build | Crear la versión final optimizada para publicar (`npm run build`) |
-| Tipo (TypeScript) | Etiqueta que dice qué clase de dato cabe en una variable |
-| Token de diseño | Valor con nombre (color, tamaño) definido una vez y reutilizado |
-| Utilidad (Tailwind) | Clase corta que aplica un solo estilo (`bg-card`) |
-| Contraste | Cuánto se distingue el texto del fondo; medido, debe ser suficiente |
-| Consulta parametrizada | SQL con huecos para los datos, que evita la inyección SQL |
-| Inyección SQL | Ataque que cuela órdenes maliciosas en un campo de texto |
-| Pool de conexiones | Grupo de conexiones a la base de datos que se reutilizan |
-| Lint | Corrector automático de malas prácticas en el código |
-| Grafo de conocimiento | Mapa de cajas y flechas del código (Understand-Anything) |
+| `page.tsx` | Define una página accesible mediante una URL. |
+| `layout.tsx` | Define estructura compartida entre páginas. |
+| `loading.tsx` | Muestra una espera mientras carga una sección. |
+| `error.tsx` y `not-found.tsx` | Presentan un error recuperable o una página no encontrada. |
+| `route.ts` | Atiende peticiones del servidor; puede devolver JSON. |
+
+## 5. Qué archivo mirar para cambiar la interfaz
+
+Todas las rutas de esta sección parten de `01-dashboard-deportes/web/`.
+
+### Navegación, fondos y fotos
+
+| Quiero cambiar… | Archivos |
+|---|---|
+| La estructura de una URL | `src/app/` |
+| Menú principal, secciones y explorador | `src/components/PrimaryNav.tsx`, `src/components/ExploreNav.tsx`, `src/lib/sections.ts` |
+| Migas de pan y navegación del perfil | `src/components/PageTrail.tsx`, `src/components/ProfileNav.tsx` |
+| Fondos y colores generales | `src/app/globals.css`, `src/components/SportScene.tsx` |
+| Colores y fotografías de clubes | `src/lib/club-colors.ts`, `src/lib/club-colors-data.ts`, `src/lib/club-photos.ts`, `src/lib/club-photos-additional.ts`, `src/components/ClubHero.tsx` |
+
+Las fotos están en `public/photos/clubs/`; logos y texturas, en `public/logos/` y `public/textures/`. No basta con copiar una foto: el catálogo también debe indicar fuente, fecha y encuadre. La colección actual e icónica no se presenta como fotografía actual de las temporadas antiguas.
+
+### Estadísticas y gráficos de fútbol
+
+| Quiero cambiar… | Archivos |
+|---|---|
+| Clasificación, forma y puntos | `src/components/StandingsTable.tsx`, `src/lib/queries/standings.ts` |
+| Puestos europeos, ascenso, playoff o descenso | `src/lib/football-zones.ts`, `src/components/FootballZonesLegend.tsx` |
+| Métricas, totales, por partido y por 90 minutos | `src/lib/statistics.ts`, `src/lib/queries/statistics.ts`, `src/components/StatisticsExplorer.tsx` |
+| Estadísticas del partido o actividad del jugador | `src/components/FootballMatchStats.tsx`, `src/components/FootballPlayerActivity.tsx`, `src/lib/queries/players.ts` |
+| Mapa de tiros y selector de xG | `src/components/FootballShotMap.tsx`, `src/lib/football-xg.ts` |
+
+`src/components/FootballPitch.tsx` dibuja el campo y `src/components/ShotReplay.tsx` presenta la reconstrucción. Las coordenadas de tiros no significan que dispongamos de coordenadas de todos los pases. La repetición visualiza eventos; no es vídeo real.
+
+**Cómo leer las medidas:** si un jugador acumula 12 remates en 6 partidos y 360 minutos, tiene 12 en total, 2 por partido y 3 por cada 90 minutos. El cálculo depende de que tengamos minutos y actuaciones suficientes; las cifras deben acompañarse de su cobertura. Un porcentaje, como precisión de pase, no se interpreta igual que un recuento.
+
+### NBA, modelos y espacio personal
+
+| Quiero cambiar… | Archivos |
+|---|---|
+| Explorador, perfiles y comparación NBA | `src/components/NbaPlayers.tsx`, `src/components/NbaProfile.tsx`, `src/components/NbaScatter.tsx` |
+| Mapa de tiros NBA | `src/components/NbaShotMap.tsx` |
+| Laboratorios y simulaciones visibles | `src/components/FootballModels.tsx`, `src/components/FootballProjectionTable.tsx`, `src/components/NbaModels.tsx`, `src/components/NbaLaboratory.tsx` |
+| Calibración, comparación xG e historial | `src/components/EvaluationChart.tsx`, `src/components/FootballEvidence.tsx`, `src/components/FootballForecastHistory.tsx`, `src/lib/model-evidence.ts` |
+| Favoritos, once y quinteto | `src/lib/personal-state.ts`, `src/lib/nba-personal.ts`, `src/components/PersonalPage.tsx`, `src/components/PlayerWorkbench.tsx` |
+
+Favoritos y alineaciones se guardan en el navegador. No son una cuenta sincronizada entre dispositivos.
+
+## 6. Python y las tablas: dónde se preparan los datos
+
+Las rutas de esta tabla parten de `01-dashboard-deportes/`.
+
+| Responsabilidad | Archivos |
+|---|---|
+| Configuración, cliente y carga básica de fútbol | `src/sports_dashboard/config.py`, `src/sports_dashboard/client.py`, `src/sports_dashboard/transform.py`, `src/sports_dashboard/ingest.py` |
+| CSV de estadísticas y detalle Bzzoiro | `src/sports_dashboard/stats_import.py`, `src/sports_dashboard/bsd.py` |
+| Archivo de temporadas de fútbol, incluida Segunda | `src/sports_dashboard/football_history.py` |
+| Archivos públicos e importación NBA | `src/sports_dashboard/nba/source.py`, `src/sports_dashboard/nba/ingest.py` |
+| Estructura de tablas | `sql/schema.sql`, `sql/nba.sql`, `sql/football_models.sql`, `sql/football_predictions.sql` |
+
+PostgreSQL guarda tablas relacionadas por identificadores. Hay tablas básicas de fútbol, tablas de detalle con prefijo `bsd_`, tablas NBA con prefijo `nba_` e informes de modelos. Los proveedores pueden usar distintos identificadores para un mismo club: las correspondencias permiten unir sus datos.
+
+**No confundir:** `football_history.py` importa temporadas antiguas; `football/history.py` registra predicciones emitidas antes del inicio. Uno es archivo de datos y el otro es historial de pronósticos.
+
+**Sin dato no significa cero.** Si un proveedor no aporta una estadística, no debemos inventar que el jugador tuvo cero. La cobertura puede cambiar entre ligas, temporadas, partidos y métricas.
+
+## 7. Los modelos: qué hace cada uno y dónde está
+
+**Entrenar** es aprender parámetros con ejemplos anteriores. **Predecir** es usar esos parámetros con un caso concreto. **Simular** es generar muchas posibles competiciones usando probabilidades. Son procesos distintos.
+
+`features.py` prepara las **variables de entrada**: por ejemplo, rendimiento previo del equipo o distancia del tiro. `models.py` define cómo se ajustan y evalúan modelos. `train.py` coordina el proceso. Un `.joblib` guarda el objeto ajustado; un informe JSON contiene datos estructurados que la aplicación puede leer. Tener el informe no equivale a volver a entrenar.
+
+### Fútbol: dentro de src/sports_dashboard/football/
+
+| Objetivo | Método y ejemplo sencillo | Archivos |
+|---|---|---|
+| Goles por equipo | Poisson estima una tasa de goles; con dos tasas se calculan probabilidades de victoria, empate y derrota. Una tasa de 1,6 no dice que el marcador sea exactamente 1,6. | `features.py`, `models.py`, `train.py` |
+| Remates por equipo | Ridge combina estadísticas previas para estimar una cantidad. Es una regresión lineal regularizada. | `features.py`, `models.py` |
+| Gol de un tiro | Regresión logística transforma sus variables en una probabilidad de 0 a 1. Se compara con boosting durante la evaluación. | `features.py`, `models.py`, `export_shots.py` |
+| Clasificación final | Monte Carlo repite el calendario pendiente con goles muestreados; resume puntos, balance y posiciones posibles. | `simulation.py`, `provisional.py` |
+| Evaluación y seguimiento | Compara con referencias y registra predicciones antes del inicio para evaluarlas cuando haya resultados. | `evidence.py`, `refresh_evidence.py`, `history.py` |
+
+El entrenamiento se coordina en `01-dashboard-deportes/src/sports_dashboard/football/train.py`. Sus resultados locales se guardan por defecto en `01-dashboard-deportes/data/external/football-models/`: `.joblib` con modelos ajustados y JSON con informes. Publicar guarda informes en PostgreSQL para la web.
+
+Para los mapas, `export_shots.py` exporta parámetros a `01-dashboard-deportes/web/src/lib/football-xg-model.json`. `football-xg.ts` reproduce el cálculo del modelo ya ajustado. **Aquí sí se calcula una probabilidad en la aplicación, pero no se entrena al visitar el mapa.** El JSON exportado se publica con el código: actualizar Neon por sí solo no despliega ese archivo.
+
+### NBA: dentro de src/sports_dashboard/nba/
+
+| Objetivo | Método y ejemplo sencillo | Archivos |
+|---|---|---|
+| Ganador de un partido | Regresión logística combina diferencias previas entre equipos, descanso y contexto para producir una probabilidad. | `features.py`, `models.py`, `train.py` |
+| Dificultad del tiro | Gradient boosting combina árboles; los siguientes corrigen errores del conjunto anterior. No hay un árbol exclusivo para cada variable. | `shots.py`, `train.py` |
+| Margen de puntos y análisis | Ridge estima la diferencia de puntos; el laboratorio publica análisis y escenarios. | `lab.py` |
+| Temporada, playoffs y NBA Cup | La simulación cuenta cuántas veces se alcanza cada resultado bajo sus supuestos. | `simulation.py` |
+
+El entrenamiento NBA se coordina en `01-dashboard-deportes/src/sports_dashboard/nba/train.py`; los archivos locales se guardan en `01-dashboard-deportes/data/external/nba/`.
+
+La simulación interactiva web usa `01-dashboard-deportes/web/src/lib/nba-simulator.ts`, atendida por `01-dashboard-deportes/web/src/app/api/nba/[season]/simulate/route.ts`. Python y la web tienen implementaciones de simulación para contextos distintos; no son dos entrenamientos al pulsar un botón. La simulación de fútbol consulta un informe precalculado.
+
+Los árboles pueden utilizar las mismas variables en distintas divisiones. Cada árbol aporta una corrección al resultado conjunto; no debe interpretarse como una regla humana perfecta.
+
+## 8. Cómo sabemos si los modelos funcionan
+
+Una probabilidad no demuestra calidad por sí sola. Hay que medir con ejemplos que no se usaron para ajustar y comparar con una referencia sencilla.
+
+1. **Entrenamiento:** ajusta parámetros con los datos anteriores.
+2. **Validación:** permite escoger configuraciones o modelos.
+3. **Prueba reservada:** mide el modelo elegido con datos separados. Las estadísticas de un encuentro solo pueden usar información anterior a él.
+4. **Reajuste final:** puede usar más datos para producción. La evaluación reservada no se convierte en una evaluación nueva de este reajuste.
+5. **Seguimiento prospectivo:** guarda una predicción antes del inicio y espera al resultado real importado. No reconstruye un pronóstico antiguo fingiendo que se emitió entonces.
+
+| Indicador | Cómo leerlo |
+|---|---|
+| MAE | Error absoluto medio en goles, remates o puntos. Más bajo es mejor. |
+| Brier | Error de las probabilidades. Más bajo es mejor. La versión multiclase de resultados de fútbol no se compara directamente con la binaria de tiros. |
+| AUC | Capacidad para ordenar casos positivos por encima de negativos. No es porcentaje de aciertos ni indica por sí sola buena calibración. |
+| Calibración | Entre muchos tiros estimados cerca del 20 %, ¿aproximadamente uno de cada cinco termina en gol? |
+| Tamaño de muestra | Cuántos ejemplos respaldan una cifra. Con pocos casos hay más incertidumbre. |
+
+**Laboratorio → Comparar xG** compara ambas fuentes para los mismos tiros reservados, agrupables por distancia, ángulo y situación. Una diferencia entre fuentes no demuestra cuál acertó mejor: hace falta contrastarlas con el resultado. Tampoco conocemos todos los detalles del entrenamiento del proveedor.
+
+**Laboratorio → Historial** reúne emisiones previas al inicio y las contrasta con resultados disponibles. La lectura está en `01-dashboard-deportes/web/src/lib/queries/football-models.ts`. Si falta resultado importado, no significa que el modelo haya fallado ni que haya acertado.
+
+Las cifras concretas están en los informes fechados: [evaluación de fútbol](../01-dashboard-deportes/docs/football/evaluacion-2026.json), [evidencia de fútbol](../01-dashboard-deportes/docs/football/evidencia-2026.json) y [evaluación NBA](nba/evaluacion-2026.json). Son resultados de esas evaluaciones, no métricas en directo.
+
+## 9. Dónde ver todo en la web
+
+El año de la ruta indica el inicio de temporada. Los identificadores deben corresponder a datos importados; no son nombres de jugadores o partidos.
+
+| Pantalla | Ruta o patrón | Contenido |
+|---|---|---|
+| Clasificación | `/pd/2026`, `/sd/2026` | LaLiga o Segunda; balance, forma y zonas. |
+| Estadísticas | `/pd/2026/estadisticas` | Clasificaciones por métrica, búsqueda y medidas según cobertura. |
+| Jugadores y equipos | `/pd/2026/jugadores`, `/pd/2026/jugador/{id}`, `/pd/2026/equipo/{id}` | Exploración, perfiles y estadísticas disponibles. |
+| Calendario y partido | `/pd/2026/partidos`, `/pd/2026/partido/{id}` | Encuentros, eventos, alineaciones y tiros cuando existen. |
+| Laboratorio fútbol | `/pd/2026/modelos` | Próximos partidos, simulación, explicación, comparación xG e historial. |
+| NBA | `/nba/2026`, `/nba/2026/jugadores`, `/nba/2026/modelos` | Clasificación, explorador, comparaciones y laboratorio. |
+| Espacio personal | `/pd/2026/seguimiento`, `/pd/2026/mi-once`, `/nba/2026/quinteto` | Favoritos y alineaciones. |
+| Presentación | `/acerca` | Caso de estudio, arquitectura, resultados y vídeo. |
+
+Las ligas de fútbol se definen en `01-dashboard-deportes/web/src/lib/competitions.ts`: `pd`, `sd`, `pl`, `sa`, `bl1` y `fl1`. Disponer de una temporada histórica no garantiza estadísticas detalladas ni un informe predictivo para esa temporada.
+
+## 10. Qué cambia en local y qué cambia en internet
+
+**Hay dos vías distintas: publicar código y publicar datos.** La actualización de la demo depende de cuál hayas cambiado.
+
+| Acción | Qué cambia | Qué no implica |
+|---|---|---|
+| Guardar un componente con el servidor de desarrollo abierto | La vista local puede refrescarse. | No publica en Vercel. |
+| Subir código a la rama conectada de GitHub | Activa el despliegue configurado de Vercel. | No descarga resultados deportivos nuevos. |
+| Ejecutar `iniciar-marcador.cmd` | Arranca el entorno local. | No importa automáticamente datos nuevos. |
+| Completar un actualizador de fútbol o NBA | Importa, entrena y sincroniza los datos seleccionados con Neon, salvo opción de omitir sincronización. | No sube a GitHub los archivos de código generados o modificados. |
+| Actualizar una foto o el modelo xG exportado | Cambia un recurso que se publica con el código. | No basta con sincronizar tablas. |
+
+`01-dashboard-deportes/scripts/marcador.ps1` coordina el proceso local. `01-dashboard-deportes/scripts/sync_demo.py` copia tablas permitidas y conserva el historial sin sobrescribir emisiones previas. `demo_database.py` está relacionado con preparar la copia de demo; no debe confundirse con el sincronizador habitual.
+
+**Vercel aloja frontend y lógica de servidor de Next.js. Neon aloja PostgreSQL.** Neon no sustituye al código backend. Python importa y entrena fuera de las visitas; Vercel ejecuta consultas y rutas de la aplicación. La demo no se actualiza continuamente por el simple hecho de estar publicada.
+
+Las conexiones y claves se configuran mediante variables de entorno. `.env.example` describe la configuración sin contener claves reales. `.env` y `.env.local` son privados; no hay que copiar sus valores a esta guía ni a GitHub.
+
+## 11. Pruebas, documentación actual y planes antiguos
+
+| Necesidad | Dónde mirar |
+|---|---|
+| Pruebas de datos y modelos Python | `01-dashboard-deportes/tests/` |
+| Pruebas de componentes y cálculos web | `.test.ts` y `.test.tsx` dentro de `01-dashboard-deportes/web/src/` |
+| Qué comprueba GitHub en cada cambio | `.github/workflows/ci.yml` |
+| Revisiones de interfaz y sus límites | `docs/qa/` |
+| Propuestas de otras sesiones | `docs/historial/` y documentos fechados de `docs/superpowers/` |
+
+GitHub Actions ejecuta Ruff y pytest para Python; ESLint, TypeScript, Vitest y compilación para la web. Las pruebas de integración usan `sports_test`, separada de los datos normales. Que las pruebas pasen no demuestra que jamás pueda ocurrir otro fallo.
+
+Los planes antiguos cuentan qué se propuso en una fecha. **No son una lista fiable de pendientes actuales.** Para conocer el comportamiento actual, mira el código y sus pruebas; para entenderlo, esta guía y la documentación temática. El [índice](README.md) distingue esos destinos.
+
+## 12. Por dónde empezar a leer y cómo explicarlo
+
+Sigue un recorrido completo y pequeño. Los tres primeros archivos son relativos a `01-dashboard-deportes/web/`.
+
+1. Abre `src/app/[competition]/[season]/modelos/page.tsx`. Localiza qué datos pide y a qué componente se los entrega.
+2. Sigue a `src/lib/queries/football-models.ts`. Reconoce la consulta que lee el informe; no hace falta entender todo SQL en la primera lectura.
+3. Abre `src/components/FootballModels.tsx`. Busca cómo divide la pantalla en pestañas y pasa los datos a otras piezas.
+4. Abre `01-dashboard-deportes/src/sports_dashboard/football/train.py`. Es otro proceso: prepara el informe que más tarde leerá esa página.
+5. Vuelve al laboratorio visible y relaciona una cifra con su componente, su consulta y su informe. Ese recorrido conecta interfaz, servidor, base de datos y entrenamiento.
+
+**Una explicación breve:** «Marcador es una aplicación de análisis de fútbol y NBA. Python recopila datos y entrena modelos; PostgreSQL guarda los datos y los informes. Next.js utiliza React para la interfaz y código de servidor para consultar la base y calcular escenarios. La demo se aloja en Vercel y usa PostgreSQL en Neon. Publicamos evaluaciones separadas del entrenamiento y un historial de predicciones previas a los partidos».
+
+Para preparar la presentación, consulta [el caso de estudio para CV](presentacion-marcador.md). Para profundizar en una parte, vuelve al [índice de documentación](README.md).

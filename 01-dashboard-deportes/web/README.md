@@ -3,6 +3,8 @@
 Aplicación Next.js que consulta PostgreSQL para explorar fútbol y NBA en español,
 con estadísticas individuales, comparación visual y modelos predictivos evaluados.
 
+Para entender cómo se conectan páginas, componentes, consultas y modelos, consulta [Marcador por dentro](../../docs/guia-explicada.md). El [índice de documentación](../../docs/README.md) reúne las guías del repositorio.
+
 Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar disponibilidad. Los estados de error no muestran detalles privados de conexión. **[Demo pública](https://marcador-xi.vercel.app)** con Vercel Hobby, Neon Free y conexión de solo lectura. Para reproducir y mantener esa copia precargada sin claves de proveedores, consulta [la guía de despliegue](../../docs/despliegue-demo.md).
 
 ## Calidad y capturas
@@ -15,9 +17,10 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
 ## Rutas
 
 - `/` redirige a la temporada más reciente de LaLiga (o de la primera liga con datos).
-- `/{liga}/{año}`, por ejemplo `/pl/2026`: clasificación. Ligas: `pd`, `pl`, `sa`, `bl1`, `fl1`.
+- `/{liga}/{año}`, por ejemplo `/pl/2026`: clasificación. Ligas: `pd`, `sd` (Segunda División), `pl`, `sa`, `bl1`, `fl1`.
 - `/{liga}/{año}/resultados/{jornada}`: resultados por jornada (sin jornada, abre la última jugada).
-- `/{liga}/{año}/goleadores`: los 50 máximos goleadores.
+- `/{liga}/{año}/estadisticas`: explorador de estadísticas de jugadores y equipos, con métricas y medidas según cobertura. `/goleadores` conserva el acceso de compatibilidad a esta sección.
+- `/{liga}/{año}/modelos`: laboratorio de fútbol con predicciones, simulación de liga, explicación, comparación xG e historial de pronósticos.
 - `/{liga}/{año}/equipo/{id}`: ficha del equipo (datos del club, resumen, evolución de puntos por
   temporada, estadísticas por partido, plantilla de esa temporada y partidos).
 - `/{liga}/{año}/comparar?a={id}&b={id}`: comparador de dos equipos y enfrentamientos directos.

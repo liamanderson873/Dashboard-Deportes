@@ -56,6 +56,17 @@ export type FootballHistoryRow = {
   p_away: number;
   home_goals: number | null;
   away_goals: number | null;
+  result_status?: "resolved" | "scheduled" | "awaiting_result" | "unavailable";
+  current_kickoff?: string | null;
+};
+export type FootballForecastStatus = {
+  checkedAt: string | null;
+  detailUpdatedAt: string | null;
+  total: number;
+  resolved: number;
+  scheduled: number;
+  awaitingResult: number;
+  unavailable: number;
 };
 export function historyScore(rows: FootballHistoryRow[]) {
   const resolved = rows.filter(

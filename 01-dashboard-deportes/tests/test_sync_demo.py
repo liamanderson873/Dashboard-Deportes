@@ -244,3 +244,13 @@ def test_football_forecast_ledger_keeps_target_only_records_and_original_probabi
     with psycopg.connect(pair) as c:
         assert c.execute("SELECT count(*) FROM sync_target_test.football_prediction_history").fetchone()[0] == 2
         assert c.execute("SELECT p_home FROM sync_target_test.football_prediction_history WHERE match_id=1").fetchone()[0] == .4
+
+
+def test_football_result_refresh_cannot_overwrite_a_newer_public_calendar(pair):
+    with psycopg.connect(pair) as c:
+        c.execute("INSERT INTO sync_source_test.bsd_seasons VALUES('PD',2026,1,1,'26/27','2026-12-01')")
+        c.execute("INSERT INTO sync_target_test.bsd_seasons VALUES('PD',2026,1,1,'26/27','2026-12-09')")
+    with pytest.raises(ValueError, match="calendario más reciente"):
+        run(pair, sport="football")
+    with psycopg.connect(pair) as c:
+        assert c.execute("SELECT imported_at::date::text FROM sync_target_test.bsd_seasons").fetchone()[0] == '2026-12-09'

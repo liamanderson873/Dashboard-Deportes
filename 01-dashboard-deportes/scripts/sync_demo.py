@@ -198,6 +198,14 @@ def sync_connections(
         raise ValueError(
             "Neon contiene una importación o modelo más reciente; sincronización cancelada."
         )
+    if sport == "football":
+        # A results-only refresh does not change match-detail timestamps.
+        # Protect the calendar snapshot independently of the detailed data.
+        calendar_query = sql.SQL("SELECT competition, imported_at FROM {} WHERE season=%s")
+        source_calendar = dict(source.execute(calendar_query.format(table(source_schema, "bsd_seasons")), (season,)).fetchall())
+        target_calendar = dict(target.execute(calendar_query.format(table(target_schema, "bsd_seasons")), (season,)).fetchall())
+        if any(source_calendar.get(code) is None or source_calendar[code] < checked for code, checked in target_calendar.items()):
+            raise ValueError("Neon contiene un calendario más reciente; sincronización cancelada.")
     required = (
         ("matches", "bsd_matches")
         if sport == "football"

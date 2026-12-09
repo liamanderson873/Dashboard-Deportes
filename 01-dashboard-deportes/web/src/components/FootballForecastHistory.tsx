@@ -89,8 +89,9 @@ export function FootballForecastHistory({
         {shown.length} pronósticos en la selección. Los encuentros pendientes o
         sin resultado importado no se cuentan en las métricas.
       </p>
+      {score && <p className="mt-2 text-xs text-muted">Referencia sin información: asignar 1/3 a victoria, empate y derrota obtiene un Brier multiclase de {fmt(2 / 3, 4)}. Esta muestra describe los partidos evaluados; no garantiza el rendimiento futuro.</p>}
       {shown.length ? (
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto" role="region" tabIndex={0} aria-label="Tabla de pronósticos prepartido">
           <table className="w-full min-w-[720px] text-left text-sm">
             <caption className="sr-only">
               Pronósticos prepartido y resultados posteriores
@@ -121,12 +122,14 @@ export function FootballForecastHistory({
                       {r.home} – {r.away}
                     </Link>
                     <span className="mt-1 block text-xs text-muted">
+                      Fecha al emitir: {" "}
                       {new Date(r.kickoff).toLocaleString("es-ES", {
                         timeZone: MATCH_TIME_ZONE,
                         dateStyle: "short",
                         timeStyle: "short",
                       })}
                     </span>
+                    {r.current_kickoff && r.current_kickoff !== r.kickoff && <span className="mt-1 block text-xs text-muted">Fecha actual: {new Date(r.current_kickoff).toLocaleString("es-ES", { timeZone: MATCH_TIME_ZONE, dateStyle: "short", timeStyle: "short" })}</span>}
                   </th>
                   <td className="p-3 text-xs">
                     {new Date(r.issued_at).toLocaleString("es-ES", { timeZone: MATCH_TIME_ZONE })}
@@ -147,7 +150,7 @@ export function FootballForecastHistory({
                   </td>
                   <td className="num p-3">
                     {r.home_goals === null
-                      ? "Sin resultado importado"
+                      ? r.result_status === "unavailable" ? "Excluido de evaluación" : r.result_status === "scheduled" ? "Pendiente de disputarse" : "Sin resultado importado"
                       : `${r.home_goals} – ${r.away_goals}`}
                   </td>
                 </tr>

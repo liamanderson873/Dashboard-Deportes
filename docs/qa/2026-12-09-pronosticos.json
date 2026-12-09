@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-12-09T01:13:49.735114+00:00",
+  "season": 2026,
+  "contract": "First actual pre-kickoff emission; same competition, season and teams; finished complete score after issue and not future kickoff.",
+  "ledger_sha256": "1bfae2a184c54e009a00af31180ef7db83b6e70111d898b7b256271e73ce9f1f",
+  "forecast_count": 1428,
+  "schedule_checked_at": {
+    "PD": "2026-12-09T01:11:41.591077+00:00",
+    "PL": "2026-12-09T01:11:45.806527+00:00",
+    "SA": "2026-12-09T01:11:47.257735+00:00",
+    "BL1": "2026-12-09T01:11:49.016063+00:00",
+    "FL1": "2026-12-09T01:11:50.658584+00:00",
+    "SD": "2026-12-09T01:11:44.558421+00:00"
+  },
+  "overall": {
+    "n": 55,
+    "brier_multiclass": 0.6597136833815997,
+    "log_loss": 1.0883022595442524,
+    "mae_goals_per_team": 1.0402567672366467
+  },
+  "by_competition": {
+    "BL1": {
+      "n": 8,
+      "brier_multiclass": 0.6380081500579476,
+      "log_loss": 1.0503240991658451,
+      "mae_goals_per_team": 0.903755349426157
+    },
+    "FL1": {
+      "n": 8,
+      "brier_multiclass": 0.6879374517046518,
+      "log_loss": 1.124805760232971,
+      "mae_goals_per_team": 0.9301423757331392
+    },
+    "PD": {
+      "n": 9,
+      "brier_multiclass": 0.5551922247262578,
+      "log_loss": 0.9410285374455225,
+      "mae_goals_per_team": 1.295264986039437
+    },
+    "PL": {
+      "n": 10,
+      "brier_multiclass": 0.7784970576473756,
+      "log_loss": 1.2543856796253707,
+      "mae_goals_per_team": 0.9257428839419637
+    },
+    "SA": {
+      "n": 9,
+      "brier_multiclass": 0.6551076006540711,
+      "log_loss": 1.0869195155368572,
+      "mae_goals_per_team": 1.0587963471219883
+    },
+    "SD": {
+      "n": 11,
+      "brier_multiclass": 0.6362744333627689,
+      "log_loss": 1.0600178296952945,
+      "mae_goals_per_team": 1.099905414442613
+    }
+  },
+  "reference": {
+    "name": "Uniform 1X2, no information",
+    "brier_multiclass": 0.6666666666666666,
+    "log_loss": 1.0986122886681098
+  },
+  "limits": [
+    "Initial small sample, not a new held-out training evaluation.",
+    "No retraining or rewriting of original forecasts.",
+    "No match-detail refresh in this update."
+  ]
+}

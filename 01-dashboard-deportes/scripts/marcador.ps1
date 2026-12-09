@@ -30,7 +30,8 @@ param(
   [switch]$SinFutbol,
   [switch]$SinNba,
   [switch]$SinWeb,
-  [switch]$SinSincronizarDemo
+  [switch]$SinSincronizarDemo,
+  [switch]$SoloResultados
 )
 
 # Docker and Python write progress to stderr; in Windows PowerShell 5.1 "Stop" would turn that into
@@ -45,6 +46,13 @@ function Paso([string]$texto) { Write-Host "`n==> $texto" -ForegroundColor Cyan 
 function Ok([string]$texto) { Write-Host "    $texto" -ForegroundColor Green }
 function Aviso([string]$texto) { Write-Host "    $texto" -ForegroundColor Yellow; $avisos.Add($texto) }
 function Fallo([string]$texto) { Write-Host "`nERROR: $texto" -ForegroundColor Red; exit 1 }
+
+# A small football refresh: fixtures/results only, without squads, detail or training.
+if ($SoloResultados) {
+  if ($SinFutbol) { Fallo "-SoloResultados no puede combinarse con -SinFutbol." }
+  $ActualizarDatos = $true
+  $SinNba = $true
+}
 
 # Runs a Python module from the project folder; exit code 2 from Bzzoiro means "partial import".
 function Python([string]$descripcion, [string[]]$argumentos, [switch]$ParcialEsAviso) {
@@ -87,7 +95,7 @@ if ($LASTEXITCODE -ne 0) {
   ) | Where-Object { Test-Path $_ } | Select-Object -First 1
   if (-not $docker) { Fallo "Docker no está en marcha y no encuentro Docker Desktop. Ábrelo a mano y vuelve a ejecutar." }
   Write-Host "    Abriendo Docker Desktop (puede tardar un minuto)..."
-  Start-Process $docker
+  Start-Process $docker -WindowStyle Hidden
   $listo = $false
   for ($i = 0; $i -lt 60; $i++) {
     Start-Sleep -Seconds 3
@@ -115,11 +123,15 @@ if (-not $ActualizarDatos) {
     Paso "2/4 Fútbol: omitido (-SinFutbol)"
   } else {
     Paso "2/4 Fútbol, temporada $Season"
+    if ($SoloResultados) {
+      Python "Calendario y resultados de las seis ligas, sin reentrenar" @("-m", "sports_dashboard.football_history", "--competitions", "PD", "SD", "PL", "SA", "BL1", "FL1", "--years", "$Season", "--fixtures-only", "--refresh", "--budget", "100")
+    } else {
     Python "Partidos, equipos y goleadores" @("-m", "sports_dashboard.ingest", "--competitions", "PD,PL,SA,BL1,FL1", "--seasons", "$Season")
     Python "Jugadores, alineaciones y tiros (Bzzoiro)" @("-m", "sports_dashboard.bsd", "--competitions", "PD", "SD", "PL", "SA", "BL1", "FL1", "--season", "$Season") -ParcialEsAviso
     Python "Calendario y clasificación de Segunda" @("-m", "sports_dashboard.football_history", "--competitions", "SD", "--years", "$Season", "--fixtures-only", "--refresh", "--budget", "100")
     Python "Correspondencias de equipos" @("-m", "sports_dashboard.bsd", "--mapping-file", "data/bsd_team_map.json") -ParcialEsAviso
     Python "Modelos de fútbol y simulación" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--publish")
+    }
   }
   if ($SinNba) {
     Paso "3/4 NBA: omitida (-SinNba)"
