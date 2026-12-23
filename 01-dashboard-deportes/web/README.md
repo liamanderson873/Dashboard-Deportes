@@ -5,7 +5,7 @@ con estadísticas individuales, comparación visual y modelos predictivos evalua
 
 Para entender cómo se conectan páginas, componentes, consultas y modelos, consulta [Marcador por dentro](../../docs/guia-explicada.md). El [índice de documentación](../../docs/README.md) reúne las guías del repositorio.
 
-Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar disponibilidad. Los estados de error no muestran detalles privados de conexión. **[Demo pública](https://marcador-xi.vercel.app)** con Vercel Hobby, Neon Free y conexión de solo lectura. Para reproducir y mantener esa copia precargada sin claves de proveedores, consulta [la guía de despliegue](../../docs/despliegue-demo.md).
+Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar disponibilidad. Los estados de error no muestran detalles privados de conexión. **[Demo pública](https://marcador-xi.vercel.app)** en Vercel, con una copia PGlite de solo lectura. Para actualizarla, consulta [la guía de publicación](../docs/demo-sin-neon.md).
 
 ## Calidad y capturas
 

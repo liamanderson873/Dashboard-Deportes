@@ -24,7 +24,9 @@ La configuración 2026 verifica seis grupos y sesenta encuentros del archivo con
 
 Dentro de cada ejecución se resuelven grupos, comodines y eliminatorias. Los seis partidos de cuartos/semifinales cuentan para la temporada; la final de Copa se mantiene aparte. Los cuatro perdedores de cuartos juegan dos encuentros complementarios entre ellos, uno por conferencia. Los otros veintidós equipos reciben dos emparejamientos mediante una rotación reproducible que evita repetir pareja en esas dos rondas. Es una política hipotética de asignación, no una reproducción de decisiones futuras de la NBA.
 
-Cada ejecución comprueba treinta encuentros añadidos, 1.230 victorias totales y 82 partidos por equipo. No se insertan en `nba_games`. La versión actual requiere un calendario base de ochenta encuentros por equipo: si cambia su estructura, el motor falla con un mensaje explicativo en vez de completar incorrectamente los huecos. Los grupos de otra temporada requieren una configuración verificada nueva.
+Cuando la NBA publica los treinta encuentros que dependen de la Copa, el calendario pasa a 1.230 y el motor deja de generar emparejamientos. Los cuartos y las semifinales toman el ganador del partido publicado; si aún no se ha jugado, el que salga en esa ejecución. La final de Copa no está en el calendario de temporada regular y se sigue estimando, aunque ya se haya disputado.
+
+Cada ejecución comprueba 1.230 victorias totales y 82 partidos por equipo. Los encuentros generados no se insertan en `nba_games`. El motor admite el calendario de 1.200 encuentros o el completo de 1.230. Con un número intermedio, posible mientras se asignan los cruces, el simulador muestra un error y no calcula el escenario. Los grupos de otra temporada requieren una configuración verificada nueva.
 
 ## Simulación y límites
 

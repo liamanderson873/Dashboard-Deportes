@@ -392,12 +392,14 @@ export function simulateNba(
     config.cup.gameIds.length !== 60
   )
     throw new Error("Grupos NBA Cup incompletos.");
+  // The NBA publishes 1,200 games and adds the other thirty after the Cup group stage.
+  const fullCalendar = config.games.length === 1230;
   if (
-    config.games.length !== 1200 ||
-    new Set(config.games.map((g) => g.id)).size !== 1200
+    (!fullCalendar && config.games.length !== 1200) ||
+    new Set(config.games.map((g) => g.id)).size !== config.games.length
   )
     throw new Error(
-      "La ampliación requiere el calendario base de 1.200 encuentros; publica una configuración compatible con el calendario actualizado.",
+      "La simulación requiere un calendario de 1.200 o 1.230 encuentros sin duplicados.",
     );
   const baseCounts = Array(30).fill(0);
   for (const g of config.games) {
@@ -418,9 +420,9 @@ export function simulateNba(
     )
       throw new Error("Probabilidad ausente.");
   }
-  if (baseCounts.some((n) => n !== 80))
+  if (baseCounts.some((n) => n !== (fullCalendar ? 82 : 80)))
     throw new Error(
-      "Cada equipo debe tener 80 encuentros base para completar los dos pendientes.",
+      "Cada equipo debe tener 80 encuentros base u 82 con el calendario completo.",
     );
   if (Object.keys(forced).length > 12)
     throw new Error("Máximo doce condiciones por escenario.");
@@ -487,7 +489,29 @@ export function simulateNba(
       cup = emptyState(),
       po: BracketMatch[] = [],
       cb: BracketMatch[] = [],
-      generated: SimResult["syntheticGames"] = [];
+      generated: SimResult["syntheticGames"] = [],
+      added: { h: number; a: number; winner: number }[] = [];
+    // A Cup knockout already in the calendar keeps its result, played or drawn above.
+    const knockout = (
+      first: number,
+      second: number,
+      stage: string,
+      conference: string,
+    ) => {
+      const game = added.find(
+        ({ h, a }) => (h === first && a === second) || (h === second && a === first),
+      );
+      if (!game) return single(first, second, stage, conference, "regular", !fullCalendar);
+      cb.push({
+        stage,
+        conference,
+        homeId: ids[game.h],
+        awayId: ids[game.a],
+        probability: config.matrices.regular[game.h][game.a],
+        winner: ids[game.winner],
+      });
+      return game.winner;
+    };
     const single = (
       h: number,
       a: number,
@@ -545,6 +569,8 @@ export function simulateNba(
         );
       }
       apply(state, h, a, hp!, ap!);
+      if (fullCalendar && Number(g.id.slice(-5)) > 1200)
+        added.push({ h, a, winner: hp! > ap! ? h : a });
       if (cupIds.has(g.id)) apply(cup, h, a, hp!, ap!, ot);
       if (cupIds.has(g.id) && ot && g.status !== "finished") {
         cup.points[h] += regHp! - hp!;
@@ -582,14 +608,7 @@ export function simulateNba(
         [0, 3],
         [1, 2],
       ]) {
-        const winner = single(
-          field[a],
-          field[b],
-          "Cup: cuartos",
-          conference,
-          "regular",
-          true,
-        );
+        const winner = knockout(field[a], field[b], "Cup: cuartos", conference);
         semi.push(winner);
         losers.push(winner === field[a] ? field[b] : field[a]);
         counter[winner].cupSemifinal++;
@@ -599,14 +618,7 @@ export function simulateNba(
         seedB = field.indexOf(semi[1]),
         h = seedA < seedB ? semi[0] : semi[1],
         a = h === semi[0] ? semi[1] : semi[0];
-      const winner = single(
-        h,
-        a,
-        "Cup: semifinal",
-        conference,
-        "regular",
-        true,
-      );
+      const winner = knockout(h, a, "Cup: semifinal", conference);
       counter[winner].cupFinal++;
       finalists.push(winner);
     }
@@ -620,15 +632,16 @@ export function simulateNba(
     );
     counter[champion].cupChampion++;
     // Four quarterfinal losers get one extra game; 22 other teams get two.
-    for (const [h, a] of quarterLosers)
-      single(h, a, "Complementario tras cuartos", "NBA", "regular", true);
+    if (!fullCalendar)
+      for (const [h, a] of quarterLosers)
+        single(h, a, "Complementario tras cuartos", "NBA", "regular", true);
     const nonQualified = teams
       .map((_, i) => i)
       .filter((i) => !qualified.has(i))
       .map((t) => ({ t, r: rng() }))
       .sort((a, b) => a.r - b.r)
       .map((v) => v.t);
-    for (let round = 0; round < 2; round++) {
+    for (let round = 0; round < (fullCalendar ? 0 : 2); round++) {
       const rotation =
         round === 0
           ? nonQualified
@@ -652,7 +665,7 @@ export function simulateNba(
     }
     if (
       state.played.some((n) => n !== 82) ||
-      generated.length !== 30 ||
+      generated.length !== (fullCalendar ? 0 : 30) ||
       state.wins.reduce((a, b) => a + b, 0) !== 1230
     )
       throw new Error(
@@ -785,7 +798,7 @@ export function simulateNba(
     cupGroups,
     exampleStandings,
     syntheticGames,
-    scheduledGames: 1200,
+    scheduledGames: config.games.length,
     completedGames: 1230,
     gamesPerTeam: 82,
     scenario: { ...forced },

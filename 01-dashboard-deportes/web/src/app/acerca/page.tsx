@@ -109,7 +109,7 @@ export default function AboutPage() {
             ],
             [
               "Servir la aplicación",
-              "Next.js, React, TypeScript y Tailwind reúnen consultas de servidor e interacción en el navegador. PostgreSQL se aloja en Neon y la web en Vercel.",
+              "Next.js, React, TypeScript y Tailwind reúnen consultas de servidor e interacción en el navegador. La demo se aloja en Vercel y lee una copia de la temporada en PGlite.",
             ],
             [
               "Medir los modelos",

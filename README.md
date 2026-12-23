@@ -6,7 +6,7 @@
 
 **[Ver la demo](https://marcador-xi.vercel.app)** · [Fútbol](https://marcador-xi.vercel.app/pd/2026) · [NBA](https://marcador-xi.vercel.app/nba/2026) · [Modelos](#modelos-y-simulaciones) · [Análisis y diseño](#análisis-y-diseño-del-sistema)
 
-**[Caso de estudio para portfolio](https://marcador-xi.vercel.app/acerca)** · [Vídeo del recorrido](01-dashboard-deportes/web/public/demo/marcador-recorrido.webm) · [Presentación para CV y entrevista](docs/presentacion-marcador.md)
+**[Caso de estudio para portfolio](https://marcador-xi.vercel.app/acerca)** · [Vídeo del recorrido](01-dashboard-deportes/web/public/demo/marcador-recorrido.webm)
 
 Proyecto personal de **desarrollo web, ingeniería de datos y aprendizaje automático**. La temporada principal es **2026–27**; el archivo histórico y el detalle disponible dependen de la competición y de los datos importados. Documentación revisada el **4 de diciembre de 2026**.
 
@@ -124,12 +124,12 @@ La simulación incorpora el balance real ya disputado y estima victorias, empate
 
 #### Evaluación de fútbol
 
-Evaluación registrada el **4 de diciembre de 2026**, conjunta para las competiciones disponibles:
+Evaluación registrada el **18 de diciembre de 2026**, conjunta para las competiciones disponibles:
 
 | Objetivo | Prueba reservada | Modelo | Referencia constante |
 |---|---|---|---|
 | Goles por equipo | 2.210 partidos de 2025–26; 4.420 filas de equipo | MAE **0,917** | MAE 0,969 |
-| Remates por equipo | 179 partidos; 358 filas de equipo, separación por bloques de inicio | MAE **3,845** | MAE 4,426 |
+| Remates por equipo | 196 partidos; 392 filas de equipo, separación por bloques de inicio | MAE **3,968** | MAE 4,580 |
 | Gol de un tiro | 8.924 tiros de 2025–26 | Brier **0,08167** · AUC **0,7684** | Brier 0,09522 |
 
 Para goles se comparó todo el historial con las últimas diez/cinco temporadas: ganó el intervalo de diez temporadas en validación. El xG se entrenó con la muestra de 2023–24, se validó con 2024–25 y se probó con 2025–26. Remates utiliza una partición por fechas por su menor cobertura histórica. El modelo final se reajusta después de la evaluación con los datos del intervalo elegido; las métricas anteriores no son una evaluación nueva de ese reajuste.
@@ -221,7 +221,6 @@ docs/
 | [Modelos de fútbol](01-dashboard-deportes/docs/football-models.md) · [Archivo histórico](01-dashboard-deportes/docs/football/datos-historicos.md) | Poisson, Ridge, xG, simulación y cobertura por temporada. |
 | [NBA](docs/nba/metodologia.md) · [Lectura de gráficos](docs/nba/lectura-de-graficos.md) | Variables, evaluación e interpretación de probabilidades. |
 | [Análisis y diseño](docs/analisis/README.md) · [PlantUML](docs/analisis/diagramas/README.md) | Modelo del dominio, contexto, 12 casos de uso y prototipado. |
-| [Presentación del proyecto](docs/presentacion-marcador.md) | Caso de estudio, descripción para CV, vídeo y recorrido de entrevista. |
 | [Revisión de interfaz](docs/qa/2026-12-04-modelos.md) | Rutas y estados probados, accesibilidad automática y límites de la revisión. |
 | [Diseño](docs/diseno/sistema-visual.md) · [Fotografías](01-dashboard-deportes/docs/fotografia-clubes.md) | Identidad visual, selección y procedencia de las imágenes. |
 | [Despliegue](01-dashboard-deportes/docs/demo-sin-neon.md) · [CI](.github/workflows/ci.yml) | Vercel, copia privada y comprobaciones automáticas. |

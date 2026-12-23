@@ -86,6 +86,46 @@ function fixture(): SimConfig {
     },
   };
 }
+/** Group stage over and the thirty games that depend on it already in the calendar. */
+function fullCalendar(): SimConfig {
+  const config = fixture(),
+    cupIds = new Set(config.cup!.gameIds);
+  // The lowest id wins every group game; the first group of each conference wins by most.
+  for (const g of config.games.filter((g) => cupIds.has(g.id))) {
+    const group = config.cup!.groups.findIndex((c) => c.teamIds.includes(g.homeId));
+    const points = 100 + 10 * (3 - (group % 3));
+    g.status = "finished";
+    g.homePts = g.homeId < g.awayId ? points : 100;
+    g.awayPts = g.awayId < g.homeId ? points : 100;
+  }
+  let id = 1200;
+  const add = (homeId: number, awayId: number, winner?: number) =>
+    config.games.push({
+      id: `00226${String(++id).padStart(5, "0")}`,
+      date: "2026-12-05",
+      homeId,
+      awayId,
+      homePts: winner ? (winner === homeId ? 110 : 100) : null,
+      awayPts: winner ? (winner === awayId ? 110 : 100) : null,
+      status: winner ? "finished" : "scheduled",
+      overtime: false,
+      probability: 0.5,
+      margin: 0,
+    });
+  const cupTeams = [0, 1, 5, 10, 15, 16, 20, 25].map((i) => 100 + i);
+  for (const [top, wild, second, third] of [
+    [100, 101, 105, 110],
+    [115, 116, 120, 125],
+  ]) {
+    add(top, wild, wild);
+    add(second, third, second);
+    add(second, wild, wild);
+    add(top, third, top);
+  }
+  const others = config.teams.map((t) => t.id).filter((t) => !cupTeams.includes(t));
+  others.forEach((team, i) => add(team, others[(i + 1) % others.length], team));
+  return config;
+}
 describe("NBA full-season simulation", () => {
   it("preserves calendar, qualification totals, nesting and both unique champions", () => {
     const config = fixture(),
@@ -120,6 +160,28 @@ describe("NBA full-season simulation", () => {
     const repeated = simulateNba(config, {}, 100, 42);
     expect(repeated.rows).toEqual(result.rows);
     expect(repeated.playoffBracket).toEqual(result.playoffBracket);
+  });
+  it("uses the played NBA Cup knockouts once the full calendar is published", () => {
+    const config = fullCalendar(),
+      result = simulateNba(config, {}, 100, 42);
+    expect(config.games).toHaveLength(1230);
+    expect(result.scheduledGames).toBe(1230);
+    expect(result.syntheticGames).toEqual([]);
+    expect(result.rows.reduce((n, r) => n + r.wins, 0)).toBeCloseTo(1230, 8);
+    const reached = (key: "cupQualify" | "cupSemifinal" | "cupFinal") =>
+      result.rows.filter((r) => r[key] === 1).map((r) => r.teamId);
+    expect(reached("cupQualify")).toEqual([100, 101, 105, 110, 115, 116, 120, 125]);
+    expect(reached("cupSemifinal")).toEqual([101, 105, 116, 120]);
+    expect(reached("cupFinal")).toEqual([101, 116]);
+    expect(result.cupBracket[0]).toMatchObject({ homeId: 100, awayId: 101, winner: 101 });
+  });
+  it("carries a pending knockout result into the next Cup round", () => {
+    const config = fullCalendar(),
+      semifinal = config.games.find((g) => g.homeId === 105 && g.awayId === 101 && g.id > "0022601200")!;
+    Object.assign(semifinal, { status: "scheduled", homePts: null, awayPts: null });
+    const result = simulateNba(config, { [semifinal.id]: 105 }, 100, 42);
+    expect(result.rows.find((r) => r.teamId === 105)?.cupFinal).toBe(1);
+    expect(result.rows.find((r) => r.teamId === 101)?.cupFinal).toBe(0);
   });
   it("does not mutate real fixtures and rejects forcing played games or unrelated winners", () => {
     const config = fixture(),

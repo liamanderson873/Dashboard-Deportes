@@ -39,14 +39,14 @@ La publicación opcional escribe únicamente informes y predicciones derivados e
 Fuentes: [licencia BSD](https://sports.bzzoiro.com/docs/api-license/), [campos y cobertura BSD](https://sports.bzzoiro.com/docs/football/events/).
 
 
-## Evaluación ejecutada el 4 de diciembre de 2026
+## Evaluación ejecutada el 18 de diciembre de 2026
 
 Los valores completos y las fechas de separación se guardan en [evaluacion-2026.json](football/evaluacion-2026.json). Son resultados conjuntos, no una evaluación independiente de cada club o liga.
 
 | Modelo | Prueba reservada | Modelo | Referencia constante |
 | --- | --- | --- | --- |
 | Goles Poisson | 2.210 partidos de 2025–26, dos filas por partido | MAE 0,917 goles por equipo | MAE 0,969 |
-| Remates Ridge | 179 partidos posteriores al entrenamiento, con cobertura parcial | MAE 3,845 remates por equipo | MAE 4,426 |
+| Remates Ridge | 196 partidos posteriores al entrenamiento, con cobertura parcial | MAE 3,968 remates por equipo | MAE 4,580 |
 | xG, logística elegida en validación | 8.924 tiros de 2025–26 | Brier 0,08167; AUC 0,7684 | Brier 0,09522 |
 
 Para goles, la comparación de todo el historial frente a las últimas diez/cinco temporadas seleccionó diez temporadas mediante el MAE de validación. Para xG se entrenó con la muestra de 2023–24 y se validó con 2024–25; el test fue 2025–26. Remates no dispone todavía de tres temporadas anteriores con suficiente estadística de equipo, y utiliza una separación temporal por bloques de inicio de partido: sigue siendo un prototipo, aunque existan mapas de tiros de tres temporadas anteriores. Ninguna de estas mejoras convierte las predicciones en resultados garantizados.

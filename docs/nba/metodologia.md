@@ -48,7 +48,7 @@ Tras congelar la evaluación se reajusta un modelo de producción con las diez t
 
 ## Simulador de clasificación, NBA Cup, rondas y título
 
-El [laboratorio NBA](laboratorio.md) sustituye la tabla inicial de calendario parcial con un motor integrado de **2.000 simulaciones**, semilla 42. Conserva los 1.200 partidos publicados y completa treinta emparejamientos hipotéticos dependientes de NBA Cup, con 82 encuentros por equipo. Estos emparejamientos nunca se escriben como partidos oficiales. Las probabilidades originales y los escenarios de usuario permanecen separados.
+El [laboratorio NBA](laboratorio.md) sustituye la tabla inicial de calendario parcial con un motor integrado de **2.000 simulaciones**, semilla 42. Conserva los partidos publicados, con 82 encuentros por equipo. Mientras el calendario tiene 1.200, completa treinta emparejamientos hipotéticos dependientes de NBA Cup; con los 1.230 ya asignados no genera ninguno. Estos emparejamientos nunca se escriben como partidos oficiales. Las probabilidades originales y los escenarios de usuario permanecen separados.
 
 Las tablas muestran clasificación directa, play-in, rondas y título, además de victorias esperadas y un intervalo central del 90%. Los cuadros representan una ejecución concreta, no cruces oficiales ni una combinación de favoritos. La fuerza de los equipos sigue fija; los encuentros no fechados usan un día libre por equipo.
 

@@ -8,7 +8,33 @@ if (process.env.VERCEL_ENV === "production" &&
   throw new Error("Falta la copia privada de producción. Usa publicar-demo.cmd.");
 }
 
+// Next.js emits inline scripts and styles; a nonce would need extra code on every request.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // React's development build uses eval for its error overlay.
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://crests.football-data.org https://sports.bzzoiro.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{
+      source: "/(.*)",
+      headers: [
+        { key: "Content-Security-Policy", value: contentSecurityPolicy },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    }];
+  },
   // Dev only: lets the dev server's client scripts load when the page is opened via 127.0.0.1.
   allowedDevOrigins: ["127.0.0.1"],
   serverExternalPackages: ["@electric-sql/pglite"],

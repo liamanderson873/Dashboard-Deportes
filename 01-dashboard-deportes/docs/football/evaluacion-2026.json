@@ -1,10 +1,10 @@
 {
-  "created": "2026-12-04T00:01:06.809735+00:00",
+  "created": "2026-12-18T11:12:29.403855+00:00",
   "source": "BSD",
   "status": "experimental",
   "coverage": {
-    "matches": 98556,
-    "shots": 46948,
+    "matches": 98678,
+    "shots": 50466,
     "seasons": [
       1965,
       1966,
@@ -70,7 +70,7 @@
       2026
     ],
     "history_limit": null,
-    "team_rows": 197112
+    "team_rows": 197356
   },
   "goals": {
     "method": "PoissonRegressor",
@@ -135,7 +135,7 @@
       "mae": 0.9688097356607585,
       "rmse": 1.1972695976772196
     },
-    "selection": "ConfiguraciÃ³n fija; el test no se usa para seleccionar hiperparÃ¡metros.",
+    "selection": "Configuración fija; el test no se usa para seleccionar hiperparámetros.",
     "history_selection": "last_10_seasons",
     "history_candidates": {
       "all": {
@@ -320,9 +320,9 @@
         }
       }
     },
-    "history_selection_rule": "Menor MAE de validaciÃ³n entre todo el historial y Ãºltimas diez/cinco temporadas disponibles; sin consultar el test.",
-    "evaluation_scope": "Cinco ligas y Segunda disponibles, modelo conjunto; mÃ©tricas globales.",
-    "production_refit_rows": 46450,
+    "history_selection_rule": "Menor MAE de validación entre todo el historial y últimas diez/cinco temporadas disponibles; sin consultar el test.",
+    "evaluation_scope": "Cinco ligas y Segunda disponibles, modelo conjunto; métricas globales.",
+    "production_refit_rows": 46694,
     "recent_form_baseline": {
       "n": 4420,
       "mae": 0.9343279106514402,
@@ -510,101 +510,101 @@
     "split": {
       "mode": "kickoff_blocks",
       "train": {
-        "rows": 1624,
-        "matches": 812,
+        "rows": 1814,
+        "matches": 907,
         "seasons": [
           2024,
           2025,
           2026
         ],
         "from": "2025-05-03T16:30:00+00:00",
-        "to": "2026-10-17T14:00:00+00:00"
+        "to": "2026-10-25T17:00:00+00:00"
       },
       "validation": {
-        "rows": 378,
-        "matches": 189,
+        "rows": 392,
+        "matches": 196,
         "seasons": [
           2026
         ],
-        "from": "2026-10-17T14:15:00+00:00",
-        "to": "2026-11-07T15:15:00+00:00"
+        "from": "2026-10-25T17:30:00+00:00",
+        "to": "2026-11-22T19:45:00+00:00"
       },
       "test": {
-        "rows": 358,
-        "matches": 179,
+        "rows": 392,
+        "matches": 196,
         "seasons": [
           2026
         ],
-        "from": "2026-11-07T17:00:00+00:00",
-        "to": "2026-12-03T20:00:00+00:00"
+        "from": "2026-11-22T20:00:00+00:00",
+        "to": "2026-12-14T20:00:00+00:00"
       }
     },
     "validation": {
-      "n": 378,
-      "mae": 3.8514410804454267,
-      "rmse": 4.931233103224105
+      "n": 392,
+      "mae": 3.8131478956578975,
+      "rmse": 4.927325715499136
     },
     "test": {
-      "n": 358,
-      "mae": 3.8451580859408305,
-      "rmse": 4.955803391687787
+      "n": 392,
+      "mae": 3.967837809159187,
+      "rmse": 5.133589404708519
     },
     "baseline": {
-      "n": 358,
-      "mae": 4.425912076750066,
-      "rmse": 5.635065285709783
+      "n": 392,
+      "mae": 4.579581197846319,
+      "rmse": 5.924008717117535
     },
-    "selection": "ConfiguraciÃ³n fija; el test no se usa para seleccionar hiperparÃ¡metros.",
+    "selection": "Configuración fija; el test no se usa para seleccionar hiperparámetros.",
     "history_selection": "all",
     "history_candidates": {
       "all": {
         "validation": {
-          "n": 378,
-          "mae": 3.8514410804454267,
-          "rmse": 4.931233103224105
+          "n": 392,
+          "mae": 3.8131478956578975,
+          "rmse": 4.927325715499136
         },
-        "training_rows": 1624,
+        "training_rows": 1814,
         "split": {
           "mode": "kickoff_blocks",
           "train": {
-            "rows": 1624,
-            "matches": 812,
+            "rows": 1814,
+            "matches": 907,
             "seasons": [
               2024,
               2025,
               2026
             ],
             "from": "2025-05-03T16:30:00+00:00",
-            "to": "2026-10-17T14:00:00+00:00"
+            "to": "2026-10-25T17:00:00+00:00"
           },
           "validation": {
-            "rows": 378,
-            "matches": 189,
+            "rows": 392,
+            "matches": 196,
             "seasons": [
               2026
             ],
-            "from": "2026-10-17T14:15:00+00:00",
-            "to": "2026-11-07T15:15:00+00:00"
+            "from": "2026-10-25T17:30:00+00:00",
+            "to": "2026-11-22T19:45:00+00:00"
           },
           "test": {
-            "rows": 358,
-            "matches": 179,
+            "rows": 392,
+            "matches": 196,
             "seasons": [
               2026
             ],
-            "from": "2026-11-07T17:00:00+00:00",
-            "to": "2026-12-03T20:00:00+00:00"
+            "from": "2026-11-22T20:00:00+00:00",
+            "to": "2026-12-14T20:00:00+00:00"
           }
         }
       }
     },
-    "history_selection_rule": "Menor MAE de validaciÃ³n entre todo el historial y Ãºltimas diez/cinco temporadas disponibles; sin consultar el test.",
-    "evaluation_scope": "Cinco ligas y Segunda disponibles, modelo conjunto; mÃ©tricas globales.",
-    "production_refit_rows": 2360,
+    "history_selection_rule": "Menor MAE de validación entre todo el historial y últimas diez/cinco temporadas disponibles; sin consultar el test.",
+    "evaluation_scope": "Cinco ligas y Segunda disponibles, modelo conjunto; métricas globales.",
+    "production_refit_rows": 2598,
     "recent_form_baseline": {
-      "n": 358,
-      "mae": 4.417504655493483,
-      "rmse": 5.633459131259522
+      "n": 392,
+      "mae": 4.376020408163265,
+      "rmse": 5.6584333389061
     },
     "beats_recent_form_mae": true
   },
@@ -1001,13 +1001,13 @@
       ]
     },
     "selection": "logistic",
-    "selection_rule": "Menor Brier de validaciÃ³n; test reservado.",
-    "evaluation_scope": "Tiros de todas las competiciones disponibles; mÃ©tricas globales.",
-    "production_refit_rows": 46948,
-    "coordinate_warning": "Distancia aproximada a la porterÃ­a mÃ¡s cercana en un campo de 105Ã—68 m. No se ha confirmado la direcciÃ³n de ataque ni el tamaÃ±o real del campo; los tiros desde campo propio pueden quedar mal representados. Modelo experimental."
+    "selection_rule": "Menor Brier de validación; test reservado.",
+    "evaluation_scope": "Tiros de todas las competiciones disponibles; métricas globales.",
+    "production_refit_rows": 50466,
+    "coordinate_warning": "Distancia aproximada a la portería más cercana en un campo de 105×68 m. No se ha confirmado la dirección de ataque ni el tamaño real del campo; los tiros desde campo propio pueden quedar mal representados. Modelo experimental."
   },
   "warnings": [
-    "Experimento: las mÃ©tricas son de evaluaciÃ³n global, no garantÃ­as de acierto por club.",
+    "Experimento: las métricas son de evaluación global, no garantías de acierto por club.",
     "Las probabilidades Poisson no tienen calibrador posterior; se publican como experimentales.",
     "Los marcadores simulados usan tasas fijas y no actualizan forma, lesiones ni alineaciones futuras."
   ],

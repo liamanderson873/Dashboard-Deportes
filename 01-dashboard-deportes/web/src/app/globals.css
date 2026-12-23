@@ -1333,7 +1333,7 @@ body {
 .football-pass-chart > h3 { margin:-16px -16px 16px;padding:17px 20px;border-left:5px solid var(--club,var(--accent));border-bottom:1px solid var(--border);background:linear-gradient(100deg,var(--accent-soft),var(--card)); }
 .football-pass-chart svg [role=button]:focus-visible { outline:2px solid var(--accent);outline-offset:3px; }
 .club-scope .club-editorial-stage { background:radial-gradient(ellipse at 92% 10%,color-mix(in srgb,var(--club-secondary,var(--club)) 25%,transparent),transparent 65%),linear-gradient(115deg,color-mix(in srgb,var(--club) 24%,#e6eee3),#f1f5ec); }
-.club-scope .nba-hero { background:linear-gradient(115deg,color-mix(in srgb,var(--club-secondary,var(--club)) 78%,#17191c),#302a30); }
+.club-scope .nba-hero { background:linear-gradient(115deg,color-mix(in srgb,var(--club-secondary,var(--club,#4b392f)) 78%,#17191c),#302a30); }
 @media (min-width:1280px) {
   .club-scope .sport-primary-nav[data-sport] { background:linear-gradient(175deg,var(--club-nav,#086a43),color-mix(in srgb,var(--club-nav,#086a43) 80%,#14221c)); }
 }
@@ -1486,4 +1486,4 @@ body {
   .sport-primary-nav[data-sport="football"] li a:not([aria-current]) { color:#476253; }
   .sport-primary-nav[data-sport="football"] li a:hover { color:#173a2c; }
 }
-.shell:has(> .football-hero) button.bg-accent-soft { color:#145c39; }
+.shell:has(> .football-hero) :is(button,span).bg-accent-soft { color:#145c39; }

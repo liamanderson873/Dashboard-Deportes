@@ -405,7 +405,7 @@ export function PlayerWorkbench({
           {!one || !two ? (
             <p className="p-5 text-muted">{pe.compareHint}</p>
           ) : a === b ? (
-            <p role="status">{pe.samePlayer}</p>
+            <p role="status" className="text-fg">{pe.samePlayer}</p>
           ) : (
             <Comparison
               base={base}
@@ -420,7 +420,7 @@ export function PlayerWorkbench({
       )}
       {tab === "favoritos" && (
         <>
-          <h2 className="display mb-3 text-2xl font-bold">
+          <h2 className="display mb-3 text-2xl font-bold text-fg">
             {pe.favoriteTeams}
           </h2>
           <p className="mb-4 text-sm text-muted">
@@ -453,12 +453,12 @@ export function PlayerWorkbench({
               ))}
             </div>
           </details>
-          <h2 className="display mb-3 text-2xl font-bold">{pe.favorites}</h2>
+          <h2 className="display mb-3 text-2xl font-bold text-fg">{pe.favorites}</h2>
           <p className="mb-3 text-sm text-subtle">
             {pe.savedLocal} Se muestran los jugadores de esta liga.
           </p>
           {state.players.length === 0 ? (
-            <p className="p-4">{pe.noFavorites}</p>
+            <p className="p-4 text-fg">{pe.noFavorites}</p>
           ) : (
             <PlayerTable
               rows={rows.filter((r) => state.players.includes(r.player.id))}

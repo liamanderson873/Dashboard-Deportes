@@ -348,8 +348,10 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                   partidos por equipo.
                 </strong>{" "}
                 Se usan {result.scheduledGames.toLocaleString("es-ES")}{" "}
-                encuentros publicados y se generan treinta emparejamientos
-                hipotéticos dependientes de NBA Cup. No son fixtures oficiales.
+                encuentros publicados
+                {result.syntheticGames.length > 0
+                  ? " y se generan treinta emparejamientos hipotéticos dependientes de NBA Cup. No son partidos oficiales."
+                  : ". Los cruces de NBA Cup ya jugados conservan su resultado. La final no cuenta para la temporada regular ni figura en los datos importados, así que se estima."}{" "}
                 Fuerza fija al {nbaDate(result.cutoff)}; descanso de los
                 encuentros sin fecha: un día. Los márgenes auxiliares y
                 desempates por puntos son aproximaciones del modelo, no
@@ -575,7 +577,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                 selected={Number(team)}
                 conference={conference}
               />
-              <details className="mt-5 rounded-panel border border-border bg-card p-4">
+              {result.syntheticGames.length > 0 && <details className="mt-5 rounded-panel border border-border bg-card p-4">
                 <summary className="min-h-11 font-semibold">
                   Ver los treinta emparejamientos hipotéticos del ejemplo
                 </summary>
@@ -590,7 +592,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                     </li>
                   ))}
                 </ul>
-              </details>
+              </details>}
             </>
           )}
         </>

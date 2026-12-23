@@ -37,7 +37,7 @@ export function LineupPitch({
     <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="display text-2xl font-bold">{pe.formation}</h2>
+          <h2 className="display text-2xl font-bold text-fg">{pe.formation}</h2>
           <span className="mono rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent">
             {filled}/11
           </span>

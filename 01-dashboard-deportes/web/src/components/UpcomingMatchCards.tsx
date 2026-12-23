@@ -85,7 +85,7 @@ export function MatchCards({
           </span>
         </Link>
       )}
-      <h2 className="display mb-4 text-2xl font-bold">
+      <h2 className="display mb-4 text-2xl font-bold text-fg">
         Calendario y resultados
       </h2>
       <div

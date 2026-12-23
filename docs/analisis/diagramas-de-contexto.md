@@ -14,13 +14,13 @@ El visitante no necesita una cuenta ni una clave de las API deportivas. La naveg
 
 ## 2. Contenedores y responsabilidades
 
-Aquí se abre la caja de Marcador. Vercel aloja la aplicación Next.js, que tiene interfaz y código de servidor; Neon aloja PostgreSQL de la demo.
+Aquí se abre la caja de Marcador. Vercel aloja la aplicación Next.js, que tiene interfaz y código de servidor, junto con una copia PGlite de la temporada en modo de lectura.
 
 ![Contenedores y responsabilidades](diagramas/contenedores.svg)
 
 [Editar fuente PlantUML](diagramas/contenedores.puml)
 
-La instalación local usa PostgreSQL local en lugar de Neon. La sincronización de datos y el despliegue del código son procesos distintos: hacer un commit no importa nuevos partidos ni vuelve a entrenar modelos. Los artefactos `joblib` completos permanecen locales; la exportación de xG propia contiene parámetros de la regresión logística, no los datos de entrenamiento.
+La instalación local consulta PostgreSQL. La demo se publica desde ese entorno, con la web y los datos a la vez. Hacer un commit no publica la demo, no importa nuevos partidos ni vuelve a entrenar modelos. Los artefactos `joblib` completos permanecen locales; la exportación de xG propia contiene parámetros de la regresión logística, no los datos de entrenamiento.
 
 La simulación de fútbol se calcula en Python y la web lee su informe. La NBA admite recalcular escenarios mediante su API Next.js. Esta diferencia impide presentar un único endpoint de simulación que no existe.
 
