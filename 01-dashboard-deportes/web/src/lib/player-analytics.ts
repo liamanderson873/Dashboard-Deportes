@@ -31,7 +31,13 @@ export type Player = { id: number; name: string; position: string | null; birth:
 export type PlayerTeam = { id: number; name: string; localId: number | null };
 export type Appearance = { matchId: number; playerId: number; teamId: number; date: string; minutes: number | null; metrics: Partial<Record<Metric, number | null>> };
 export type PlayerMatch = { id: number; homeId: number; awayId: number; home: string; away: string; date: string; status: string; homeGoals: number | null; awayGoals: number | null; imported: string | null };
-export type PlayerData = { ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };
+// Flat triples per metric preserve missing values, minutes and match coverage.
+type Summary = [minutes: number, matches: number, teams: number[], values: (number | null)[]];
+export type PlayerData = {
+  coverage?: { finished: number; covered: number };
+  summaries?: Partial<Record<"season" | "five", Record<string, Summary>>>;
+  peers?: Record<"season" | "five", ReturnType<typeof similarPlayers>>;
+  ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };
 export type Aggregate = { player: Player; minutes: number; matches: number; teamIds: number[]; totals: Record<Metric, number | null>; coveredMinutes: Record<Metric, number>; coveredMatches: Record<Metric, number> };
 export const metricKeys = Object.keys(METRICS) as Metric[];
 export function numberOrNull(v: unknown): number | null {
@@ -48,9 +54,16 @@ export function normalizeMetrics(raw: Record<string, unknown>): Appearance["metr
   return metrics;
 }
 export function aggregatePlayers(players: Player[], appearances: Appearance[], window: "season" | "five" = "season", teamId?: number): Aggregate[] {
+  const byPlayer = new Map<number, Appearance[]>();
+  for (const a of appearances) {
+    if ((teamId && a.teamId !== teamId) || !a.minutes || a.minutes < 0) continue;
+    const group = byPlayer.get(a.playerId);
+    if (group) group.push(a);
+    else byPlayer.set(a.playerId, [a]);
+  }
   return players.map(player => {
     const seen = new Set<number>();
-    let rows = appearances.filter(a => a.playerId === player.id && (!teamId || a.teamId === teamId) && a.minutes !== null && a.minutes > 0)
+    let rows = (byPlayer.get(player.id) ?? [])
       .sort((a,b) => b.date.localeCompare(a.date) || b.matchId-a.matchId)
       .filter(a => { if (seen.has(a.matchId)) return false; seen.add(a.matchId); return true; });
     if (window === "five") rows = rows.slice(0,5);
@@ -106,4 +119,31 @@ export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinute
     const distance=Math.sqrt(metrics.reduce((s,k)=>s+((metricValue(target,k,true)!-metricValue(row,k,true)!)/deviation.get(k)!)**2,0)/metrics.length);
     return [{row,score:100/(1+distance),metrics}];
   }).sort((a,b)=>b.score-a.score || a.row.player.id-b.row.player.id).slice(0,5);
+}
+
+export function coverageOf(data: PlayerData) {
+  return data.coverage ?? {
+    finished: data.matches.filter(m => m.status === "finished").length,
+    covered: new Set(data.appearances.map(a => a.matchId)).size,
+  };
+}
+
+export function playerRows(data: PlayerData, period: "season" | "five" = "season", team?: number): Aggregate[] {
+  const packed = data.summaries?.[period];
+  if (!packed) return aggregatePlayers(data.players, data.appearances, period, team);
+  return data.players.map(player => {
+    const overall = packed[player.id];
+    const summary = team ? packed[player.id + "/" + team] ??
+      (overall?.[2].length === 1 && overall[2][0] === team ? overall : undefined) : overall;
+    const [minutes, matches, teamIds, values] = summary ?? [0, 0, [], []];
+    const totals = {} as Aggregate["totals"];
+    const coveredMinutes = {} as Aggregate["coveredMinutes"];
+    const coveredMatches = {} as Aggregate["coveredMatches"];
+    metricKeys.forEach((key, i) => {
+      totals[key] = values[i*3] ?? null;
+      coveredMinutes[key] = values[i*3+1] ?? 0;
+      coveredMatches[key] = values[i*3+2] ?? 0;
+    });
+    return { player, minutes, matches, teamIds, totals, coveredMinutes, coveredMatches };
+  });
 }

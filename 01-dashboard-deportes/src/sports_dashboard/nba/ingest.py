@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sports_dashboard.config import load_database_url
 from sports_dashboard.db import get_engine
 
-from .source import load_frame
+from .source import active_season, load_frame
 
 SQL_PATH = Path(__file__).resolve().parents[3] / "sql" / "nba.sql"
 EAST = {
@@ -268,18 +268,20 @@ def write_rows(connection, table, rows):
         connection.execute(statement, rows[offset : offset + 1000])
 
 
+CURRENT_DATASETS = [
+    "team_game_logs",
+    "schedules",
+    "player_season_stats",
+    "team_season_stats",
+    "player_game_logs",
+    "shots",
+    "rosters",
+]
+
+
 def ingest_season(engine, season, refresh=False):
-    datasets = [
-        "team_game_logs",
-        "schedules",
-        "player_season_stats",
-        "team_season_stats",
-        "player_game_logs",
-        "shots",
-        "rosters",
-    ]
     frames, provenance = {}, {}
-    for name in datasets:
+    for name in CURRENT_DATASETS:
         frames[name], provenance[name] = load_frame(name, season, refresh)
         print(
             f"{season}-{str(season + 1)[-2:]} {name}: {len(frames[name])} rows",
@@ -471,8 +473,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Import attributed NBA Stats archive snapshots"
     )
-    parser.add_argument("--season", type=int, default=datetime.now(UTC).year)
+    parser.add_argument("--season", type=int, default=active_season())
     parser.add_argument("--history", type=int, default=0, choices=range(11))
+    parser.add_argument("--shot-history", type=int, default=3, choices=range(11))
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument(
         "--display-stats-only",
@@ -493,6 +496,8 @@ def main(argv=None):
     # Training history only needs immutable cached files; do not populate historical UI with incomplete datasets.
     for year in range(args.season - args.history, args.season):
         for dataset in ["team_game_logs", "shots"]:
+            if dataset == "shots" and year < args.season - args.shot_history:
+                continue
             frame, _ = load_frame(dataset, year, args.refresh)
             print(f"history {year} {dataset}: {len(frame)}", flush=True)
     engine.dispose()

@@ -125,7 +125,7 @@ export default async function TeamPage({ params }: Props) {
   const playerData =
     providerTeamId === null
       ? null
-      : await getPlayerData(sql, code, route.season);
+      : await getPlayerData(sql, code, route.season, { team: providerTeamId });
   const s = es.team.stats;
 
   const evo = es.team.evolution;
@@ -269,7 +269,7 @@ export default async function TeamPage({ params }: Props) {
       {providerTeamId !== null && playerData && (
         <PanelSection title="Rendimiento individual">
           <TeamPlayerStats
-            data={playerData}
+            data={{...playerData, matches: []}}
             teamId={providerTeamId}
             base={`/${context.competition.slug}/${context.season}`}
           />

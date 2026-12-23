@@ -22,6 +22,7 @@ from sports_dashboard.bsd import (
     BsdAccessError,
     BsdClient,
     BsdError,
+    BsdUnavailableError,
     import_details,
     valid_id,
 )
@@ -227,7 +228,10 @@ def collect_history(engine, client, codes, *, all_seasons=True, years=None, deta
 
 
 def collect_details(engine, client, codes, *, years=None, limit=500, refresh=False, workers=4):
-    """Finite recent-first batch. Empty responses are recorded, not retried forever."""
+    """Finite recent-first batch. Empty responses are recorded, not retried forever.
+
+    A provider outage is not an answer: it is left unrecorded for the next run.
+    """
     with engine.connect() as c:
         current_year = c.execute(text("SELECT max(season) FROM bsd_matches WHERE competition=ANY(:codes)"), {"codes": codes}).scalar() or datetime.now(UTC).year
         pending = c.execute(text("""WITH eligible AS (SELECT m.*,
@@ -249,6 +253,8 @@ def collect_details(engine, client, codes, *, years=None, limit=500, refresh=Fal
                            "away_team_id": row["away_team_id"]}, row["competition"], row["season"])
         except BsdAccessError:
             raise
+        except BsdUnavailableError:
+            return "failed"
         except BsdError:
             outcome = "partial-or-empty"
         with engine.begin() as c:
@@ -257,21 +263,23 @@ def collect_details(engine, client, codes, *, years=None, limit=500, refresh=Fal
                 {"id": row["id"], "outcome": outcome})
         return outcome
 
-    completed = partial = 0
+    completed = partial = failed = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(one, row): row["id"] for row in pending}
         try:
             for f in as_completed(futures):
                 outcome = f.result()
                 completed += outcome == "complete"
-                partial += outcome != "complete"
-                if (completed + partial) % 25 == 0 or completed + partial == len(pending):
-                    print(f"Detalles: {completed} completos, {partial} parciales/vacíos; {client.used} peticiones", flush=True)
+                partial += outcome == "partial-or-empty"
+                failed += outcome == "failed"
+                done = completed + partial + failed
+                if done % 25 == 0 or done == len(pending):
+                    print(f"Detalles: {completed} completos, {partial} parciales/vacíos, {failed} sin respuesta (se reintentarán); {client.used} peticiones", flush=True)
         except Exception:
             for f in futures:
                 f.cancel()
             raise
-    return {"complete": completed, "partial": partial, "selected": len(pending)}
+    return {"complete": completed, "partial": partial, "failed": failed, "selected": len(pending)}
 
 
 def main(argv=None):

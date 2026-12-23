@@ -2,7 +2,30 @@
 
 import Link from "next/link";
 import type { FootballActivity } from "@/lib/football-events";
-import { FootballPlayerActivity } from "./FootballPlayerActivity";
+import dynamic from "next/dynamic";
+import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
+const Activity = dynamic(() => import("./FootballPlayerActivity").then(m => m.FootballPlayerActivity), {
+  loading: () => <p role="status">Cargando tiros y pases…</p>,
+});
+
+function DeferredActivity(props: ComponentProps<typeof Activity>) {
+  const section = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = section.current;
+    if (!node || visible || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) setVisible(true);
+    }, { rootMargin: "450px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+  return <div id="ficha-actividad" ref={section}>
+    {visible ? <Activity {...props} /> :
+      <button className="studio-action mb-6" onClick={() => setVisible(true)}>Ver tiros y pases</button>}
+  </div>;
+}
 import { ProfileNav } from "./ProfileNav";
 import { useMemo, useState } from "react";
 import {
@@ -112,6 +135,8 @@ export function PlayerProfile({
   today: string;
   activity?: FootballActivity[];
 }) {
+  const [recentMetric,setRecentMetric] = useState<Metric>("shots");
+  const [highlight,setHighlight] = useState<number>();
   const [period, setPeriod] = useState<"season" | "five">("season"),
     [mode, setMode] = useState<MetricMode>("total");
   const rows = useMemo(
@@ -123,7 +148,7 @@ export function PlayerProfile({
   const log = data.appearances
     .filter((a) => a.playerId === id && a.minutes !== null && a.minutes > 0)
     .sort((a, b) => b.date.localeCompare(a.date));
-  const similar = similarPlayers(row, rows, period === "five" ? 90 : 180);
+  const similar = data.peers?.[period] ?? similarPlayers(row, rows, period === "five" ? 90 : 180);
   const points = [...log].reverse().reduce<{ x: number; y: number }[]>(
     (acc, r) => [
       ...acc,
@@ -137,6 +162,10 @@ export function PlayerProfile({
     ],
     [],
   );
+  const recent = log.slice(0,8).reverse();
+  const values = recent.map(entry=>entry.metrics[recentMetric]).filter(v=>v!=null);
+  const ceiling = Math.max(1,...values);
+  const mean = values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
   const total = points.at(-1)?.y ?? 0;
   const allGcaKnown = log.every(
     (a) => a.metrics.goals != null && a.metrics.assists != null,
@@ -176,7 +205,7 @@ export function PlayerProfile({
         ]}
       />
       <Coverage data={data} />
-      <div className="mb-5 flex flex-wrap gap-3">
+      <div className="player-measures mb-5 flex flex-wrap gap-3">
         <Field label={pe.period}>
           <select
             className={control}
@@ -225,6 +254,38 @@ export function PlayerProfile({
             </div>
           ))}
         </div>
+        {recent.length>0 && <div className="studio-grid recent-grid">
+          <div className="studio-card">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="display text-2xl">Forma reciente</h2>
+              <select aria-label="Métrica de forma reciente" value={recentMetric} onChange={e=>setRecentMetric(e.target.value as Metric)}>
+                {(["shots","goals","assists","passes","xg"] as const).map(k=><option key={k} value={k}>{pe.metrics[k]}</option>)}
+              </select>
+            </div>
+            <p className="mt-2 text-sm text-muted">Por partido · últimas {recent.length} apariciones</p>
+            <div className="studio-bars">
+              {recent.map(entry=>{
+                const v=entry.metrics[recentMetric];
+                const day=entry.date.slice(5,10).split("-").reverse().join("/");
+                return <button key={entry.matchId} aria-pressed={entry.matchId===(highlight??recent.at(-1)?.matchId)} onClick={()=>setHighlight(entry.matchId)}>
+                  <b>{v==null?"—":fmt(v,2)}</b><i style={{height:80*(v??0)/ceiling+"%"}}/><small>{day}</small>
+                </button>
+              })}
+              {mean!=null && <span style={{bottom:80*mean/ceiling+"%"}}/>}
+            </div>
+            <div className="flex flex-wrap justify-between gap-2 text-sm"><Link className="entity-link" href={base+"/partido/"+(highlight??recent.at(-1)?.matchId)}>Ver partido seleccionado</Link>
+              <span>┄ Media {mean==null?"—":fmt(mean,2)}</span></div>
+          </div>
+          <div className="studio-card"><h2 className="display text-2xl">Últimos rivales</h2>
+            {log.slice(0,5).map(entry=>{
+              const game=data.matches.find(g=>g.id===entry.matchId);
+              return <Link key={entry.matchId} className="studio-match" href={base+"/partido/"+entry.matchId}>
+                <span>{game?(game.homeId===entry.teamId?game.away:game.home):entry.date.slice(0,10)}</span>
+                <small>{entry.minutes} min</small><b>{entry.metrics.goals??"—"} G</b>
+              </Link>
+            })}
+          </div>
+        </div>}
         {[...new Set(playerMetrics.map(m=>m.category))].map(category=>(
           <details className="mt-3 rounded-panel border border-border bg-card p-4" key={category}>
             <summary className="min-h-11 cursor-pointer font-semibold text-accent">{category}</summary>
@@ -254,7 +315,7 @@ export function PlayerProfile({
           </p>
         </section>
       )}
-      <FootballPlayerActivity
+      <DeferredActivity
         activity={activity}
         name={row.player.name}
         base={base}

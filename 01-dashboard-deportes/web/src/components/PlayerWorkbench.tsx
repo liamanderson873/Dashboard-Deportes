@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  aggregatePlayers,
+  playerRows,
   ageAt,
   metricKeys,
   metricValue,
@@ -73,9 +73,8 @@ export function PlayerWorkbench({
   const min = Math.max(0, Number(minimum) || 0);
   const rows = useMemo(
     () =>
-      aggregatePlayers(
-        data.players,
-        data.appearances,
+      playerRows(
+        data,
         period,
         Number(team) || undefined,
       ),

@@ -5,7 +5,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { clubPhotoOptions, type ClubPhotoMode } from "@/lib/club-photos";
 import { FootballTeamLogo } from "./TeamCrest";
 
-export type ClubHeroIdentity = { id: number; name: string };
+export type ClubHeroIdentity = { id: number; name: string; playerId?: number };
 
 /** One photo at a time: an editorial composition, with no automatic carousel. */
 export function ClubHero({ club, season, title, subtitle, seasonControl }: {
@@ -16,7 +16,7 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
   seasonControl: ReactNode;
 }) {
   const [mode, setMode] = useState<ClubPhotoMode>("season");
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedId, setSelectedId] = useState(club.playerId === 1575 && club.id === 5335 ? "racing-pablo-2026" : "");
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const options = clubPhotoOptions(club.id, season, mode);
   const hasEditorialPhotos = clubPhotoOptions(club.id, season, "season").length > 0 || clubPhotoOptions(club.id, season, "iconic").length > 0;
@@ -31,26 +31,7 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
     "--photo-mobile-position": photo.mobilePosition ?? photo.position,
   } as CSSProperties : undefined;
 
-  return (
-    <header id="contenido" className="club-editorial scroll-mt-28" aria-label={`Ficha de ${title}`}>
-      <div className={`club-editorial-stage${available ? " has-photo" : ""}`} style={photoStyle} data-framing={available ? photo.framing : undefined}>
-        {available && (
-          <div className="club-editorial-photo" aria-hidden="true">
-            <Image key={photo.id} src={photo.src} alt="" fill
-              sizes="(max-width: 639px) 100vw, (max-width: 1279px) 80vw, 900px"
-              preload quality={90} onError={() => setFailedSrc(photo.src)} />
-          </div>
-        )}
-        <div className="club-editorial-copy">
-          <FootballTeamLogo id={club.id} name={club.name} size={72} />
-          <div className="min-w-0">
-            <span className="club-editorial-kicker">{title === club.name ? "Ficha de equipo" : club.name}</span>
-            <h1 className="display club-title-plate"><span>{title}</span></h1>
-            <p className="club-subtitle-plate">{subtitle}</p>
-            {available && <span className="club-photo-badge">{mode === "iconic" ? "Momento icónico" : `Temporada ${season}-${String(season + 1).slice(-2)}`}</span>}
-          </div>
-        </div>
-      </div>
+  const tools = (
       <div className="club-editorial-tools">
         <div className="club-photo-preference">
           {hasEditorialPhotos && <div className="club-photo-switch" role="group" aria-label="Fotografía de fondo">
@@ -79,6 +60,28 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
             : "Todavía no hay una fotografía icónica seleccionada para este club."}</p>}
         </div>
       </div>
+  );
+  return (
+    <header id="contenido" className="club-editorial scroll-mt-28" aria-label={`Ficha de ${title}`}>
+      <div className={`club-editorial-stage${available ? " has-photo" : ""}`} style={photoStyle} data-framing={available ? photo.framing : undefined}>
+        {available && (
+          <div className="club-editorial-photo" aria-hidden="true">
+            <Image key={photo.id} src={photo.src} alt="" fill
+              sizes="(max-width: 639px) 100vw, (max-width: 1279px) 80vw, 900px"
+              preload quality={90} onError={() => setFailedSrc(photo.src)} />
+          </div>
+        )}
+        <div className="club-editorial-copy">
+          <FootballTeamLogo id={club.id} name={club.name} size={72} />
+          <div className="min-w-0">
+            <span className="club-editorial-kicker">{title === club.name ? "Ficha de equipo" : club.name}</span>
+            <h1 className="display club-title-plate"><span>{title}</span></h1>
+            <p className="club-subtitle-plate">{subtitle}</p>
+            {available && <span className="club-photo-badge">{mode === "iconic" ? "Momento icónico" : `Temporada ${season}-${String(season + 1).slice(-2)}`}</span>}
+          </div>
+        </div>
+      </div>
+      {club.playerId ? <details><summary>Temporada {season}–{String(season+1).slice(-2)} · Foto y créditos</summary>{tools}</details> : tools}
     </header>
   );
 }

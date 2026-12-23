@@ -35,6 +35,10 @@ class BsdAccessError(BsdError):
     """Credentials or request quota prevent continuing the batch."""
 
 
+class BsdUnavailableError(BsdError):
+    """The provider did not answer; says nothing about whether the data exists."""
+
+
 class BsdClient:
     def __init__(self, key: str, budget: int = 7000, session=None, sleep=time.sleep):
         if not key:
@@ -59,7 +63,7 @@ class BsdClient:
                 response = self.session.get(url, params=params, headers={"Authorization": "Token " + self.key}, timeout=30, allow_redirects=False)
             except requests.RequestException:
                 if attempt == 2:
-                    raise BsdError("Bzzoiro no responde tras tres intentos.") from None
+                    raise BsdUnavailableError("Bzzoiro no responde tras tres intentos.") from None
                 self.sleep(2 ** attempt)
                 continue
             if response.status_code in (401, 403):
@@ -77,7 +81,9 @@ class BsdClient:
                     raise BsdAccessError("Cuota/límite del proveedor alcanzado (429); importación parcial conservada.")
                 self.sleep(max(1, delay))
                 continue
-            if response.status_code >= 500 and attempt < 2:
+            if response.status_code >= 500:
+                if attempt == 2:
+                    raise BsdUnavailableError(f"Respuesta HTTP {response.status_code} de {parsed.path}.")
                 self.sleep(2 ** attempt)
                 continue
             if response.status_code != 200:

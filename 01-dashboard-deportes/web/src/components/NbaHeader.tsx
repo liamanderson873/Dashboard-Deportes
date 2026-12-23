@@ -126,7 +126,7 @@ export function NbaHeader({
   );
 }
 export function NbaCoverage({ data }: { data: NbaData }) {
-  const finished = data.games.filter((g) => g.status === "finished").length;
+  const finished = data.finishedCount ?? data.games.filter((g) => g.status === "finished").length;
   const source = data.sources.find((s) => s.dataset === "schedules");
   return (
     <details className="mb-6 rounded-panel border border-border bg-card px-4 py-3 text-sm text-muted">

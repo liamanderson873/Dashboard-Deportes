@@ -30,7 +30,7 @@ LaLiga, Segunda División, Premier League, Serie A, Bundesliga y Ligue 1. La tem
 
 La tabla, el podio y el gráfico de un ranking usan los mismos filtros. Hay 50 métricas de jugadores y 49 de equipos organizadas por categorías. Los conteos admiten totales, por partido y, para jugadores, por 90 minutos; los porcentajes conservan denominadores ponderados. La cobertura se indica por métrica: los nulos no se convierten en cero, aunque el proveedor puede devolver ceros por defecto.
 
-El archivo recopilado, verificado el 4 de diciembre de 2026, contiene **288 combinaciones competición/temporada y 101.199 registros de partidos**, incluidos encuentros programados y fases adicionales. Abarca fechas desde 1965–66 según competición; Segunda, desde 2008–09. El detalle es parcial: **1.793 encuentros con actuaciones y 48.066 tiros**, concentrados en 2023–2026. Estas cifras describen la recopilación local; la demo ofrece las temporadas sincronizadas con Neon. Los datos crudos no se publican como un conjunto descargable en el repositorio. [Historial y cobertura](01-dashboard-deportes/docs/football/datos-historicos.md).
+El archivo recopilado, verificado el 4 de diciembre de 2026, contiene **288 combinaciones competición/temporada y 101.199 registros de partidos**, incluidos encuentros programados y fases adicionales. Abarca fechas desde 1965–66 según competición; Segunda, desde 2008–09. El detalle es parcial: **1.793 encuentros con actuaciones y 48.066 tiros**, concentrados en 2023–2026. Estas cifras describen la recopilación local; la demo incluye una copia de lectura de la temporada 2026–27. Los datos crudos no se publican como un conjunto descargable en el repositorio. [Historial y cobertura](01-dashboard-deportes/docs/football/datos-historicos.md).
 
 Las clasificaciones distinguen las zonas verificadas de **Champions, Europa League, Conference, descenso, ascenso directo y playoff**, según liga y temporada. Las plazas europeas son orientativas mientras dependen de copas y plazas adicionales; las bandas actuales no se trasladan automáticamente al archivo histórico.
 
@@ -99,14 +99,14 @@ Incluye **10 diagramas PlantUML**, **12 casos de uso detallados** y **cuatro maq
 1. **Python importa y valida** equipos, partidos, jugadores y tiros. Las cargas se pueden repetir sin duplicar registros; pandas transforma las tablas y SQLAlchemy gestiona la persistencia.
 2. **Los modelos se entrenan fuera de la web.** Sus metadatos y predicciones se guardan en PostgreSQL. Para los tiros de fútbol, la web aplica los parámetros exportados del modelo ajustado y reproduce su cálculo de probabilidad; el navegador no entrena modelos ni necesita claves de las API deportivas.
 3. **Next.js reúne la web y su lógica de servidor.** El servidor consulta PostgreSQL, monta páginas y expone las rutas que necesita el simulador; React gestiona filtros, selecciones y gráficos interactivos en el navegador.
-4. **GitHub y Vercel publican el código.** Subir a la rama conectada activa un despliegue. Los datos se actualizan por otra vía: los actualizadores locales pueden sincronizar la ingesta validada con Neon. Un cambio de código no importa estadísticas nuevas por sí solo.
+4. **La demo se publica desde el entorno local.** Vercel recibe la web y una copia privada de la temporada en PGlite. GitHub ejecuta las pruebas y conserva el código. [Publicación y actualización](01-dashboard-deportes/docs/demo-sin-neon.md).
 
 | Parte | Stack utilizado |
 |---|---|
 | Ingesta y cálculo | Python, pandas, requests, SQLAlchemy y cliente `nba_api` |
 | Aprendizaje automático | scikit-learn, NumPy y joblib |
 | Aplicación web | Next.js 16, React 19, TypeScript, Tailwind CSS 4 y UI SDK |
-| Datos y alojamiento | PostgreSQL, Docker para desarrollo local, Neon y Vercel |
+| Datos y alojamiento | PostgreSQL, Docker para desarrollo local, PGlite y Vercel |
 | Calidad | pytest, Ruff, Vitest, Testing Library, ESLint, Playwright y GitHub Actions |
 
 ## Modelos y simulaciones
@@ -181,7 +181,7 @@ Las claves y las conexiones se configuran mediante variables de entorno y perman
 
 ## Estado y límites
 
-- **Sin directo garantizado:** la fecha de la última ingesta determina la actualidad de los datos. El código publicado y la sincronización de Neon son procesos distintos.
+- **Sin directo garantizado:** la fecha de la última ingesta determina la actualidad de los datos. Cada publicación incluye los datos disponibles al generar la copia.
 - **Cobertura parcial:** estadísticas, coordenadas de tiros y pases varían por proveedor y encuentro. Un contador de pases no equivale a disponer de las coordenadas de cada pase; la reconstrucción de jugadas no es vídeo real.
 - **Modelos probabilísticos:** el laboratorio y la NBA Cup incluyen aproximaciones documentadas; los partidos hipotéticos no se incorporan al calendario real. El modelo de tiros no utiliza tracking defensivo.
 - **Fotografías:** la selección y la disponibilidad por temporada se documentan en el catálogo. Las fuentes y licencias pertenecen a cada imagen; el crédito no implica autorización de reutilización.
@@ -224,6 +224,6 @@ docs/
 | [Presentación del proyecto](docs/presentacion-marcador.md) | Caso de estudio, descripción para CV, vídeo y recorrido de entrevista. |
 | [Revisión de interfaz](docs/qa/2026-12-04-modelos.md) | Rutas y estados probados, accesibilidad automática y límites de la revisión. |
 | [Diseño](docs/diseno/sistema-visual.md) · [Fotografías](01-dashboard-deportes/docs/fotografia-clubes.md) | Identidad visual, selección y procedencia de las imágenes. |
-| [Despliegue](docs/despliegue-demo.md) · [CI](.github/workflows/ci.yml) | Vercel, Neon y comprobaciones automáticas. |
+| [Despliegue](01-dashboard-deportes/docs/demo-sin-neon.md) · [CI](.github/workflows/ci.yml) | Vercel, copia privada y comprobaciones automáticas. |
 
 GitHub Actions ejecuta lint, tipos, pruebas y compilación; las pruebas de integración utilizan una base separada. Las capturas de esta página corresponden a la interfaz real, no a las maquetas de diseño.

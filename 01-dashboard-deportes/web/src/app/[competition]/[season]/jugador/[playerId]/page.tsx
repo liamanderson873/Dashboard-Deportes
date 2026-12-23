@@ -1,6 +1,7 @@
+import { forProfile } from "@/lib/player-payload";
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
-import { PlayerProfile } from "@/components/PlayerWorkbench";
+import { PlayerProfile } from "@/components/PlayerProfile";
 import { clubProfileVars } from "@/lib/club-colors";
 import { getSql } from "@/lib/db";
 import { loadLeagueContext } from "@/lib/league-context";
@@ -38,17 +39,17 @@ export default async function PlayerPage({
   );
   const theme = clubProfileVars("football", { id: team?.localId, name: team?.name });
   return (
-    <div className="club-scope" style={theme}>
+    <div className="club-scope player-studio" style={theme}>
       <LeagueHeader
         context={context}
         section="jugadores"
         title={player.name}
-        club={team?.localId ? { id: team.localId, name: team.name } : undefined}
+        club={team?.localId ? { id: team.localId, name: team.name, playerId: player.id } : undefined}
         subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season + 1).slice(-2)}`}
       />
       <PlayerProfile
         activity={activity}
-        data={data}
+        data={forProfile(data, player.id)}
         id={player.id}
         base={base}
         today={new Date().toISOString().slice(0, 10)}

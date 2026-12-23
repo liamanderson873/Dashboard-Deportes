@@ -4,7 +4,7 @@ export function navigationDestinations(
   base: string,
   nba: boolean,
 ): Destination[] {
-  return nba
+  const destinations = nba
     ? [
         [
           "Clasificación y equipos",
@@ -79,6 +79,7 @@ export function navigationDestinations(
         description,
         href: base + path,
       }));
+  return [...destinations, { label: "Estado de los datos", description: "Fechas, cobertura y modelos de ambas competiciones", href: "/estado" }];
 }
 
 export function navigationContext(pathname: string, nba: boolean) {

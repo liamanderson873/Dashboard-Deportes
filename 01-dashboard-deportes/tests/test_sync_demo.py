@@ -254,3 +254,8 @@ def test_football_result_refresh_cannot_overwrite_a_newer_public_calendar(pair):
         run(pair, sport="football")
     with psycopg.connect(pair) as c:
         assert c.execute("SELECT imported_at::date::text FROM sync_target_test.bsd_seasons").fetchone()[0] == '2026-12-09'
+
+def test_quota_message_is_actionable_without_credentials():
+    error = psycopg.OperationalError("Your account or project has exceeded the quota. password=private")
+    message = sync.sync_error(error)
+    assert "cuota" in message and "private" not in message and "local" in message

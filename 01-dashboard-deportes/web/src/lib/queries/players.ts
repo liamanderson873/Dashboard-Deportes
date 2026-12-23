@@ -25,28 +25,36 @@ export async function getPlayerData(
   sql: Sql,
   competition: string,
   season: number,
+  scope: { calendar?: boolean; team?: number; game?: number } = {},
 ): Promise<PlayerData> {
   const [schema] =
     await sql`SELECT to_regclass('public.bsd_player_matches') AS present`;
   if (!schema?.present) return emptyPlayerData();
-  const [teams, players, appearances, matches] = await Promise.all([
+  const restriction = scope.team != null ? sql`AND pm.team_id=${scope.team}`
+    : scope.game != null ? sql`AND pm.match_id=${scope.game}` : sql``;
+  const [teams, players, appearances, matches, counts] = await Promise.all([
     sql`SELECT DISTINCT t.id,t.name,mp.local_team_id FROM bsd_teams t
     LEFT JOIN bsd_team_map mp ON mp.provider_team_id=t.id WHERE t.id IN (
       SELECT team_id FROM bsd_squads WHERE competition=${competition} AND season=${season}
       UNION SELECT home_team_id FROM bsd_matches WHERE competition=${competition} AND season=${season}
       UNION SELECT away_team_id FROM bsd_matches WHERE competition=${competition} AND season=${season}) ORDER BY t.name`,
-    sql`SELECT p.id,p.name,p.position,p.date_of_birth,p.nationality FROM bsd_players p WHERE p.id IN (
+    scope.calendar ? [] : sql`SELECT p.id,p.name,p.position,p.date_of_birth,p.nationality FROM bsd_players p WHERE p.id IN (
     SELECT player_id FROM bsd_squads WHERE competition=${competition} AND season=${season}
     UNION SELECT pm.player_id FROM bsd_player_matches pm JOIN bsd_matches m ON m.id=pm.match_id
     WHERE m.competition=${competition} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))) ORDER BY p.name`,
-    sql`SELECT pm.match_id,pm.player_id,pm.team_id,pm.minutes,pm.metrics,m.utc_date FROM bsd_player_matches pm
+    scope.calendar ? [] : sql`SELECT pm.match_id,pm.player_id,pm.team_id,pm.minutes,pm.metrics,m.utc_date FROM bsd_player_matches pm
     JOIN bsd_matches m ON m.id=pm.match_id WHERE m.competition=${competition} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))
-    AND m.status='finished' AND m.utc_date<=now() ORDER BY m.utc_date DESC,m.id DESC`,
+    AND m.status='finished' AND m.utc_date<=now() ${restriction} ORDER BY m.utc_date DESC,m.id DESC`,
     sql`SELECT m.id,m.home_team_id,m.away_team_id,h.name AS home,a.name AS away,m.utc_date,m.status,m.home_goals,m.away_goals,m.imported_at
     FROM bsd_matches m JOIN bsd_teams h ON h.id=m.home_team_id JOIN bsd_teams a ON a.id=m.away_team_id
     WHERE m.competition=${competition} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase')) ORDER BY m.utc_date DESC,m.id DESC`,
+    scope.calendar ? sql`SELECT count(DISTINCT m.id) AS covered FROM bsd_matches m
+      JOIN bsd_player_matches pm ON pm.match_id=m.id
+      WHERE m.competition=${competition} AND m.season=${season}
+      AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))
+      AND m.status='finished' AND m.utc_date<=now()` : [],
   ]);
-  const squads =
+  const squads = scope.calendar ? [] :
     await sql`SELECT team_id,player_id FROM bsd_squads WHERE competition=${competition} AND season=${season}`;
   const memberships = new Map<number, Set<number>>();
   for (const r of [...squads, ...appearances]) {
@@ -56,12 +64,16 @@ export async function getPlayerData(
   }
   return {
     ready: true,
+    ...(scope.calendar ? { coverage: {
+      covered: Number(counts[0].covered),
+      finished: matches.filter(m => m.status === "finished").length,
+    } } : {}),
     teams: teams.map((r) => ({
       id: Number(r.id),
       name: String(r.name),
       localId: r.local_team_id == null ? null : Number(r.local_team_id),
     })),
-    players: players.map((r) => ({
+    players: players.filter(r => scope.team == null || memberships.get(Number(r.id))?.has(scope.team)).map((r) => ({
       id: Number(r.id),
       name: String(r.name),
       position: r.position == null ? null : String(r.position),

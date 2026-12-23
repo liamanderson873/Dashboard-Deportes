@@ -3,6 +3,7 @@ import { Saira } from "next/font/google";
 import { es } from "@/lib/es";
 import Link from "next/link";
 import "./globals.css";
+import "./studio.css";
 
 // One family for everything; the width axis gives the condensed broadcast look.
 const saira = Saira({
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex max-w-[1200px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>Marcador, proyecto personal. Datos importados, sin directo.</p>
             <nav aria-label="Información del proyecto" className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/estado">Estado de los datos</Link>
               <Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/acerca">Sobre el proyecto</Link>
               <a className="inline-flex min-h-11 items-center font-semibold text-accent" href="https://github.com/liamanderson873/Dashboard-Deportes">Código en GitHub</a>
             </nav>

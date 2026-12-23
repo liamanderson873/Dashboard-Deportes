@@ -12,6 +12,6 @@ export default async function Page({params}:{params:Promise<{competition:string;
   const {competition,season}=await params;
   const route=resolveRoute(competition,season);if(!route)notFound();
   const sql=getSql();
-  const [context,data]=await Promise.all([loadLeagueContext(sql,competition,season),getPlayerData(sql,route.competition.code,route.season)]);
+  const [context,data]=await Promise.all([loadLeagueContext(sql,competition,season),getPlayerData(sql,route.competition.code,route.season,{calendar:true})]);
   return <><LeagueHeader context={context} section="partidos" title="Centro de partidos" subtitle={`${context.competition.name}, temporada ${context.season}-${String(context.season+1).slice(-2)}`}/><Coverage data={data}/><MatchCards data={data} base={`/${context.competition.slug}/${context.season}`} now={new Date().toISOString()}/></>;
 }

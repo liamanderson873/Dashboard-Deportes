@@ -73,6 +73,7 @@ export type NbaData = {
     fetched: string;
     metadata: Record<string, unknown>;
   }[];
+  finishedCount?: number;
   shotCount: number;
   playerGameCount: number;
 };

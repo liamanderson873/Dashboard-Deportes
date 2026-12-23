@@ -74,7 +74,7 @@ export function FootballPlayerActivity({
     total = covered.reduce((a, r) => a + (r.passing.attempted ?? 0), 0),
     complete = covered.reduce((a, r) => a + (r.passing.completed ?? 0), 0);
   return (
-    <section id="ficha-actividad" className="mb-8">
+    <section className="mb-8">
       <div className="mb-4">
         <h2 className="display text-2xl font-bold">Tiros y pases</h2>
         <p className="mt-2 text-sm text-muted">

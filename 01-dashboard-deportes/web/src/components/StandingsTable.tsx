@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { TableToolbar, foldTableName } from "./TableToolbar";
 import Link from "next/link";
 import { es } from "@/lib/es";
@@ -45,7 +45,30 @@ export function StandingsTable({
 }) {
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState("position");
+  const [selected, setSelected] = useState<number>();
+  const key = "standings:" + slug + ":" + season;
+  useEffect(() => {
+    try {
+      const previous = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (previous) {
+        let frame = requestAnimationFrame(() => {
+          setQuery(previous.query);
+          setOrder(previous.order);
+          setSelected(previous.id);
+          try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
+          frame = requestAnimationFrame(() => {
+            document.getElementById("club-link-" + previous.id)?.focus({ preventScroll: true });
+          });
+        });
+        return () => cancelAnimationFrame(frame);
+      }
+    } catch { /* Storage is optional. */ }
+  }, [key]);
+  function remember(id:number) {
+    try {sessionStorage.setItem(key,JSON.stringify({query,order,id}));} catch { /* Private browsing. */ }
+  }
   const visible = rows.filter(r => foldTableName(`${r.team} ${r.shortName}`).includes(foldTableName(query))).toSorted((a, b) => order === "position" ? a.position - b.position : b[order as "goalsFor" | "goalDifference" | "points"] - a[order as "goalsFor" | "goalDifference" | "points"] || a.position - b.position);
+  const current = visible.find(r=>r.teamId===selected) ?? visible[0];
   const max = rows.reduce((m, r) => Math.max(m, r.points), 0);
   const head = (cls: string, text: string, title?: string) => (
     <div role="columnheader" className={`${TH} ${cls}`}>
@@ -53,8 +76,10 @@ export function StandingsTable({
     </div>
   );
   return (
-    <div className="data-table-shell standings-table rounded-panel">
+    <div className="studio-density data-table-shell standings-table rounded-panel">
       <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar equipo" order={order} onOrder={setOrder} options={[{value:"position",label:"Posición en liga"},{value:"goalsFor",label:"Más goles a favor"},{value:"goalDifference",label:"Diferencia de goles"},{value:"points",label:"Más puntos"}]} count={visible.length} total={rows.length} />
+      <p className="rounded-b-lg bg-card px-4 pb-2 text-xs text-muted">Pulsa los puntos para ver el resumen o el nombre para abrir la ficha.</p>
+      <div className="studio-grid league-grid">
       <div role="table" aria-label={caption} className="mt-3">
         <div role="rowgroup">
           <div role="row" className="standings-grid standings-head">
@@ -84,6 +109,7 @@ export function StandingsTable({
               >
                 <div
                   role="row"
+                  data-selected={current?.teamId===r.teamId}
                   data-zone={zone?.key}
                   className="rotulo standings-grid standings-row"
                 >
@@ -100,6 +126,7 @@ export function StandingsTable({
                   </div>
                   <div role="cell" className="row-link-cell min-w-0">
                     <Link
+                      id={"club-link-"+r.teamId} onClick={()=>remember(r.teamId)}
                       href={teamHref(slug, season, r.teamId)}
                       title={r.team || name}
                     >
@@ -122,13 +149,30 @@ export function StandingsTable({
                     <FormDots form={r.form} />
                   </div>
                   <div role="cell">
-                    <PointsBar points={r.points} max={max} />
+                    <button className="peek" aria-label={r.points+" puntos. Resumen de "+name} aria-pressed={current?.teamId===r.teamId}
+                      onClick={() => {setSelected(r.teamId); if(window.innerWidth<1100) document.getElementById("club-summary")?.focus();}}>
+                      <PointsBar points={r.points} max={max} />
+                    </button>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
+      </div>
+      {current && <section id="club-summary" tabIndex={-1} aria-live="polite" className="studio-card">
+        <h2 className="display flex items-center gap-3 text-2xl"><TeamCrest crest={current.crest} tla={current.tla} size={40}/>{current.shortName || current.team}</h2>
+        <div className="studio-numbers">{[["Victorias",current.won],["Empates",current.drawn],["Derrotas",current.lost]].map(([k,v])=><div key={k}>{k}<strong className="score">{v}</strong></div>)}</div>
+        <h3 className="display text-xl">Últimos partidos</h3>
+        {current.recent?.map(({opponent,gf,ga},i)=>{
+          const rival=rows.find(t=>t.teamId===opponent);
+          return rival && <div key={i} className="studio-match"><TeamCrest crest={rival.crest} tla={rival.tla} size={24}/><span>{rival.shortName||rival.team}</span><b>{gf} – {ga}</b></div>
+        })}
+        <p className="text-xs text-muted">Goles de {current.shortName||current.team} primero.</p>
+        <Link className="studio-action" onClick={()=>remember(current.teamId)} href={teamHref(slug,season,current.teamId)}>Ver ficha del equipo</Link>
+        <Link className="studio-action secondary" href={`/${slug}/${season}/modelos?equipo=${current.teamId}`}>Ver proyección</Link>
+        <button className="peek-return" onClick={()=>document.getElementById("club-link-"+current.teamId)?.focus()}>Volver a la tabla</button>
+      </section>}
       </div>
       {!visible.length && <p role="status" className="table-empty">No hay equipos con ese nombre.</p>}
       <p className="table-footnote">La posición corresponde a la clasificación de liga, aunque cambies el orden.</p>

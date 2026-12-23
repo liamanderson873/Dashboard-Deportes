@@ -1,4 +1,5 @@
 import pytest
+import requests
 from sqlalchemy import text
 
 from sports_dashboard.football_history import (
@@ -108,6 +109,33 @@ def test_empty_historical_detail_is_recorded_and_not_retried_forever(seeded, mon
     assert collect_details(seeded, client, ["SD"], limit=1, workers=1)["partial"] == 1
     assert collect_details(seeded, client, ["SD"], limit=1, workers=1)["selected"] == 0
     assert calls == [701]
+
+
+class UnavailableSession:
+    """The provider is down: a dropped connection or an HTTP 5xx on every attempt."""
+
+    def __init__(self, failure):
+        self.failure = failure
+
+    def get(self, *_args, **_kwargs):
+        if isinstance(self.failure, Exception):
+            raise self.failure
+        response = requests.Response()
+        response.status_code = self.failure
+        return response
+
+
+@pytest.mark.parametrize("failure", [requests.ConnectionError(), 503])
+def test_provider_outage_is_not_recorded_so_the_match_is_retried(seeded, failure):
+    from sports_dashboard.bsd import BsdClient
+
+    store_fixtures(seeded, "SD", 38, {"id": 1357, "year": 2025}, [fixture()])
+    client = BsdClient("test", session=UnavailableSession(failure), sleep=lambda _: None)
+    first = collect_details(seeded, client, ["SD"], limit=1, workers=1)
+    assert (first["complete"], first["partial"], first["failed"]) == (0, 0, 1)
+    assert collect_details(seeded, client, ["SD"], limit=1, workers=1)["selected"] == 1
+    with seeded.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM football_detail_attempts")).scalar() == 0
 
 
 def test_detail_selection_balances_recent_completed_seasons(seeded, monkeypatch):

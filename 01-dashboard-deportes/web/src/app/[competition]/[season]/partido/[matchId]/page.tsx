@@ -21,7 +21,7 @@ export default async function MatchPage({
   const sql = getSql();
   const [context, data, enrichment] = await Promise.all([
     loadLeagueContext(sql, competition, season),
-    getPlayerData(sql, route.competition.code, route.season),
+    getPlayerData(sql, route.competition.code, route.season, {game: Number(matchId)}),
     getMatchEnrichment(
       sql,
       route.competition.code,

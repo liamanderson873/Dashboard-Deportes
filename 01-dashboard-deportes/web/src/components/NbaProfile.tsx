@@ -66,7 +66,7 @@ export async function NbaProfile({
   )
     notFound();
   const sql = getSql(),
-    data = await getNbaData(sql, season);
+    data = await getNbaData(sql, season, {kind, id});
   const player = data.players.find((p) => p.id === Number(id)),
     team = data.teams.find((t) => t.id === Number(id)),
     game = data.games.find((g) => g.id === id);
@@ -102,8 +102,26 @@ export async function NbaProfile({
   const profileTheme = clubProfileVars("nba", {
     id: kind === "team" ? team?.id : kind === "player" ? player?.teamId : null,
   });
+  const shotPanel = (
+      <div id="ficha-tiros">
+        <NbaShotMap
+          color={clubColor("nba", {
+            id: kind === "team" ? team?.id : kind === "player" ? player?.teamId : null,
+          })}
+          players={data.players}
+          season={season}
+          shots={shotData.shots}
+          total={shotData.total}
+          recentGameIds={
+            kind === "game"
+              ? undefined
+              : [...new Set(lines.map((l) => l.gameId))]
+          }
+        />
+      </div>
+  );
   return (
-    <div className="club-scope" style={profileTheme}>
+    <div className="club-scope nba-studio" style={profileTheme}>
       <NbaHeader
         data={data}
         active={section}
@@ -203,6 +221,7 @@ export async function NbaProfile({
             Los ratings del jugador describen la eficiencia de su equipo
             mientras está en pista.
           </p>
+          <div className="studio-nba-grid">{shotPanel}
           <div id="ficha-forma">
             <NbaTrends
               lines={lines}
@@ -211,6 +230,7 @@ export async function NbaProfile({
               games={data.games}
               teams={data.teams}
             />
+          </div>
           </div>
           <h2
             id="ficha-partidos"
@@ -464,22 +484,7 @@ export async function NbaProfile({
       <div id="ficha-fuente">
         <NbaCoverage data={data} />
       </div>
-      <div id="ficha-tiros">
-        <NbaShotMap
-          color={clubColor("nba", {
-            id: kind === "team" ? team?.id : kind === "player" ? player?.teamId : null,
-          })}
-          players={data.players}
-          season={season}
-          shots={shotData.shots}
-          total={shotData.total}
-          recentGameIds={
-            kind === "game"
-              ? undefined
-              : [...new Set(lines.map((l) => l.gameId))]
-          }
-        />
-      </div>
+      {kind !== "player" && shotPanel}
     </div>
   );
 }

@@ -42,6 +42,6 @@ Cada métrica debe informar su cobertura. Un mapa de tiros vacío no significa q
 
 ## Reanudación y trazabilidad
 
-`football_history_runs` registra temporadas con listado completado; `football_detail_attempts` registra detalles consultados, incluso si estaban vacíos, para evitar reintentos sin fin. Los manifiestos JSON de `data/external/football-history/` describen cobertura, fecha, peticiones y estado de la ejecución y están excluidos de Git junto a los datos crudos. Si se agota presupuesto o el proveedor rechaza acceso/cuota, se detiene la ejecución conservando lo importado.
+`football_history_runs` registra temporadas con listado completado; `football_detail_attempts` registra detalles consultados, incluso si estaban vacíos, para evitar reintentos sin fin. Un corte de red o un error 5xx del proveedor no se registra, así que ese partido se vuelve a pedir en la siguiente ejecución. Los manifiestos JSON de `data/external/football-history/` describen cobertura, fecha, peticiones y estado de la ejecución y están excluidos de Git junto a los datos crudos. Si se agota presupuesto o el proveedor rechaza acceso/cuota, se detiene la ejecución conservando lo importado.
 
 Los datos que recibe un modelo se eligen por cobertura y se dividen por fechas. Disponer de todas las temporadas no obliga a entrenar siempre con todas: el fútbol cambia y la utilidad del historial debe compararse sobre una prueba posterior que no haya participado en el ajuste.

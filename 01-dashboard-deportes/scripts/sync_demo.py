@@ -323,6 +323,13 @@ def prepare_football_schema(source, target):
             target.execute("GRANT SELECT ON TABLE public.football_prediction_history TO marcador_web")
 
 
+def sync_error(error):
+    if "exceeded the quota" in str(error).lower():
+        return ("Neon ha agotado una cuota. Consulta Usage en Neon. "
+                "La base local sigue disponible. No se ha publicado la actualización.")
+    return "No se pudo sincronizar con Neon. Comprueba conexión, permisos y esquema."
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sport", choices=("football", "nba"), required=True)
@@ -373,10 +380,8 @@ def main():
         print(
             f"{'Comprobación' if args.dry_run else 'Sincronización con Neon'} completada: {len(report)} tablas, {sum(report.values()):,} filas verificadas. Sin llamadas a las API."
         )
-    except psycopg.Error:
-        raise SystemExit(
-            "No se pudo sincronizar con Neon. La transacción se ha cancelado; revisa conexión, espacio, esquema y permisos. No se han mostrado credenciales."
-        ) from None
+    except psycopg.Error as error:
+        raise SystemExit(sync_error(error)) from None
     except (ValueError, OSError) as error:
         raise SystemExit(str(error)) from None
 
