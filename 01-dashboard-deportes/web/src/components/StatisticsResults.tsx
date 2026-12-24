@@ -8,10 +8,9 @@ import type {
 import { statisticsQuery, isStatisticsPercentage } from "@/lib/statistics";
 import { fmt } from "@/lib/players-es";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";
-
-/** Right-aligned numeric columns and the column the ranking is ordered by. */
-const NUMERIC = [1, 3, 4, 5];
-const SORTED = 3;
+import { FootballTeamLogo } from "./TeamCrest";
+import { FigureCell, MovingRow, SortHead, WhoCell } from "./table-cells";
+import { columnMax } from "@/lib/column-max";
 
 /** Team rows use their own name; player rows the first club of their label. */
 function rowColor(r: RankingRow, state: StatisticsState): string | null {
@@ -48,6 +47,11 @@ export function StatisticsResults({
     Number.EPSILON,
     ...result.rows.slice(0, 10).map((r) => Math.abs(r.value)),
   );
+  const longest = columnMax(result.rows.map((r) => Math.abs(r.value))), mostMinutes = columnMax(result.rows.map((r) => r.minutes));
+  // A league mean only makes sense when the whole league is listed.
+  const average = state.view === "teams" && !state.q && !state.team && result.rows.length > 1 && result.rows.every((r) => r.value >= 0)
+    ? result.rows.reduce((sum, r) => sum + r.value, 0) / result.rows.length
+    : null;
   return (
     <>
       <div className="studio-grid stats-grid">
@@ -71,11 +75,13 @@ export function StatisticsResults({
               </Link>
               <span className="statistics-bar-track" aria-hidden="true">
                 <i style={{ ...clubStripeVars(rowColor(r, state)), width: `${(100 * Math.abs(r.value)) / max}%` }} />
+                {average !== null && average <= max && <b className="mk-average" style={{ left: `${(100 * average) / max}%` }} />}
               </span>
               <button id={"compare-"+r.id} aria-label={value(r)+". Comparar "+r.name} aria-pressed={selected?.id===r.id} className="num rank-peek" onClick={()=>{choose(r.id);if(window.innerWidth<1100)document.getElementById("rank-summary")?.focus()}}>{value(r)}</button>
             </li>
           ))}
         </ol>
+        {average !== null && average <= max && <p className="mt-4 text-xs text-muted">La línea marca la media de la liga: {fmt(average, 2)}{isStatisticsPercentage(state.view, state.metric) ? " %" : ""}.</p>}
         {result.rows.some((r) => r.value < 0) && (
           <p className="mt-4 text-xs text-muted">
             La longitud representa magnitud absoluta; el signo se indica en el
@@ -123,64 +129,30 @@ export function StatisticsResults({
         ))}
       </section>
       </details>
-      <div className="data-table-shell player-data-table border border-border bg-card">
+      <div className="tabla data-table-shell player-data-table border border-border bg-card">
         <div className="table-scroll" role="region" aria-label={`Ranking de ${label}`} tabIndex={0}>
-        <table className="w-full text-left text-sm">
+        <table>
           <caption className="sr-only">Ranking de {label}</caption>
           <thead>
             <tr>
-              {[
-                "Nombre",
-                "Puesto",
-                "Equipo / fuente",
-                label,
-                "Minutos cubiertos",
-                "Partidos cubiertos",
-              ].map((h, i) => (
-                <th
-                  scope="col"
-                  key={i}
-                  aria-sort={
-                    i === SORTED
-                      ? state.order === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : undefined
-                  }
-                  className={`px-4 py-3 ${NUMERIC.includes(i) ? "text-right" : ""}`}
-                >
-                  {h}
-                </th>
-              ))}
+              <th scope="col">{state.view === "teams" ? "Equipo" : "Jugador"}</th>
+              <SortHead label={label} sort={state.order === "asc" ? "ascending" : "descending"} />
+              <SortHead label="Minutos cubiertos" />
+              <SortHead label="Partidos cubiertos" />
             </tr>
           </thead>
           <tbody>
             {result.rows.slice(0, limit).map((r) => (
-              <tr key={r.id} style={clubStripeVars(rowColor(r, state))}>
-                <th scope="row" className="min-w-40 px-4 py-3">
-                  <Link href={href(r)} className="entity-link">
-                    {r.name}
-                  </Link>
-                  {state.view === "teams" && r.localId === null && (
-                    <span className="block text-xs text-subtle">
-                      Explorar plantilla, sin ficha vinculada
-                    </span>
-                  )}
-                </th>
-                <td className="num px-4 text-right">{r.rank}</td>
-                <td className="min-w-36 px-4 text-xs text-muted">
-                  {r.teamLabel}
-                </td>
-                <td className="table-key-metric is-sorted num px-4 text-right">
-                  {value(r)}
-                </td>
-                <td className="num px-4 text-right">
-                  {r.minutes === null ? "—" : fmt(r.minutes, 0)}
-                </td>
-                <td className="num whitespace-nowrap px-4 text-right">
-                  {r.covered} / {r.matches}
-                </td>
-              </tr>
+              <MovingRow key={r.id} club={clubStripeVars(rowColor(r, state))}>
+                <WhoCell
+                  rank={r.rank} name={r.name} href={href(r)}
+                  badge={state.view === "teams" ? <FootballTeamLogo id={r.localId} name={r.name} size={34} /> : undefined}
+                  note={state.view === "teams" && r.localId === null ? "Explorar plantilla, sin ficha vinculada" : r.teamLabel}
+                />
+                <FigureCell value={Math.abs(r.value)} max={longest} sorted>{value(r)}</FigureCell>
+                <FigureCell value={r.minutes} max={mostMinutes}>{r.minutes === null ? "—" : fmt(r.minutes, 0)}</FigureCell>
+                <td className="num tabla-figure">{r.covered} / {r.matches}</td>
+              </MovingRow>
             ))}
           </tbody>
         </table>

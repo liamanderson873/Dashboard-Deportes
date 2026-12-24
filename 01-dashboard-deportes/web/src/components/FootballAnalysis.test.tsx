@@ -169,7 +169,7 @@ it("draws each located shot on the pitch with its line to where it went", () => 
   expect(within(svg).getAllByRole("button")).toHaveLength(2);
   const goal = within(svg).getByRole("button", { name: "Minuto 12: Gol" });
   const miss = within(svg).getByRole("button", { name: "Minuto 40: Fuera" });
-  expect(goal.querySelector("line")?.getAttribute("stroke")).toBe("#ffffff");
+  expect(goal.querySelector("line")?.getAttribute("stroke")).toBe("#ffd35a");
   expect(miss.querySelector("line")?.hasAttribute("stroke-dasharray")).toBe(
     true,
   );

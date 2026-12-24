@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { es } from "@/lib/es";
+import { NightToggle } from "./immersive/NightToggle";
 import { ExploreNav } from "./ExploreNav";
 import { SportNav } from "./SportNav";
 
@@ -65,6 +66,7 @@ export function SiteBand({
           <div className="flex items-center gap-2">
             <SportNav active={sport} />
             <ExploreNav sport={sport} />
+            <NightToggle />
           </div>
         </div>
         {children ? (

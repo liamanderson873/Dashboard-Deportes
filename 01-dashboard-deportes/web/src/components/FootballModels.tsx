@@ -10,6 +10,11 @@ import { FootballForecastHistory } from "./FootballForecastHistory";
 import type { FootballHistoryRow } from "@/lib/model-evidence";
 import { FootballProjectionTable } from "./FootballProjectionTable";
 import type { FootballModelReport } from "@/lib/football-models";
+import type { SeasonOutlook } from "@/lib/season-outlook";
+import { thousands } from "@/lib/es-format";
+import { LeagueSimulation, type Relegation } from "./immersive/LeagueSimulation";
+import { LEAGUES } from "@/lib/season-simulator";
+import { WhatIf } from "./immersive/WhatIf";
 
 const pct = (n: number) =>
   `${(n * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`;
@@ -21,7 +26,11 @@ export function FootballModels({
   base,
   history = [],
   focusTeam,
+  outlook = null,
+  relegation = null,
 }: {
+  outlook?: SeasonOutlook | null;
+  relegation?: Relegation;
   focusTeam?:number;
   history?: FootballHistoryRow[];
   report: FootballModelReport;
@@ -213,6 +222,18 @@ export function FootballModels({
             </p>
           )}
         </section>
+      )}
+      {view === "simulation" && outlook && (
+        <div className="mk mk-lab-live" data-tone="lab">
+          <section className="mk-panel" id="simulacion">
+            <h2>La liga, jugada {thousands(LEAGUES)} veces</h2>
+            <p className="mk-note">
+              Tu navegador juega los {outlook.fixtures.length} partidos que quedan con los goles que el modelo espera de cada equipo. Cada casilla dice en qué porcentaje acaba ahí.
+            </p>
+            <LeagueSimulation outlook={outlook} relegation={relegation} />
+          </section>
+          <WhatIf outlook={outlook} relegation={relegation} />
+        </div>
       )}
       {view === "simulation" && (
         <section className="min-w-0 rounded-panel border border-border bg-card p-5">

@@ -1,6 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { FigureCell, WhoCell } from "./table-cells";
+import { FootballTeamLogo } from "./TeamCrest";
+import { columnMax } from "@/lib/column-max";
+import { clubColor, clubStripeVars } from "@/lib/club-colors";
+import { useMemo, useState } from "react";
 import { FootballShotMap, sideOf, type Side } from "./FootballShotMap";
 import { FootballMatchStats } from "./FootballMatchStats";
 import { ProfileNav } from "./ProfileNav";
@@ -8,6 +12,15 @@ import { footballShots, type FootballShot } from "@/lib/football-events";
 import { fmt, pe } from "@/lib/players-es";
 import type { PlayerData, PlayerMatch } from "@/lib/player-analytics";
 import type { MatchEnrichment } from "@/lib/queries/players";
+import { replayShots, type Replay } from "@/lib/replay";
+import { teamForm } from "@/lib/team-form";
+import { matchEvents } from "@/lib/timeline";
+import { ReplayStage } from "./immersive/MatchReplay";
+import { XgRaceChart } from "./immersive/charts";
+import { Folded } from "./fichas/Folded";
+import { Mirror } from "./fichas/Mirror";
+import { LineupsPitch, type LineupPlayer } from "./fichas/LineupsPitch";
+import { MatchTimeline } from "./fichas/MatchTimeline";
 type Bag = Record<string, unknown>;
 const bag = (v: unknown): Bag =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Bag) : {};
@@ -34,12 +47,14 @@ export function MatchCentre({
   enrichment,
   base,
   sides,
+  shirts,
 }: {
   match: PlayerMatch;
   data: PlayerData;
   enrichment: MatchEnrichment;
   base: string;
   sides: { home: Side; away: Side };
+  shirts?: Record<"home" | "away", { color: string | null; trim: string | null }>;
 }) {
   const [player, setPlayer] = useState("");
   const allShots = footballShots(enrichment.stats.shotmap);
@@ -51,12 +66,7 @@ export function MatchCentre({
       allShots.flatMap((s) => (s.playerId === null ? [] : [s.playerId])),
     ),
   ];
-  const lineups = bag(enrichment.lineups.lineups),
-    incidents = list(enrichment.incidents.incidents).sort(
-      (a, b) =>
-        (Number(a.minute) || 0) - (Number(b.minute) || 0) ||
-        (Number(a.added_time) || 0) - (Number(b.added_time) || 0),
-    );
+  const lineups = bag(enrichment.lineups.lineups);
   const appearance = data.appearances.filter(
     (a) => a.matchId === match.id && a.minutes !== null && a.minutes > 0,
   );
@@ -73,6 +83,41 @@ export function MatchCentre({
     ) : (
       <span>{name}</span>
     );
+  const events = matchEvents(list(enrichment.incidents.incidents), playerName);
+  const replay = useMemo<Replay | null>(() => {
+    const shots = replayShots(footballShots(enrichment.stats.shotmap), new Map(data.players.map((p) => [p.id, p.name])));
+    if (!shots.length || match.homeGoals === null || match.awayGoals === null) return null;
+    const team = (id: number, name: string) => ({ localId: data.teams.find((t) => t.id === id)?.localId ?? null, name, short: name });
+    return {
+      id: match.id, date: match.date, shots, homeGoals: match.homeGoals, awayGoals: match.awayGoals,
+      home: team(match.homeId, match.home), away: team(match.awayId, match.away),
+    };
+  }, [enrichment, data, match]);
+  const eleven = (side: "home" | "away") => {
+    const lineup = bag(lineups[side]);
+    return {
+      name: match[side],
+      shirt: shirts?.[side] ?? { color: sides[side].color, trim: null },
+      formation: typeof lineup.formation === "string" ? lineup.formation : null,
+      players: list(lineup.players).map((p): LineupPlayer => ({
+        id: Number(p.id),
+        name: String(p.name ?? playerName(p.id)),
+        position: typeof p.position === "string" ? p.position : null,
+        number: typeof p.jersey_number === "number" ? p.jersey_number : null,
+        href: data.players.some((q) => q.id === Number(p.id)) ? `${base}/jugador/${p.id}` : undefined,
+      })),
+      bench: list(lineup.substitutes),
+    };
+  };
+  const home = eleven("home"), away = eleven("away");
+  // Before kick-off there is nothing to show of the match itself, only how each team arrives.
+  const pending = match.status !== "finished" && !allShots.length && !events.length && !appearance.length;
+  const lined = home.players.length > 0 && away.players.length > 0;
+  const form = { home: teamForm(data.matches, match.homeId), away: teamForm(data.matches, match.awayId) };
+  const faceOff = ([
+    ["Puntos por partido", "points"], ["Goles a favor por partido", "scored"], ["Goles en contra por partido", "conceded"],
+    ["Victorias", "wins"], ["Puntos en los últimos cinco", "lastFive"], ["Partidos jugados", "played"],
+  ] as const).map(([label, key]) => ({ label, left: form.home?.[key] ?? null, right: form.away?.[key] ?? null }));
   return (
     <>
       <p className="num mb-6 flex flex-wrap gap-x-5 gap-y-1 text-xs text-subtle">
@@ -96,7 +141,11 @@ export function MatchCentre({
         )}
       </p>
       <ProfileNav
-        sections={[
+        sections={pending ? [
+          { label: "Cómo llegan", href: "#ficha-previa" },
+          ...(lined ? [{ label: "Alineaciones", href: "#ficha-alineaciones" }] : []),
+        ] : [
+          ...(replay ? [{ label: "Repetición", href: "#ficha-repeticion" }] : []),
           { label: "Comparativa", href: "#ficha-comparativa" },
           { label: "Tiros", href: "#ficha-tiros" },
           { label: "Alineaciones", href: "#ficha-alineaciones" },
@@ -108,13 +157,31 @@ export function MatchCentre({
           { label: "Explorar jugadores", href: `${base}/jugadores` },
         ]}
       />
-      <FootballMatchStats
+      {replay && (
+        <section id="ficha-repeticion" className="mk ficha-replay" aria-label="El partido, tiro a tiro">
+          <ReplayStage match={replay} />
+          <div className="mk-panel">
+            <h2>Ocasiones a lo largo del partido</h2>
+            <XgRaceChart match={replay} />
+          </div>
+        </section>
+      )}
+      {pending && (
+        <section id="ficha-previa" className="mb-8">
+          <h2 className="display mb-4 text-2xl font-bold">Cómo llega cada equipo</h2>
+          <Mirror left={sides.home} right={sides.away} rows={faceOff} />
+          <p className="mt-4 max-w-[65ch] text-sm text-muted">
+            Esta temporada, en esta competición. Los tiros, los eventos y las estadísticas aparecerán cuando se juegue el partido y se importen sus datos.
+          </p>
+        </section>
+      )}
+      {!pending && <FootballMatchStats
         stats={enrichment.stats}
         home={match.home}
         away={match.away}
         colors={{ home: sides.home.color, away: sides.away.color }}
-      />
-      <section id="ficha-tiros" className="mb-8">
+      />}
+      {!pending && <section id="ficha-tiros" className="mb-8">
         <h2 className="display mb-4 text-2xl font-bold">Mapa de tiros</h2>
         <div className="mb-3 flex flex-wrap gap-3">
           <label className="flex max-w-full flex-col gap-1 text-sm">
@@ -161,8 +228,8 @@ export function MatchCentre({
               : "Sin tiros localizados importados para este partido."
           }
         />
-      </section>
-      <section id="ficha-alineaciones" className="mb-8">
+      </section>}
+      {(!pending || lined) && <section id="ficha-alineaciones" className="mb-8">
         <h2 className="display mb-4 text-2xl font-bold">{pe.lineups}</h2>
         <p className="mb-3 text-sm text-muted">
           {enrichment.lineups.lineup_status === "confirmed"
@@ -171,82 +238,33 @@ export function MatchCentre({
               ? pe.predicted
               : pe.unknownLineups}
         </p>
-        <div className="grid gap-4 md:grid-cols-2">
-          {(["home", "away"] as const).map((side) => {
-            const lineup = bag(lineups[side]);
-            return (
-              <div
-                key={side}
-                className="rounded-panel border border-border bg-card p-4"
-              >
-                <h3 className="mb-3 font-bold">
-                  {side === "home" ? match.home : match.away},{" "}
-                  {String(lineup.formation ?? "—")}
-                </h3>
-                <ul className="space-y-2">
-                  {list(lineup.players).map((p) => (
-                    <li
-                      key={String(p.id)}
-                      className="flex items-center gap-3 text-sm"
-                    >
-                      <span className="num w-6 text-subtle">
-                        {String(p.jersey_number ?? "—")}
-                      </span>
-                      {playerLink(p.id, String(p.name ?? playerName(p.id)))}
-                    </li>
-                  ))}
-                </ul>
-                {list(lineup.substitutes).length > 0 && (
-                  <details className="mt-3">
-                    <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
-                      {pe.bench}
-                    </summary>
-                    <ul className="space-y-2">
-                      {list(lineup.substitutes).map((p) => (
-                        <li className="text-sm" key={String(p.id)}>
-                          {playerLink(p.id, String(p.name ?? playerName(p.id)))}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </div>
-            );
-          })}
+        {lined && <LineupsPitch home={home} away={away} />}
+        <div className="ficha-benches">
+          {[home, away].map((team) => (
+            <div key={team.name}>
+              <h3>{team.name}<span>{team.formation ?? "Dibujo sin confirmar"}</span></h3>
+              {team.bench.length > 0 && (
+                <details>
+                  <summary>{pe.bench}</summary>
+                  <ul>
+                    {team.bench.map((p) => <li key={String(p.id)}>{playerLink(p.id, String(p.name ?? playerName(p.id)))}</li>)}
+                  </ul>
+                </details>
+              )}
+            </div>
+          ))}
         </div>
-      </section>
-      <section id="ficha-incidencias" className="mb-8">
+      </section>}
+      {!pending && <section id="ficha-incidencias" className="mb-8">
         <h2 className="display mb-4 text-2xl font-bold">{pe.incidents}</h2>
-        {!incidents.length ? (
-          <p>{pe.noIncidents}</p>
-        ) : (
-          <ol className="divide-y divide-border rounded-panel border border-border bg-card px-4">
-            {incidents
-              .filter((i) =>
-                ["goal", "card", "substitution"].includes(String(i.type)),
-              )
-              .map((i, index) => (
-                <li className="flex gap-4 py-3 text-sm" key={index}>
-                  <span className="mono w-14 shrink-0">
-                    {String(i.minute ?? "—")}
-                    {i.added_time ? `+${i.added_time}` : ""}′
-                  </span>
-                  <span>
-                    {i.type === "substitution"
-                      ? `Cambio: ${i.player_out ?? playerName(i.player_out_id)} → ${i.player_in ?? playerName(i.player_in_id)}`
-                      : i.type === "goal"
-                        ? `Gol de ${i.player ?? playerName(i.player_id)}`
-                        : `${i.card_type === "red" ? "Roja" : i.card_type === "yellowRed" ? "Segunda amarilla" : "Amarilla"} para ${i.player ?? playerName(i.player_id)}`}
-                  </span>
-                </li>
-              ))}
-          </ol>
+        {!events.length ? <p>{pe.noIncidents}</p> : (
+          <MatchTimeline events={events} home={sides.home} away={sides.away} link={playerLink} />
         )}
-      </section>
-      <h2 id="ficha-jugadores" className="display mb-4 text-2xl font-bold">
+      </section>}
+      {!pending && <><h2 id="ficha-jugadores" className="display mb-4 text-2xl font-bold">
         Estadísticas individuales
       </h2>
-      <div className="overflow-x-auto rounded-panel border border-border bg-card">
+      <Folded count={appearance.length} what="jugadores"><div className="tabla overflow-x-auto rounded-panel border border-border bg-card">
         <table className="w-full text-left text-sm">
           <thead className="bg-surface-2">
             <tr>
@@ -257,36 +275,33 @@ export function MatchCentre({
                 pe.metrics.assists,
                 pe.metrics.shots,
                 pe.metrics.passes,
-              ].map((h) => (
-                <th className="p-3" key={h}>
+              ].map((h, i) => (
+                <th scope="col" className={i > 0 ? "tabla-num" : undefined} key={h}>
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {appearance.map((a) => (
-              <tr className="border-t border-border" key={a.playerId}>
-                <th className="p-3">
-                  <Link
-                    className="text-accent hover:underline"
-                    href={`${base}/jugador/${a.playerId}`}
-                  >
-                    {playerName(a.playerId)}
-                  </Link>
-                </th>
-                <td className="num p-3">{fmt(a.minutes, 0)}</td>
+            {appearance.map((a) => {
+              const team = data.teams.find((t) => t.id === a.teamId);
+              return (
+              <tr key={a.playerId} style={clubStripeVars(team ? clubColor("football", { id: team.localId, name: team.name }) : null)}>
+                <WhoCell name={playerName(a.playerId)} href={`${base}/jugador/${a.playerId}`} note={team?.name}
+                  badge={team && <FootballTeamLogo id={team.localId} name={team.name} size={34} />} />
+                <FigureCell value={a.minutes} max={columnMax(appearance.map((x) => x.minutes))}>{fmt(a.minutes, 0)}</FigureCell>
                 {(["goals", "assists", "shots", "passes"] as const).map((k) => (
-                  <td className="num p-3" key={k}>
+                  <FigureCell key={k} value={a.metrics[k]} max={columnMax(appearance.map((x) => x.metrics[k]))}>
                     {fmt(a.metrics[k])}
-                  </td>
+                  </FigureCell>
                 ))}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
         {!appearance.length && <p className="p-4">{pe.empty}</p>}
-      </div>
+      </div></Folded></>}
     </>
   );
 }

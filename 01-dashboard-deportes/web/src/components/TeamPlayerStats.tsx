@@ -80,6 +80,7 @@ export function TeamPlayerStats({
         per90={mode}
         extraMetric={sort === "minutes" ? undefined : sort}
         sort={sort}
+        onSort={setSort}
         starred={state.players}
         onStar={(id) => update((s) => togglePersonal(s, "players", id))}
       />

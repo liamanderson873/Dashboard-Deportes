@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { fireEvent, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SectionNav } from "./SectionNav";
 import { navigationDestinations } from "@/lib/navigation";
@@ -10,6 +10,9 @@ import { LineChart } from "./LineChart";
 import { NbaPlayers, NbaPlayersTable } from "./NbaPlayers";
 import type { NbaData } from "@/lib/nba";
 import type { StandingRow } from "@/lib/standings";
+
+// jsdom has no matchMedia; rows that move ask for it.
+vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
 afterEach(cleanup);
 
 it("keeps the NBA ordering menu and shared URL aligned with a table header sort", async () => {
@@ -226,4 +229,20 @@ it("isolates a season in the evolution chart and restores it from the legend", a
   expect(container.querySelector('[data-series="a"]')).toBeTruthy();
   await user.click(screen.getByRole("button", { name: /2025\/26/ }));
   expect(container.querySelector('[data-series="b"]')).toBeTruthy();
+});
+
+it("shows the summary of a club after a click anywhere on its row except the name", () => {
+  const row = (teamId: number, team: string, points: number) => ({
+    position: teamId, teamId, team, shortName: team, tla: null, crest: null, played: 1, won: 0, drawn: 0, lost: 1,
+    goalsFor: 0, goalsAgainst: 1, goalDifference: -1, points, form: [], recent: [],
+  });
+  render(<StandingsTable slug="pd" season={2026} rows={[row(1, "Alfa", 3), row(2, "Beta", 1)]} />);
+  const summary = document.getElementById("club-summary")!;
+  const beta = screen.getByRole("link", { name: "Beta" });
+  expect(summary.textContent).toContain("Alfa");
+  fireEvent.click(beta);
+  expect(summary.textContent).toContain("Alfa");
+  fireEvent.click(beta.closest("[role=row]")!.querySelector("[role=cell]")!);
+  expect(document.getElementById("club-summary")!.textContent).toContain("Beta");
+  expect(screen.getByRole("button", { name: "1 puntos. Resumen de Beta" }).getAttribute("aria-pressed")).toBe("true");
 });

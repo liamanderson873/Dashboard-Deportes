@@ -5,6 +5,9 @@ import userEvent from "@testing-library/user-event";
 import { StatisticsExplorer } from "./StatisticsExplorer";
 import { StatisticsContextLink } from "./StatisticsContextLink";
 import type { PlayerData } from "@/lib/player-analytics";
+
+// jsdom has no matchMedia; rows that move ask for it.
+vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
 afterEach(cleanup);
 vi.mock('next/navigation',()=>({useSearchParams:()=>new URLSearchParams('metric=assists&view=players')}));
 const data:PlayerData={ready:true,imported:null,teams:[{id:10,name:"A",localId:1}],matches:[],players:[1,2].map(id=>({id,name:`Jugador ${id}`,position:"F",birth:null,nationality:null,teamIds:[10]})),appearances:[{playerId:1,teamId:10,matchId:1,date:"2026-11-01",minutes:90,metrics:{goals:2,assists:0}},{playerId:2,teamId:10,matchId:1,date:"2026-11-01",minutes:90,metrics:{goals:0,assists:3}}]};

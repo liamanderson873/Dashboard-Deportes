@@ -4,6 +4,11 @@ import { es } from "@/lib/es";
 import Link from "next/link";
 import "./globals.css";
 import "./studio.css";
+import "./immersive.css";
+import "./landing.css";
+import "./fichas.css";
+import { PageWipe } from "@/components/immersive/PageWipe";
+import { NIGHT_SCRIPT } from "@/lib/night";
 
 // One family for everything; the width axis gives the condensed broadcast look.
 const saira = Saira({
@@ -28,8 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="es"
       className={saira.variable}
+      suppressHydrationWarning
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: NIGHT_SCRIPT }} />
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-control focus:bg-card focus:px-4 focus:py-2 focus:font-semibold focus:text-accent"
@@ -37,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {es.skipLink}
         </a>
         <main className="shell min-h-dvh">{children}</main>
+        <PageWipe />
         <footer className="border-t border-border bg-card px-4 py-6 text-sm text-muted sm:px-6">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>Marcador, proyecto personal. Datos importados, sin directo.</p>

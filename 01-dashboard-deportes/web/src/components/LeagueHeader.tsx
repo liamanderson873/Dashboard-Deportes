@@ -10,7 +10,13 @@ import { sectionHref } from "@/lib/sections";
 import { es } from "@/lib/es";
 import { SiteBand } from "./SiteBand";
 import { StatisticsReturn } from "./StatisticsReturn";
+import { HeroFigure, HeroPhoto, HeroTitle, type HeroCount, type HeroPhotoName } from "./immersive/HeroParts";
 import { ClubHero, type ClubHeroIdentity } from "./ClubHero";
+
+const PHOTOS: Partial<Record<SectionId, HeroPhotoName>> = {
+  clasificacion: "stadium", partidos: "stand", resultados: "stand", estadisticas: "shots",
+  jugadores: "goals", modelos: "grass", seguimiento: "tunnel",
+};
 
 /**
  * Shell of every league page: the ink band with the league tabs, the page
@@ -24,6 +30,7 @@ export function LeagueHeader({
   seasonNav,
   bug,
   club,
+  count,
 }: {
   context: LeagueContext;
   section: SectionId | null;
@@ -34,6 +41,8 @@ export function LeagueHeader({
   /** Score bug shown in place of the visible title; the h1 stays for screen readers. */
   bug?: ReactNode;
   club?: ClubHeroIdentity;
+  /** One figure of the season, on flaps beside the title. */
+  count?: HeroCount;
 }) {
   const { competition, season, seasons, seasonsByCompetition } = context;
   const navSection = section ?? "clasificacion";
@@ -60,7 +69,7 @@ export function LeagueHeader({
         data-football-section={section === "estadisticas" || section === "modelos" ? section : undefined}
         className="sport-hero football-hero on-ink flex scroll-mt-28 flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8"
       >
-        <SportScene sport="football" />
+        {bug ? <SportScene sport="football" /> : <HeroPhoto name={PHOTOS[navSection] ?? "stadium"} />}
         <div className="relative min-w-0">
           <h1
             className={
@@ -69,14 +78,15 @@ export function LeagueHeader({
                 : "display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl"
             }
           >
-            {title ?? competition.name}
+            {bug ? (title ?? competition.name) : <HeroTitle text={title ?? competition.name} />}
           </h1>
           {bug}
           <p className="num mt-2 text-[0.9375rem] text-muted">
             {subtitle}
           </p>
         </div>
-        <div className="relative shrink-0">
+        <div className="relative flex shrink-0 flex-col gap-4 md:items-end">
+          {count && <HeroFigure count={count} />}
           <SeasonNav
             slug={competition.slug}
             seasons={seasonNav?.seasons ?? seasons}

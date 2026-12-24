@@ -778,7 +778,8 @@ describe("broadcast pieces", () => {
 });
 
 describe("header titles", () => {
-  const h1 = (html: string) => html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+  /** Text of the heading, without the spans that animate each word. */
+  const h1 = (html: string) => (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "").replace(/<[^>]*>/g, "");
 
   test("league header h1 is the plain title", () => {
     const context = {

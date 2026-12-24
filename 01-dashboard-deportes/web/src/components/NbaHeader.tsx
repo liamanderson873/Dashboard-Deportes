@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NbaData } from "@/lib/nba";
 import { nbaSeason, nbaFormat } from "@/lib/nba";
+import { HeroFigure, HeroPhoto, HeroTitle, type HeroCount } from "./immersive/HeroParts";
 import { SportScene } from "./SportScene";
 import { NbaTeamLogo } from "./TeamCrest";
 import type { NbaTeam } from "@/lib/nba";
@@ -25,6 +26,7 @@ export function NbaHeader({
   subtitle,
   team,
   actions,
+  count,
 }: {
   data: NbaData;
   active: NbaSection;
@@ -32,6 +34,7 @@ export function NbaHeader({
   subtitle?: string;
   team?: NbaTeam;
   actions?: ReactNode;
+  count?: HeroCount;
 }) {
   const base = `/nba/${data.season}`;
   return (
@@ -45,7 +48,7 @@ export function NbaHeader({
         id="contenido"
         className="sport-hero nba-hero on-ink flex scroll-mt-28 flex-col gap-5 md:flex-row md:items-end md:justify-between"
       >
-        <SportScene sport="nba" />
+        {team ? <SportScene sport="nba" /> : <HeroPhoto name="nba" />}
         <div className="relative flex min-w-0 items-center gap-4">
           {team && (
             <NbaTeamLogo
@@ -56,7 +59,7 @@ export function NbaHeader({
           )}
           <div className="min-w-0">
             <h1 className="display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl">
-              {title}
+              {team ? title : <HeroTitle text={title} />}
             </h1>
             <p className="num mt-2 text-[0.9375rem] text-muted">
               {subtitle ??
@@ -65,6 +68,7 @@ export function NbaHeader({
           </div>
         </div>
         <div className="relative flex shrink-0 flex-wrap items-center gap-3">
+          {count && <HeroFigure count={count} />}
           <div className="text-fg">{actions}</div>
           <nav
             aria-label="Temporadas NBA"

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   metricValue,
@@ -14,6 +13,8 @@ import { pe, fmt, positionLabel } from "@/lib/players-es";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { FootballTeamLogo } from "./TeamCrest";
 import { button } from "./PlayerShared";
+import { FigureCell, MovingRow, SortHead, WhoCell } from "./table-cells";
+import { columnMax } from "@/lib/column-max";
 
 /** Colour of the first club of the row that the colour table knows. */
 function rowColor(r: Aggregate, teams: PlayerData["teams"]): string | null {
@@ -35,6 +36,7 @@ export function PlayerTable({
   onStar,
   extraMetric,
   sort,
+  onSort,
 }: {
   rows: Aggregate[];
   base: string;
@@ -45,12 +47,14 @@ export function PlayerTable({
   extraMetric?: Metric;
   /** Column the rows are ordered by (always highest first); omit when unordered. */
   sort?: Metric | "minutes";
+  onSort?: (key: Metric | "minutes") => void;
 }) {
   const [limit, setLimit] = useState(50);
   const defaultColumns: Metric[] = [
     "goals",
     "assists",
     "shots",
+    "xg",
     "keyPasses",
     "yellow",
   ];
@@ -58,100 +62,57 @@ export function PlayerTable({
     extraMetric && !defaultColumns.includes(extraMetric)
       ? [...defaultColumns, extraMetric]
       : defaultColumns;
-  const heads: { label: string; num?: boolean; key?: string }[] = [
-    { label: pe.player },
-    { label: pe.team },
-    { label: pe.position },
-    { label: pe.minutes, num: true, key: "minutes" },
-    ...columns.map((k) => ({ label: pe.metrics[k], num: true, key: k })),
-    { label: pe.star },
-  ];
+  const shown = rows.slice(0, limit);
+  // Measured over the whole list, so the colours do not change when more rows are shown.
+  const max = Object.fromEntries(columns.map((k) => [k, columnMax(rows.map((r) => metricValue(r, k, per90)))]));
+  // Equal figures share the place, as in the rankings.
+  const figure = (r: Aggregate) => (sort === "minutes" || !sort ? r.minutes : metricValue(r, sort, per90));
+  const place = (i: number) => (sort ? rows.findIndex((r) => figure(r) === figure(rows[i])) + 1 : undefined);
+  const mostMinutes = columnMax(rows.map((r) => r.minutes));
+  const clubs = (r: Aggregate) => [...new Set([...r.teamIds, ...r.player.teamIds])].flatMap((id) => teams.find((t) => t.id === id) ?? []);
+  const head = (key: Metric | "minutes", label: string) => (
+    <SortHead key={key} label={label} sort={sort === key ? "descending" : undefined} onSort={onSort && (() => onSort(key))} />
+  );
   return (
-    <div className="data-table-shell player-data-table rounded-panel border border-border bg-card">
+    <div className="tabla data-table-shell player-data-table rounded-panel border border-border bg-card">
       <div className="table-scroll" role="region" aria-label={pe.title} tabIndex={0}>
-      <table className="w-full border-collapse text-left text-sm">
+      <table>
         <caption className="sr-only">{pe.title}</caption>
         <thead>
           <tr>
-            {heads.map((h, i) => (
-              <th
-                key={i}
-                scope="col"
-                aria-sort={sort && h.key === sort ? "descending" : undefined}
-                className={`whitespace-nowrap px-3 py-3 ${h.num ? "text-right" : ""}`}
-              >
-                {h.label}
-              </th>
-            ))}
+            <th scope="col">{pe.player}</th>
+            {columns.map((k) => head(k, pe.metrics[k]))}
+            {head("minutes", pe.minutes)}
+            <th scope="col">{pe.star}</th>
           </tr>
         </thead>
         <tbody>
-          {rows.slice(0, limit).map((r) => (
-            <tr
-              key={r.player.id}
-              style={clubStripeVars(rowColor(r, teams))}
-              className="border-t border-border"
-            >
-              <th scope="row" className="min-w-40 px-3 py-2">
-                <Link
-                  className="font-semibold text-accent hover:underline"
-                  href={`${base}/jugador/${r.player.id}`}
-                >
-                  {r.player.name}
-                </Link>
-              </th>
-              <td className="min-w-32 px-3 py-2">
-                {[...new Set([...r.teamIds, ...r.player.teamIds])].some((id) =>
-                  teams.some((t) => t.id === id),
-                )
-                  ? [...new Set([...r.teamIds, ...r.player.teamIds])].map(
-                      (id) => {
-                        const team = teams.find((t) => t.id === id);
-                        return team ? (
-                          <span
-                            key={id}
-                            className="my-1 flex items-center gap-2"
-                          >
-                            <FootballTeamLogo
-                              id={team.localId}
-                              name={team.name}
-                            />
-                            <span>{team.name}</span>
-                          </span>
-                        ) : null;
-                      },
-                    )
-                  : pe.missing}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2">
-                {positionLabel(r.player.position)}
-              </td>
-              <td
-                className={`num px-3 py-2 text-right ${sort === "minutes" ? "is-sorted" : ""}`}
-              >
-                {fmt(r.minutes, 0)}
-              </td>
-              {columns.map((k) => (
-                <td
-                  key={k}
-                  className={`num px-3 py-2 text-right ${sort === k ? "is-sorted" : ""}`}
-                  title={`${r.coveredMatches[k]}/${r.matches} ${pe.observed}`}
-                >
-                  {fmt(metricValue(r, k, per90))}{isPlayerPercentage(k)?" %":""}
+          {shown.map((r, i) => {
+            const own = clubs(r), followed = starred.includes(r.player.id);
+            return (
+              <MovingRow key={r.player.id} club={clubStripeVars(rowColor(r, teams))}>
+                <WhoCell
+                  rank={place(i)} name={r.player.name} href={`${base}/jugador/${r.player.id}`}
+                  badge={own[0] && <FootballTeamLogo id={own[0].localId} name={own[0].name} size={34} />}
+                  note={<><span>{positionLabel(r.player.position)}, </span>{own.map((t) => t.name).join(" y ") || pe.missing}</>}
+                />
+                {columns.map((k) => {
+                  const value = metricValue(r, k, per90);
+                  return (
+                    <FigureCell key={k} value={value} max={max[k]} sorted={sort === k} warn={k === "yellow"} title={`${r.coveredMatches[k]}/${r.matches} ${pe.observed}`}>
+                      {fmt(value)}{isPlayerPercentage(k) ? " %" : ""}
+                    </FigureCell>
+                  );
+                })}
+                <FigureCell value={r.minutes} max={mostMinutes} sorted={sort === "minutes"}>{fmt(r.minutes, 0)}</FigureCell>
+                <td className="tabla-star">
+                  <button className={button} aria-label={`${followed ? pe.unstar : pe.star} ${r.player.name}`} aria-pressed={followed} onClick={() => onStar(r.player.id)}>
+                    {followed ? "★" : "☆"}
+                  </button>
                 </td>
-              ))}
-              <td className="px-3 py-1">
-                <button
-                  className={button}
-                  aria-label={`${starred.includes(r.player.id) ? pe.unstar : pe.star} ${r.player.name}`}
-                  aria-pressed={starred.includes(r.player.id)}
-                  onClick={() => onStar(r.player.id)}
-                >
-                  {starred.includes(r.player.id) ? "★" : "☆"}
-                </button>
-              </td>
-            </tr>
-          ))}
+              </MovingRow>
+            );
+          })}
         </tbody>
       </table>
       </div>

@@ -13,5 +13,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const nba = ["", "/jugadores", "/partidos", "/modelos"].map(
     (section) => `/nba/${PUBLISHED_SEASON}${section}`,
   );
-  return [...football, ...nba, "/estado", "/acerca"].map((path) => ({ url: SITE_URL + path }));
+  return ["/", ...football, ...nba, "/estado", "/acerca"].map((path) => ({ url: SITE_URL + path }));
 }

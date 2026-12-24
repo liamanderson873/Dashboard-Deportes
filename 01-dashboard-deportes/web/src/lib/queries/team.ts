@@ -282,3 +282,17 @@ export async function getBsdAdvancedStats(sql:Sql,competition:CompetitionCode,se
     xgFor:mean("xg","origin"),xgAgainst:mean("xga","againstOrigin"),shots:mean("shots"),shotsOnTarget:mean("target"),
     corners:mean("corners"),fouls:mean("fouls"),yellow:mean("yellow"),red:mean("red")};
 }
+
+export type TeamLineup = { formation: string; players: { id: number; name: string; position: string | null }[] };
+
+/** Confirmed starting elevens of a provider team in league matches, as the provider orders them: goalkeeper first, then each line from right to left. */
+export async function getTeamLineups(sql: Sql, competition: CompetitionCode, season: number, providerTeamId: number): Promise<TeamLineup[]> {
+  const rows = await sql<{ side: Partial<TeamLineup> | null }[]>`
+    SELECT lineups->'lineups'->(CASE WHEN home_team_id = ${providerTeamId} THEN 'home' ELSE 'away' END) AS side
+    FROM bsd_matches
+    WHERE competition = ${competition} AND season = ${season} AND status = 'finished'
+      AND ${providerTeamId} IN (home_team_id, away_team_id) AND lineups->>'lineup_status' = 'confirmed'
+    ORDER BY utc_date`;
+  return rows.flatMap(({ side }) => (side?.formation && Array.isArray(side.players)
+    ? [{ formation: side.formation, players: side.players.map((p) => ({ id: Number(p.id), name: String(p.name), position: p.position ?? null })) }] : []));
+}

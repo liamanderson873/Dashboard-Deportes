@@ -9,7 +9,7 @@
 .studio-info{margin:14px 0;padding:12px 16px;font-size:14px}
 .studio-info summary{font-weight:650;cursor:pointer}
 .studio-info[open] summary{margin-bottom:14px}
-.studio-numbers,.studio-match,.studio-bars,.studio-odds{display:flex;align-items:center;gap:10px}
+.studio-numbers,.studio-match,.studio-odds{display:flex;align-items:center;gap:10px}
 .studio-numbers{margin:16px 0;justify-content:space-between;font-size:13px;color:#425761;flex-wrap:wrap}
 .studio-numbers strong{display:block;color:var(--accent);font-size:clamp(20px,1.8vw,28px);font-weight:780}
 .studio-match{min-height:44px;font-size:14px;border-bottom:1px solid #dfe6ea}
@@ -19,7 +19,7 @@
 .studio-action:hover,.peek-return:hover{text-decoration:underline}
 .standings-table .peek,.rank-peek{display:block;position:relative;z-index:2;margin-left:auto;min-height:43px;min-width:40px;cursor:pointer}
 .peek:hover,.rank-peek:hover{text-decoration:underline}
-.standings-row[data-selected=true],.stats-grid li[data-selected=true]{background-color:#e2f2eb}
+.stats-grid li[data-selected=true]{background-color:#e2f2eb}
 .stats-grid .ranking-chart{background:white;color:#162d3a;--fg:#162d3a;--muted:#435666;--subtle:#526774;border-radius:14px;margin:0}
 .stats-grid .ranking-chart .statistics-bars li{min-height:60px;padding:5px 8px;grid-template-columns:26px minmax(0,1.5fr) minmax(48px,1fr) auto;border-bottom:1px solid #dfe6ed}
 .stats-grid .statistics-bars a{white-space:normal;overflow-wrap:anywhere}
@@ -33,26 +33,20 @@
 .studio-odds i:nth-child(2){background:#9696a9}
 .studio-odds i:last-child{background:#117d77}
 .studio-card select,.studio-projection select{min-height:42px;background:white;max-width:100%;border:1px solid #b9c9d1;border-radius:8px;padding:6px 10px;font-size:14px}
-.studio-bars{height:180px;background:repeating-linear-gradient(0deg,#dae5e7 0 1px,transparent 1px 20%);position:relative;margin:20px 2px 34px;gap:4px}
-.studio-bars button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:0;font-size:13px}
-.studio-bars button i{background:var(--accent);opacity:.64;transform:skewX(-5deg);width:66%;min-height:2px}
-.studio-bars button:is(:hover,[aria-pressed=true]) i{opacity:1}
-.studio-bars small{position:absolute;bottom:-22px;font-size:11px}
-.studio-bars>span{border-top:2px dashed #51697b;position:absolute;left:0;right:0;pointer-events:none}
 .player-studio .club-editorial-stage{min-height:255px}
 .player-studio .club-photo-badge{display:none}
 .player-studio .club-editorial-tools{padding:10px 16px}
 .player-studio .club-photo-caption{padding-top:8px;margin-top:8px}
-:is(.player-studio,.nba-studio) #ficha-estadisticas>div:first-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:12px;overflow:hidden;color:#162938}
-:is(.player-studio,.nba-studio) #ficha-estadisticas>div:first-child .stat-card{border:0;border-radius:0;border-right:1px solid #dde5e8;padding:12px;min-width:0;box-shadow:none}
-:is(.player-studio,.nba-studio) #ficha-estadisticas>div:first-child .stat-card:after{display:none}
-:is(.player-studio,.nba-studio) #ficha-estadisticas>div:first-child .score{font-size:clamp(23px,3vw,38px);margin:4px 0;color:var(--accent)}
+.nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:12px;overflow:hidden;color:#162938}
+.nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card{border:0;border-radius:0;border-right:1px solid #dde5e8;padding:12px;min-width:0;box-shadow:none}
+.nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card:after{display:none}
+.nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .score{font-size:clamp(23px,3vw,38px);margin:4px 0;color:var(--accent)}
 .studio-nba-grid #ficha-tiros>section,.studio-nba-grid .trend-chart{margin-top:0}
 .studio-nba-grid #ficha-tiros select,.studio-nba-grid .trend-chart select{max-width:100%}
 .studio-nba-grid .trend-chart{container-type:inline-size}
 @media(min-width:1100px){
  .studio-grid{grid-template-columns:minmax(0,1fr) minmax(272px,29%)}
- .studio-grid:not(.recent-grid)>.studio-card{position:sticky;top:88px}
+ .studio-grid>.studio-card{position:sticky;top:88px}
  .peek-return{display:none}
  .league-grid .standings-grid{grid-template-columns:28px minmax(0,1fr) repeat(4,26px) repeat(3,32px) 57px 49px;gap:4px;padding-inline:16px}
  .league-grid .peek>span>span:first-child{display:none}
@@ -73,14 +67,13 @@
  .stats-grid .ranking-chart .statistics-bar-track{display:block;position:static;grid-column:auto}
  .stats-grid .ranking-chart .statistics-bars a small{font-size:11px}
  .stats-grid .rank-peek{font-size:16px}
- .studio-bars small{font-size:9px}
  .player-studio .club-editorial-stage.has-photo{min-height:300px;padding:12px}
  .player-studio .club-editorial-photo{height:100%}
  .player-studio .club-editorial-copy h1{font-size:24px;padding:5px 10px}
  .player-studio .club-subtitle-plate{display:none}
  .player-studio .club-editorial-stage:not(.has-photo){min-height:130px}
- :is(.player-studio,.nba-studio) #ficha-estadisticas>div:first-child .stat-card{padding:10px 6px;overflow-wrap:anywhere}
- :is(.player-studio,.nba-studio) #ficha-estadisticas>div:first-child .stat-card p:not(.score){font-size:10px;line-height:1.3}
+ .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card{padding:10px 6px;overflow-wrap:anywhere}
+ .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card p:not(.score){font-size:10px;line-height:1.3}
  .sport-hero{margin:12px 0;padding:14px;flex-direction:row;align-items:center;gap:6px}
  .sport-hero h1{font-size:26px}
  .sport-hero p{font-size:12px}
@@ -117,8 +110,6 @@
 }.studio-grid .studio-card,.studio-grid .studio-card .score,.studio-projection section{--accent:#11583f;color:#142938}
 .stats-grid .studio-card{--accent:#10577b}
 .studio-projection section{--accent:#563899}
-.league-grid .standings-row .row-link-cell a::after{right:72px}
-.league-grid .standings-row .row-link-cell a::before{display:none}
 .league-grid .standings-row [role=cell]:last-child{position:relative;z-index:6}
 .league-grid .standings-grid{column-gap:7px}
 @media(max-width:639px){.site-band{padding-inline:16px}.league-grid .standings-grid{column-gap:4px}.league-grid .standings-grid>:nth-child(10){padding-left:3px}}
@@ -128,9 +119,8 @@
 .studio-grid .studio-card .studio-action:not(.secondary){color:white}
 .studio-grid .studio-card .studio-action.secondary,.studio-grid .studio-card .peek-return{color:#154456}
 .studio-grid .studio-card .studio-match{color:#1b3d48}
-.studio-grid .studio-card .studio-match span{flex:1}
+.studio-grid .studio-card .studio-match span:not(.team-logo){flex:1}
 .studio-grid .studio-card .studio-match small{white-space:nowrap}
-.studio-grid .studio-card .studio-bars button {color:#143546}
 .studio-info>summary{min-height:30px;align-content:center}
 .studio-lab .studio-info{margin:8px 0}
 .studio-lab .studio-info+section{margin-top:8px}
@@ -151,7 +141,6 @@
 .studio-lab>details{font-size:13px}
 .studio-card .score{line-height:1.2}
 .studio-card .studio-numbers strong{color:var(--accent)}
-.studio-card .studio-bars button{cursor:pointer}
 .studio-nba-grid #ficha-tiros>section>div:first-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .studio-nba-grid #ficha-tiros select{width:100%;font-size:13px}
 .player-studio .club-editorial>details{padding:10px 15px;color:#143746;background:white;border-radius:0 0 12px 12px}
@@ -169,9 +158,6 @@
  .player-studio .club-editorial,.player-studio .profile-navigation,.nba-studio .profile-navigation{margin-bottom:9px}
  .profile-navigation nav ul,.profile-navigation .profile-related{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:14px;white-space:nowrap}
  .profile-navigation nav ul li{flex-shrink:0}
- .player-studio .player-measures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
- .player-measures select{width:100%;min-width:0;font-size:13px}
- .player-measures a{grid-column:1/-1;min-height:36px}
  .statistics-controls{margin-bottom:8px}
  .stats-grid{margin-top:6px}
  .statistics-heading{display:flex;align-items:center;gap:12px}
@@ -205,3 +191,26 @@
 @media(min-width:640px) and (max-width:1279px){
  .sport-primary-nav[data-sport=football] ul{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+/* Standings: the whole row picks the club of the panel and the chosen one points at it. */
+.table-hint{background:#fff;padding:0 16px 12px;font-size:14px;color:#465e6a;border-radius:0 0 8px 8px}
+.table-hint b{color:#152938}
+.table-hint-side{display:none}
+.league-grid .standings-row{cursor:pointer}
+.league-grid .standings-row:hover{background-color:#eef4f0}
+.league-grid .row-link-cell a{width:fit-content;max-width:100%;position:relative}
+.league-grid .row-link-cell a:hover{text-decoration:underline;text-underline-offset:4px}
+.standings-table .peek{min-width:44px;min-height:38px;padding:0 8px;border-radius:4px;border:2px solid #c9d5ce;background:#fff;transition:background-color .15s,border-color .15s}
+.standings-table .peek .display{width:auto;color:inherit}
+.standings-table .standings-row:hover .peek{border-color:#152938}
+.standings-table .peek[aria-pressed=true]{background:#152938;border-color:#152938;color:#fff}
+.standings-table .peek:hover{text-decoration:none}
+.league-grid .standings-row[data-selected=true]{background:linear-gradient(90deg,#fff 30%,color-mix(in srgb,var(--club,#11583f),#fff 72%))}
+.club-summary{border-top:8px solid var(--club,var(--accent));overflow:hidden}
+@media(min-width:1100px){
+ .table-hint-side{display:inline}
+ .table-hint-below{display:none}
+ .league-grid .standings-row[data-selected=true]{transform:skewX(-8deg) translateX(10px)}
+ .league-grid .standings-row[data-selected=true]::after{content:"";position:absolute;left:calc(100% - 1px);top:50%;width:15px;height:26px;transform:translateY(-50%) skewX(8deg);background:var(--club,#11583f);clip-path:polygon(0 0,100% 50%,0 100%)}
+}
+@media(prefers-reduced-motion:reduce){.league-grid .standings-row[data-selected=true]{transform:skewX(-8deg)}}

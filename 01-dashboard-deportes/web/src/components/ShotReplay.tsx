@@ -221,6 +221,29 @@ function Figure({ cam, at, keeper }: { cam: Camera; at: Point3; keeper: boolean 
   );
 }
 
+/** What is known about one shot, ready to be listed. */
+export function shotDetails(shot: MappedShot, xgSource: FootballXgSource, rival: string | null, venue: "Casa" | "Fuera" | null) {
+  const { start, trajectory } = shotPath(shot);
+  // Un tiro al palo se describe por su resultado, no por la clasificación geométrica.
+  const trajectoryText =
+    shot.outcome === "post" ? "Al palo" : trajectory ? TRAJECTORIES[trajectory] : pe.missing;
+  const sit = shot.situation ? (SITUATIONS[shot.situation] ?? OTHER_SITUATION) : pe.missing;
+  const body = shot.body ? (pe.bodyParts[shot.body] ?? shot.body) : pe.missing;
+  const rows: [string, string][] = [
+    ["Resultado", shotOutcome(shot)],
+    ["Minuto", `${shot.minute}′`],
+    ...(rival
+      ? [["Rival", venue ? `${rival}, ${venue === "Casa" ? "en casa" : "fuera"}` : rival] as [string, string]]
+      : []),
+    ["Situación", sit],
+    ["Parte del cuerpo", body],
+    ["Distancia", `${metres.format(distanceMetres(start))} m`],
+    [xgSourceLabel(xgSource), xgPercent(shotXg(shot, xgSource))],
+    ["Trayectoria", trajectoryText],
+  ];
+  return { rows, trajectoryText };
+}
+
 export function ShotReplay({
   shot,
   rival,
@@ -237,7 +260,7 @@ export function ShotReplay({
   focusTitle?: boolean;
   xgSource?: FootballXgSource;
 }) {
-  const { start, end, trajectory, cam, scene } = useMemo(() => {
+  const { start, end, cam, scene } = useMemo(() => {
     const path = shotPath(shot);
     const cam = shooterCamera(path.start, W, H);
     return { ...path, end: path.end ?? path.start, cam, scene: buildScene(cam, path.start, path.end ?? path.start) };
@@ -274,29 +297,13 @@ export function ShotReplay({
   const ballXY = cam.project(ball);
   const shadowXY = cam.project({ ...ball, z: 0 });
   const r = Math.min(14, Math.max(3.5, screenSize(cam, ball, 0.22) / 2));
-  // Misma codificación que el mapa: gol blanco, a puerta amarillo, fuera o
+  // Misma codificación que el mapa: gol dorado, a puerta blanco, fuera o
   // bloqueado blanco discontinuo y algo transparente.
   const goal = shot.ownGoal || shot.outcome === "goal";
   const onTarget = !goal && (shot.outcome === "save" || shot.outcome === "post");
   const off = !goal && !onTarget;
-  const colour = onTarget ? "#ffd35a" : "#ffffff";
-  // Un tiro al palo se describe por su resultado, no por la clasificación geométrica.
-  const trajectoryText =
-    shot.outcome === "post" ? "Al palo" : trajectory ? TRAJECTORIES[trajectory] : pe.missing;
-  const sit = shot.situation ? (SITUATIONS[shot.situation] ?? OTHER_SITUATION) : pe.missing;
-  const body = shot.body ? (pe.bodyParts[shot.body] ?? shot.body) : pe.missing;
-  const rows: [string, string][] = [
-    ["Resultado", shotOutcome(shot)],
-    ["Minuto", `${shot.minute}′`],
-    ...(rival
-      ? [["Rival", venue ? `${rival}, ${venue === "Casa" ? "en casa" : "fuera"}` : rival] as [string, string]]
-      : []),
-    ["Situación", sit],
-    ["Parte del cuerpo", body],
-    ["Distancia", `${metres.format(distanceMetres(start))} m`],
-    [xgSourceLabel(xgSource), xgPercent(shotXg(shot, xgSource))],
-    ["Trayectoria", trajectoryText],
-  ];
+  const colour = goal ? "#ffd35a" : "#ffffff";
+  const { rows, trajectoryText } = shotDetails(shot, xgSource, rival, venue);
   const titleId = `replay-${shot.matchId}-${shot.key}`;
   return (
     <section

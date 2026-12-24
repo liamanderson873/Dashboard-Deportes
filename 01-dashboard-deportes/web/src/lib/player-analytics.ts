@@ -37,6 +37,8 @@ export type PlayerData = {
   coverage?: { finished: number; covered: number };
   summaries?: Partial<Record<"season" | "five", Record<string, Summary>>>;
   peers?: Record<"season" | "five", ReturnType<typeof similarPlayers>>;
+  /** Place of a profile among the players of its position, per 90 minutes of the season. */
+  ranks?: Record<Metric, Rank>;
   ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };
 export type Aggregate = { player: Player; minutes: number; matches: number; teamIds: number[]; totals: Record<Metric, number | null>; coveredMinutes: Record<Metric, number>; coveredMatches: Record<Metric, number> };
 export const metricKeys = Object.keys(METRICS) as Metric[];
@@ -96,8 +98,11 @@ export function ageAt(birth: string | null, on: string): number | null {
   const age=oy-y-(om<m || (om===m && od<d) ? 1 : 0);
   return Number.isFinite(age) && age>=0 && age<100 ? age : null;
 }
+/** Minutes a player needs before being ranked against others. */
+export const RANK_MINUTES = 450;
+export type Rank = { value: number; size: number } | null;
 /** Midrank percentiles within a same-position eligible cohort; a singleton has no rank. */
-export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, minMinutes=180): {value: number; size: number} | null {
+export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, minMinutes=180): Rank {
   const pool=cohort.filter(r=>r.player.position===row.player.position && r.minutes>=minMinutes && r.coveredMinutes[metric]>=r.minutes*0.75);
   const value=metricValue(row,metric,true);
   if (!row.player.position || value===null || row.minutes<minMinutes || row.coveredMinutes[metric]<row.minutes*0.75 || pool.length<2) return null;

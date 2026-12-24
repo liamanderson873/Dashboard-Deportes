@@ -10,6 +10,8 @@ import {
   NbaPlayers,
   NbaStandings,
 } from "./NbaWorkbench";
+import { getNbaShooters } from "@/lib/queries/immersive";
+import { NbaCourt } from "./immersive/NbaCourt";
 import { NbaModels } from "./NbaModels";
 import { EmptyState } from "./EmptyState";
 
@@ -29,7 +31,9 @@ export async function NbaPage({
   const { season: raw } = await params,
     season = nbaSeasonParam(raw);
   if (season === null) notFound();
-  const data = await getNbaData(getSql(), season);
+  const sql = getSql();
+  const data = await getNbaData(sql, season);
+  const shooters = section === "liga" && data.teams.length ? await getNbaShooters(sql, season) : [];
   return (
     <>
       <NbaHeader data={data} active={section} title={title} />
@@ -44,7 +48,10 @@ export async function NbaPage({
         <>
           <NbaCoverage data={data} />
           {section === "liga" ? (
-            <NbaStandings data={data} />
+            <>
+              {shooters.length > 0 && <NbaCourt season={season} shooters={shooters} />}
+              <NbaStandings data={data} />
+            </>
           ) : section === "partidos" ? (
             <NbaGameCards data={data} />
           ) : section === "jugadores" ? (

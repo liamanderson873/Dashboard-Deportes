@@ -39,7 +39,7 @@ export default async function PlayerPage({
   );
   const theme = clubProfileVars("football", { id: team?.localId, name: team?.name });
   return (
-    <div className="club-scope player-studio" style={theme}>
+    <div className="club-scope player-studio ficha ficha-jugador" style={theme}>
       <LeagueHeader
         context={context}
         section="jugadores"

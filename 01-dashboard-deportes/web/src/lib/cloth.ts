@@ -1,0 +1,34 @@
+import { clubColor, clubProfileVars, contrastRatio, type TeamKey } from "./club-colors";
+
+export type Cloth = { base: string; second: string; thread: string; stripes: boolean };
+
+/** Clubs whose first shirt has vertical stripes. */
+const STRIPES = new Set(["67", "71", "77", "78", "80", "81", "90", "92", "98", "102", "108", "109", "263", "354", "397", "402", "1044", "5890"]);
+/** The other stripe, when it is a dark colour. White stripes stay as threads: white text sits on top. */
+const SECOND: Record<string, string> = { "81": "#164a99", "98": "#17090b", "102": "#0c1016", "108": "#0a0e15", "354": "#b01c2e" };
+/** What yellow and white clubs are dyed with when they have no second colour. */
+const NIGHT = "#1d2733", GRASS = "#145c39";
+
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hexOf = (rgb: number[]) => "#" + rgb.map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0")).join("");
+/** Darkens a pale colour without letting it go grey. */
+const deeper = (hex: string) => { const rgb = channels(hex), low = Math.min(...rgb); return hexOf(rgb.map((c) => c * 0.96 - low * 0.05)); };
+const darker = (hex: string, k: number) => hexOf(channels(hex).map((c) => c * k));
+/** Yellow, gold and near-white: they go brown or grey once darkened behind white text. */
+const washesOut = (hex: string) => {
+  const [r, g, b] = channels(hex), top = Math.max(r, g, b);
+  return top - Math.min(r, g, b) < 40 || (r === top && g > r * 0.6 && b < g * 0.8);
+};
+
+/** Dyes for the shirt cloth behind a club page: always dark enough for white text. */
+export function clothFor(team: TeamKey): Cloth {
+  const brand = clubColor("football", team) ?? GRASS, other = clubProfileVars("football", team)["--club-secondary"];
+  let base = !washesOut(brand) ? brand : other === brand || washesOut(other) ? NIGHT : other;
+  while (contrastRatio("#ffffff", base) < 4.5) base = deeper(base);
+  return {
+    base,
+    second: SECOND[String(team.id)] ?? darker(base, 0.62),
+    thread: washesOut(brand) ? brand : "#ffffff",
+    stripes: STRIPES.has(String(team.id)),
+  };
+}

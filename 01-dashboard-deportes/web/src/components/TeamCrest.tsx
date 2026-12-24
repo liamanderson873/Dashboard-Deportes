@@ -68,6 +68,12 @@ export function NbaTeamLogo({
   );
 }
 
+/** Address of a crest for places that need a plain image, such as a chart. */
+export function footballCrestSrc(id: number | null): string | null {
+  if (!id) return null;
+  return football[String(id)]?.src ?? (id >= 1_000_000_000 ? `https://sports.bzzoiro.com/img/team/${id - 1_000_000_000}/` : null);
+}
+
 export function FootballTeamLogo({
   id,
   name,
@@ -79,7 +85,7 @@ export function FootballTeamLogo({
 }) {
   return (
     <TeamCrest
-      crest={id ? (football[String(id)]?.src ?? (id >= 1_000_000_000 ? `https://sports.bzzoiro.com/img/team/${id - 1_000_000_000}/` : null)) : null}
+      crest={footballCrestSrc(id)}
       tla={name
         .split(/\s+/)
         .map((s) => s[0])

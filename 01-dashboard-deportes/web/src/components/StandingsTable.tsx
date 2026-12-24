@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { motion as m } from "motion/react";
 import { TableToolbar, foldTableName } from "./TableToolbar";
 import Link from "next/link";
 import { es } from "@/lib/es";
@@ -32,20 +33,33 @@ function Abbr({ title, children }: { title: string; children: string }) {
   );
 }
 
+/** Season replay around the table: who is selected, how each team moved and what to add to its summary. */
+export type LiveStandings = {
+  moves?: ReadonlyMap<number, number>;
+  motion: boolean;
+  selected: number;
+  onSelect: (id: number) => void;
+  extra: (row: StandingRow) => ReactNode;
+};
+
 export function StandingsTable({
   slug,
   season,
   rows,
   caption = es.standings.defaultCaption,
+  live,
 }: {
   slug: string;
   season: number;
   rows: StandingRow[];
   caption?: string;
+  live?: LiveStandings;
 }) {
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState("position");
-  const [selected, setSelected] = useState<number>();
+  const [own, setOwn] = useState<number>();
+  const selected = live?.selected ?? own;
+  const setSelected = live?.onSelect ?? setOwn;
   const key = "standings:" + slug + ":" + season;
   useEffect(() => {
     try {
@@ -63,9 +77,14 @@ export function StandingsTable({
         return () => cancelAnimationFrame(frame);
       }
     } catch { /* Storage is optional. */ }
-  }, [key]);
+  }, [key, setSelected]);
   function remember(id:number) {
     try {sessionStorage.setItem(key,JSON.stringify({query,order,id}));} catch { /* Private browsing. */ }
+  }
+  function choose(id: number) {
+    setSelected(id);
+    // On small screens the summary is below the table.
+    if (window.innerWidth < 1100) document.getElementById("club-summary")?.focus();
   }
   const visible = rows.filter(r => foldTableName(`${r.team} ${r.shortName}`).includes(foldTableName(query))).toSorted((a, b) => order === "position" ? a.position - b.position : b[order as "goalsFor" | "goalDifference" | "points"] - a[order as "goalsFor" | "goalDifference" | "points"] || a.position - b.position);
   const current = visible.find(r=>r.teamId===selected) ?? visible[0];
@@ -78,7 +97,7 @@ export function StandingsTable({
   return (
     <div className="studio-density data-table-shell standings-table rounded-panel">
       <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar equipo" order={order} onOrder={setOrder} options={[{value:"position",label:"Posición en liga"},{value:"goalsFor",label:"Más goles a favor"},{value:"goalDifference",label:"Diferencia de goles"},{value:"points",label:"Más puntos"}]} count={visible.length} total={rows.length} />
-      <p className="rounded-b-lg bg-card px-4 pb-2 text-xs text-muted">Pulsa los puntos para ver el resumen o el nombre para abrir la ficha.</p>
+      <p className="table-hint"><b>Pulsa una fila</b> y su resumen sale <span className="table-hint-side">a la derecha</span><span className="table-hint-below">debajo de la tabla</span>. Pulsa el nombre para abrir la ficha.</p>
       <div className="studio-grid league-grid">
       <div role="table" aria-label={caption} className="mt-3">
         <div role="rowgroup">
@@ -100,17 +119,21 @@ export function StandingsTable({
           {visible.map((r) => {
             const zone = footballZoneFor(r.position, rows.length, slug, season);
             const name = r.shortName || r.team;
+            const move = live?.moves?.get(r.teamId) ?? 0;
             // The club vars live on a plain wrapper so the white scope of
             // .rotulo can still derive --accent from --club-ink.
             return (
-              <div
+              <m.div
                 key={r.teamId}
+                layout={live?.motion ? "position" : false}
+                transition={{ type: "spring", stiffness: 260, damping: 30 }}
                 style={clubVars(clubColor("football", { id: r.teamId, name: r.team }))}
               >
                 <div
                   role="row"
                   data-selected={current?.teamId===r.teamId}
                   data-zone={zone?.key}
+                  onClick={(e: MouseEvent<HTMLElement>) => { if (!(e.target as Element).closest("a, button")) choose(r.teamId); }}
                   className="rotulo standings-grid standings-row"
                 >
                   <div
@@ -123,6 +146,7 @@ export function StandingsTable({
                       {r.position}
                       {zone && <span className="sr-only"> ({zone.label})</span>}
                     </span>
+                    {move !== 0 && <i className="mk-move" data-sign={move > 0} role="img" aria-label={move > 0 ? "sube" : "baja"} />}
                   </div>
                   <div role="cell" className="row-link-cell min-w-0">
                     <Link
@@ -150,17 +174,19 @@ export function StandingsTable({
                   </div>
                   <div role="cell">
                     <button className="peek" aria-label={r.points+" puntos. Resumen de "+name} aria-pressed={current?.teamId===r.teamId}
-                      onClick={() => {setSelected(r.teamId); if(window.innerWidth<1100) document.getElementById("club-summary")?.focus();}}>
+                      onClick={() => choose(r.teamId)}>
                       <PointsBar points={r.points} max={max} />
                     </button>
                   </div>
                 </div>
-              </div>
+              </m.div>
             );
           })}
         </div>
       </div>
-      {current && <section id="club-summary" tabIndex={-1} aria-live="polite" className="studio-card">
+      {current && <section id="club-summary" tabIndex={-1} aria-live="polite" className="studio-card club-summary"
+        style={clubVars(clubColor("football", { id: current.teamId, name: current.team }))}>
+        <m.div key={current.teamId} initial={live?.motion ? { opacity: 0, x: -14 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }}>
         <h2 className="display flex items-center gap-3 text-2xl"><TeamCrest crest={current.crest} tla={current.tla} size={40}/>{current.shortName || current.team}</h2>
         <div className="studio-numbers">{[["Victorias",current.won],["Empates",current.drawn],["Derrotas",current.lost]].map(([k,v])=><div key={k}>{k}<strong className="score">{v}</strong></div>)}</div>
         <h3 className="display text-xl">Últimos partidos</h3>
@@ -168,10 +194,12 @@ export function StandingsTable({
           const rival=rows.find(t=>t.teamId===opponent);
           return rival && <div key={i} className="studio-match"><TeamCrest crest={rival.crest} tla={rival.tla} size={24}/><span>{rival.shortName||rival.team}</span><b>{gf} – {ga}</b></div>
         })}
+        {live?.extra(current)}
         <p className="text-xs text-muted">Goles de {current.shortName||current.team} primero.</p>
         <Link className="studio-action" onClick={()=>remember(current.teamId)} href={teamHref(slug,season,current.teamId)}>Ver ficha del equipo</Link>
         <Link className="studio-action secondary" href={`/${slug}/${season}/modelos?equipo=${current.teamId}`}>Ver proyección</Link>
         <button className="peek-return" onClick={()=>document.getElementById("club-link-"+current.teamId)?.focus()}>Volver a la tabla</button>
+        </m.div>
       </section>}
       </div>
       {!visible.length && <p role="status" className="table-empty">No hay equipos con ese nombre.</p>}

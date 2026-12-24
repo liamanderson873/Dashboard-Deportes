@@ -11,6 +11,7 @@ export function navigationDestinations(
           "Conferencias, balance y estadísticas de equipo",
           "",
         ],
+        ["Tira tú", "Diez tiros con el acierto real de cada zona", "#tira"],
         [
           "Calendario y partidos",
           "Resultados y centro de cada encuentro",
@@ -50,12 +51,16 @@ export function navigationDestinations(
           "Próximos encuentros y centros de partido",
           "/partidos",
         ],
+        ["Tu quiniela", "Elige quién gana y compárate con el modelo", "/partidos#quiniela"],
+        ["Repetición de partidos", "Los últimos resultados, remate a remate", "/partidos#repeticion"],
         [
           "Resultados por jornada",
           "Recorre los resultados de cada jornada",
           "/resultados",
         ],
         ["Laboratorio de fútbol", "Modelos de remates, xG y simulación de liga", "/modelos"],
+        ["¿Y si pasa esto?", "Fija resultados y vuelve a jugar la liga", "/modelos#y-si"],
+        ["Lupa de tiros", "Cuántos entran desde cada punto del campo", "/estadisticas#lupa"],
         ["Estadísticas", "Rankings de goles, asistencias, xG, tarjetas y equipos", "/estadisticas"],
         [
           "Comparar equipos",
@@ -67,6 +72,7 @@ export function navigationDestinations(
           "Busca un jugador y consulta su rendimiento",
           "/jugadores",
         ],
+        ["Álbum de cromos", "Cada jugador, con sus tiros por detrás", "/jugadores?vista=album"],
         [
           "Comparar jugadores",
           "Compara rendimiento total o por 90 minutos",
@@ -79,7 +85,7 @@ export function navigationDestinations(
         description,
         href: base + path,
       }));
-  return [...destinations, { label: "Estado de los datos", description: "Fechas, cobertura y modelos de ambas competiciones", href: "/estado" }];
+  return [{ label: "Presentación", description: "El estadio, los tiros de la temporada y un partido en 3D", href: "/" }, ...destinations, { label: "Estado de los datos", description: "Fechas, cobertura y modelos de ambas competiciones", href: "/estado" }];
 }
 
 export function navigationContext(pathname: string, nba: boolean) {

@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { ScoreBug } from "@/components/ScoreBug";
+import { ClubCloth } from "@/components/fichas/ClubCloth";
 import { MatchCentre } from "@/components/MatchCentre";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { clothFor } from "@/lib/cloth";
+import { clubColor, clubVars, shirtColors } from "@/lib/club-colors";
+import { vars } from "@/lib/css-vars";
 import { getSql } from "@/lib/db";
 import { loadLeagueContext } from "@/lib/league-context";
 import { getMatchEnrichment, getPlayerData } from "@/lib/queries/players";
@@ -43,6 +46,10 @@ export default async function MatchPage({
     id: away?.localId,
     name: away?.name ?? match.away,
   });
+  const shirt = (t: typeof home, name: string, fallback: string) => {
+    const kit = shirtColors({ id: t?.localId, name: t?.name ?? name });
+    return { ...kit, color: kit.color ?? fallback };
+  };
   const bugTeam = (
     t: typeof home,
     name: string,
@@ -59,7 +66,8 @@ export default async function MatchPage({
         : null) ?? null,
   });
   return (
-    <div className="club-scope" style={clubVars(club)}>
+    <div className="club-scope ficha ficha-partido" style={{ ...clubVars(club), ...vars({ "--rival": awayColor ?? "#c2570c" }) }}>
+      <ClubCloth cloth={clothFor({ id: home?.localId, name: match.home })} rival={clothFor({ id: away?.localId, name: match.away })} />
       <LeagueHeader
         context={context}
         section="partidos"
@@ -88,12 +96,11 @@ export default async function MatchPage({
         enrichment={enrichment}
         base={base}
         sides={{
-          home: { name: match.home, color: club },
-          away: {
-            name: match.away,
-            color: awayColor,
-          },
+          // The same two colours the replay uses when a club has none registered.
+          home: { name: match.home, color: club ?? "#2a66b8" },
+          away: { name: match.away, color: awayColor ?? "#c2570c" },
         }}
+        shirts={{ home: shirt(home, match.home, "#2a66b8"), away: shirt(away, match.away, "#c2570c") }}
       />
     </div>
   );

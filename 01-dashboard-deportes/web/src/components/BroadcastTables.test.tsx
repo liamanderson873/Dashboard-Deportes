@@ -6,6 +6,9 @@ import { PlayerTable } from "./PlayerTable";
 import { aggregatePlayers, type PlayerData } from "@/lib/player-analytics";
 import type { RankingResult, StatisticsState } from "@/lib/statistics";
 
+// jsdom has no matchMedia; rows that move ask for it.
+vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),

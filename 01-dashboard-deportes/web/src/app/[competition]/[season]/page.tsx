@@ -4,14 +4,19 @@ import Link from "next/link";
 import { ACTION_SECONDARY, EmptyState } from "@/components/EmptyState";
 import { KpiCell, KpiStrip } from "@/components/KpiStrip";
 import { LeagueHeader } from "@/components/LeagueHeader";
-import { StandingsLegend, StandingsTable } from "@/components/StandingsTable";
+import { SeasonTable } from "@/components/immersive/SeasonTable";
+import { StandingsLegend } from "@/components/StandingsTable";
 import { TeamCrest } from "@/components/TeamCrest";
 import { formatSeason, pointsForWin } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
 import { es } from "@/lib/es";
+import { thousands } from "@/lib/es-format";
 import { loadLeagueContext } from "@/lib/league-context";
+import { getFootballModelReport } from "@/lib/queries/football-models";
+import { getSeasonResults } from "@/lib/queries/immersive";
 import { getStandings } from "@/lib/queries/standings";
 import { formatDecimalEs, resolveRoute } from "@/lib/route-params";
+import { seasonOutlook } from "@/lib/season-outlook";
 import { sectionHref } from "@/lib/sections";
 import { summarize, type StandingRow } from "@/lib/standings";
 
@@ -49,9 +54,11 @@ export default async function StandingsPage({ params }: Props) {
   }
 
   const sql = getSql();
-  const [context, rows] = await Promise.all([
+  const [context, rows, data, report] = await Promise.all([
     loadLeagueContext(sql, slug, rawSeason),
     getStandings(sql, route.competition.code, route.season),
+    getSeasonResults(sql, route.competition.code, route.season),
+    getFootballModelReport(sql, route.competition.code, route.season),
   ]);
 
   const seasonLabel = formatSeason(context.season);
@@ -63,15 +70,19 @@ export default async function StandingsPage({ params }: Props) {
         context={context}
         section="clasificacion"
         subtitle={es.standings.subtitle(seasonLabel, summary?.matchesPlayed ?? 0)}
+        count={summary ? { value: thousands(data.results.reduce((sum, r) => sum + r.hg + r.ag, 0)), label: "goles en liga" } : undefined}
       />
 
       {summary ? (
         <>
-          <StandingsTable
+          <SeasonTable
             slug={context.competition.slug}
             season={context.season}
             rows={rows}
             caption={es.standings.caption(context.competition.name, seasonLabel)}
+            data={data}
+            outlook={seasonOutlook(data.teams, data.results, report?.fixtures ?? [])}
+            winPoints={pointsForWin(route.competition.code, route.season)}
           />
           <StandingsLegend showZones={rows.length >= 10 && context.season >= 2000} slug={context.competition.slug} season={context.season} total={rows.length} />
           <details className="studio-info"><summary>Resumen y criterios de clasificación</summary>

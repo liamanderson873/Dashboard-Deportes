@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, it, test } from "vitest";
 import { aggregatePlayers, playerRows, similarPlayers, type PlayerData } from "./player-analytics";
 import { forExplorer, forProfile } from "./player-payload";
 
@@ -25,4 +25,18 @@ test("profiles retain comparisons without unrelated match logs", () => {
   expect(profile.players).toHaveLength(1);
   const rows = aggregatePlayers(data.players, data.appearances);
   expect(profile.peers?.season).toEqual(similarPlayers(rows[0], rows));
+});
+
+it("ranks a profile against players of the same position without sending them", () => {
+  const appearance = (playerId: number, matchId: number, goals: number) =>
+    ({ matchId, playerId, teamId: 1, date: "2026-09-01", minutes: 90, metrics: { goals } });
+  const people = [1, 2, 3].map((id) => ({ id, name: `P${id}`, position: "F", birth: null, nationality: null, teamIds: [1] }));
+  const matches = Array.from({ length: 6 }, (_, i) => i);
+  const profile = forProfile({
+    ready: true, imported: null, matches: [], teams: [], players: people,
+    appearances: people.flatMap((p) => matches.map((m) => appearance(p.id, m, p.id))),
+  }, 3);
+  expect(profile.ranks?.goals).toEqual({ value: 100, size: 3 });
+  expect(profile.ranks?.shots).toBeNull();
+  expect(profile.players).toHaveLength(1);
 });

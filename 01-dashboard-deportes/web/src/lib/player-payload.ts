@@ -1,4 +1,4 @@
-import { aggregatePlayers, coverageOf, metricKeys, similarPlayers, type Aggregate, type PlayerData } from "./player-analytics";
+import { aggregatePlayers, coverageOf, metricKeys, percentile, RANK_MINUTES, similarPlayers, type Aggregate, type PlayerData } from "./player-analytics";
 
 function pack(row: Aggregate) {
   return [row.minutes, row.matches, row.teamIds,
@@ -28,8 +28,10 @@ export function forExplorer(data: PlayerData, includeFive = true, keepMatches = 
 export function forProfile(data: PlayerData, id: number): PlayerData {
   const players = data.players.filter(p => p.id === id);
   const cohort = data.players.filter(p => p.position === players[0]?.position);
+  const season = aggregatePlayers(cohort, data.appearances);
+  const own = season.find(r => r.player.id === id);
   const peers = (period: "five" | "season") => {
-    const rows = aggregatePlayers(cohort, data.appearances, period);
+    const rows = period === "season" ? season : aggregatePlayers(cohort, data.appearances, period);
     const target = rows.find(r => r.player.id === id);
     return target ? similarPlayers(target, rows, period === "five" ? 90 : 180) : [];
   };
@@ -37,5 +39,6 @@ export function forProfile(data: PlayerData, id: number): PlayerData {
   const games = new Set(appearances.map(a => a.matchId));
   return { ...data, coverage: coverageOf(data), players, appearances,
     matches: data.matches.filter(m => games.has(m.id)),
-    peers: { season: peers("season"), five: peers("five") } };
+    peers: { season: peers("season"), five: peers("five") },
+    ranks: own && Object.fromEntries(metricKeys.map(k => [k, percentile(own, season, k, RANK_MINUTES)])) as PlayerData["ranks"] };
 }

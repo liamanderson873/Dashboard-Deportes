@@ -9,6 +9,8 @@ import {LeagueHeader} from "./LeagueHeader";
 import {COMPETITIONS} from "@/lib/competitions";
 import {SquadList} from "./SquadList";
 vi.mock('next/navigation',()=>({usePathname:()=>location.pathname,useSearchParams:()=>new URLSearchParams(location.search)}));
+// jsdom has no matchMedia; buttons with motion ask for it.
+vi.stubGlobal('matchMedia',()=>({matches:true,addEventListener(){},removeEventListener(){}}));
 afterEach(cleanup);
 const data:PlayerData={ready:true,imported:null,teams:[],matches:[],appearances:[],players:[{id:45,name:"Jugador conocido",position:"G",birth:null,nationality:null,teamIds:[]},{id:46,name:"Otro jugador",position:"G",birth:null,nationality:null,teamIds:[]}]};
 it("opens both players from a football comparison",()=>{

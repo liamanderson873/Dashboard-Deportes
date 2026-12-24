@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { FootballShot } from "@/lib/football-events";
 import { shotXg, xgPercent, xgSourceLabel, type FootballXgSource } from "@/lib/football-xg";
 import xgModel from "@/lib/football-xg-model.json";
 import { fmt } from "@/lib/players-es";
-import { distanceMetres, shotPath, type ShotPath } from "@/lib/shot-geometry";
+import { distanceMetres, goalCrossing, shotPath, type ShotPath } from "@/lib/shot-geometry";
 import { FootballPitch } from "./FootballPitch";
-import { ShotReplay } from "./ShotReplay";
+import { has3d, ShotStage } from "./fichas/ShotStage";
+import { Segmented } from "./immersive/kit";
+import { shotDetails, ShotReplay } from "./ShotReplay";
 const LABELS: Record<string, string> = {
   goal: "Gol",
   save: "Parado",
@@ -60,10 +62,11 @@ const matches = (value: string, s: FootballShot) => {
 };
 // Los tiros de más de 40 m quedan fuera de la media pista dibujada; siguen en la tabla.
 const PITCH_DEPTH = 40;
-const TARGET = "#ffd35a";
+const GOAL = "#ffd35a";
 const OUTLINE = "#173d1f";
 const input =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
+const noWatch = () => () => {};
 const keyOf = (s: MappedShot) => `${s.matchId}:${s.key}`;
 const radius = (value: number | null) => 0.6 + 1.6 * Math.sqrt(value ?? 0.05);
 
@@ -87,7 +90,7 @@ function ShotMark({
   source: FootballXgSource;
 }) {
   const { start, end } = path;
-  const colour = kind === "target" ? TARGET : "#ffffff";
+  const colour = kind === "goal" ? GOAL : "#ffffff";
   const width = (kind === "goal" ? 0.4 : 0.3) * (selected ? 2 : 1);
   const value = shotXg(shot, source);
   const r = radius(value);
@@ -128,7 +131,7 @@ function ShotMark({
           cx={end.x}
           cy={Math.max(end.d, 0.6)}
           r=".5"
-          fill={kind === "goal" ? "#ffffff" : "none"}
+          fill={kind === "goal" ? GOAL : "none"}
           stroke={colour}
           strokeWidth=".2"
         />
@@ -198,7 +201,12 @@ export function FootballShotMap({
     [selected, setSelected] = useState(""),
     [sideFilter, setSideFilter] = useState<"" | "home" | "away">(""),
     // El título de la repetición solo recibe el foco si se abrió desde el campo.
-    [fromPitch, setFromPitch] = useState(false);
+    [fromPitch, setFromPitch] = useState(false),
+    [view, setView] = useState<"field" | "goal" | "flat">("field"),
+    [broken, setBroken] = useState(false);
+  // Sin WebGL queda el mapa plano, que es el mismo gráfico visto desde arriba.
+  const can3d = useSyncExternalStore(noWatch, has3d, () => true) && !broken;
+  const shown = can3d ? view : "flat";
   // Un filtro sin tiros en la selección actual (p. ej. al cambiar de partido) vuelve a "Todos".
   const effectiveOutcome = shots.some(
     (s) => outcome && matches(outcome, s),
@@ -241,27 +249,46 @@ export function FootballShotMap({
   };
   // Solo se atenúa el resto si el tiro elegido está dibujado en el campo.
   const dimKey = drawn.some(({ s }) => keyOf(s) === activeKey) ? activeKey : "";
+  const inScene = can3d ? drawn.map(({ s, kind, path }) => ({
+    key: keyOf(s), start: path.start, end: path.end, mouth: s.gm ? goalCrossing(s.gm) : null, kind,
+    colour: sides ? sides[sideOf(s)].color : null, radius: radius(shotXg(s, source)),
+    title: `${s.playerName}, ${s.minute}′`, detail: `${shotOutcome(s)}, xG ${xgPercent(shotXg(s, source))}`,
+  })) : [];
+  const inPlay = active && dimKey && replayable ? {
+    title: shotOutcome(active), subtitle: `${active.playerName}, minuto ${active.minute}`,
+    rows: shotDetails(active, source, active.rival ?? null, active.venue ?? null).rows.slice(2),
+    links: [
+      ...(active.playerHref ? [{ href: active.playerHref, label: "Ver ficha" }] : []),
+      ...(active.matchHref ? [{ href: active.matchHref, label: "Ver partido" }] : []),
+    ],
+  } : null;
+  const goals = visible.filter((s) => kindOf(s) === "goal").length, onTarget = visible.filter((s) => matches("A puerta", s)).length;
+  const total = scored.length ? scored.reduce((a, b) => a + b, 0) : null;
   const metres = (s: MappedShot) => distanceMetres(shotPath(s).start);
   const describe = (s: MappedShot) =>
     `${s.playerName}, ${s.matchLabel}, minuto ${s.minute}: ${shotOutcome(s)}, ${xgSourceLabel(source)}: ${xgPercent(shotXg(s, source))}, a ${fmt(metres(s), 1)} m`;
   return (
     <div
       ref={root}
-      className="analysis-panel rounded-panel border border-border p-4 sm:p-5"
+      className="ficha-shots analysis-panel rounded-panel border border-border p-4 sm:p-5"
     >
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="ficha-shots-head">
         <div>
-          <h3 className="display text-xl font-bold">
-            Dónde se generan las ocasiones
-          </h3>
+          <h3 className="display">Dónde se generan las ocasiones</h3>
           <p className="mt-1 text-sm text-muted">
             {coverage}
-            <span className="mt-1 block font-semibold text-fg">
-              {visible.length} tiros localizados
-            </span>
+            <span className="sr-only">{visible.length} tiros localizados</span>
           </p>
         </div>
-        <label className="flex flex-col gap-1 text-sm font-semibold">
+        <dl>
+          {([["Tiros", String(visible.length)], ["A puerta", String(onTarget)], ["Goles", String(goals)], ["xG", fmt(total, 1)]] as const).map(([label, value]) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div className="ficha-shots-filters">
+        {can3d && visible.length > 0 && <div className="ficha-shots-view mk"><Segmented label="Cómo ver los tiros" value={view} onChange={setView} options={[["field", "En el campo"], ["goal", "En la portería"], ["flat", "Desde arriba"]]} /></div>}
+        <label className="flex flex-col gap-1 text-sm">
           Fuente de calidad del tiro
           <select className={input} value={source} onChange={(e) => setSource(e.target.value as FootballXgSource)}>
             <option value="provider">xG del proveedor</option>
@@ -319,19 +346,14 @@ export function FootballShotMap({
           </select>
         </label>
       </div>
-      <div className="mb-4 rounded-control border border-border bg-card p-3 text-sm">
-        <strong>{xgSourceLabel(source)}</strong>
-        <p className="mt-1 font-semibold">xG acumulado: {fmt(scored.length ? scored.reduce((a, b) => a + b, 0) : null, 2)} · {scored.length}/{visible.length} tiros con valor. Suma de probabilidades de los tiros filtrados con dato disponible.</p>
-        <p className="mt-1 text-muted">{source === "model"
-          ? "Dificultad estimada por nuestra regresión logística: una probabilidad menor indica un tiro más difícil. Modelo experimental; usa distancia, ángulo, minuto, localía, parte del cuerpo y situación. Geometría aproximada a la portería más cercana; puede fallar en tiros desde campo propio."
-          : "Valor facilitado por el proveedor; puede ser una estimación del proveedor. No es una predicción de nuestro modelo."}</p>
-        <p className="mt-1 text-muted">El tamaño del punto representa la probabilidad de gol de la fuente elegida. Sin valor disponible se usa un tamaño fijo; no equivale a 0 %.</p>
-        {source === "model" && <p className="mt-1 text-muted">{scored.length} de {visible.length} tiros con predicción. Autogoles y tipos no admitidos quedan sin estimación. No utiliza el resultado observado para calcular la probabilidad. Versión entrenada para {xgModel.season}–{String(xgModel.season + 1).slice(-2)}.</p>}
-      </div>
       {visible.length > 0 ? (
         <>
-          {/* En pantallas anchas la repetición va al lado del campo; en móvil, debajo. */}
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+          {shown !== "flat" ? (
+            <ShotStage shots={inScene} view={shown} picked={inPlay ? activeKey : ""} pick={inPlay} onFail={() => setBroken(true)}
+              onPick={(key) => { setFromPitch(false); setSelected(key); }} />
+          ) : (
+          /* En pantallas anchas la repetición va al lado del campo; en móvil, debajo. */
+          <div className={active && replayable ? "grid items-start gap-4 lg:grid-cols-2" : ""}>
             <div
               className="mx-auto w-full max-w-3xl"
               onKeyDown={(e) => {
@@ -369,26 +391,23 @@ export function FootballShotMap({
                 onClose={closeReplay}
                 focusTitle={fromPitch}
               />
-            ) : (
-              <p className="hidden rounded-control border border-border p-4 text-sm text-muted lg:block">
-                {active
-                  ? "Este tiro no tiene datos de trayectoria para verlo desde la posición del jugador."
-                  : "Pulsa un tiro del campo para verlo desde la posición del jugador."}
-              </p>
+            ) : active && (
+              <p className="mt-3 text-sm text-muted">Este tiro no tiene datos de trayectoria para verlo desde la posición del jugador.</p>
             )}
           </div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+          )}
+          <ul className="ficha-shots-legend">
             <li className="flex items-center gap-2">
               <svg aria-hidden="true" viewBox="0 0 26 8" className="h-2 w-6">
-                <line x1="1" y1="4" x2="21" y2="4" stroke="#ffffff" strokeWidth="1.6" />
-                <circle cx="22" cy="4" r="2.5" fill="#ffffff" />
+                <line x1="1" y1="4" x2="21" y2="4" stroke={GOAL} strokeWidth="1.6" />
+                <circle cx="22" cy="4" r="2.5" fill={GOAL} />
               </svg>
               Gol
             </li>
             <li className="flex items-center gap-2">
               <svg aria-hidden="true" viewBox="0 0 26 8" className="h-2 w-6">
-                <line x1="1" y1="4" x2="20" y2="4" stroke={TARGET} strokeWidth="1.6" />
-                <circle cx="22" cy="4" r="2.2" fill="none" stroke={TARGET} strokeWidth="1" />
+                <line x1="1" y1="4" x2="20" y2="4" stroke="#ffffff" strokeWidth="1.6" />
+                <circle cx="22" cy="4" r="2.2" fill="none" stroke="#ffffff" strokeWidth="1" />
               </svg>
               Parado o al poste
             </li>
@@ -466,6 +485,16 @@ export function FootballShotMap({
         penaltis. El mapa puede ser parcial y no sustituye al marcador ni al
         total de tiros.
       </p>
+      <details className="mb-3 text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">Qué mide el xG de este mapa</summary>
+        <strong>{xgSourceLabel(source)}</strong>
+        <p className="mt-1 font-semibold">xG acumulado: {fmt(total, 2)} · {scored.length}/{visible.length} tiros con valor. Suma de probabilidades de los tiros filtrados con dato disponible.</p>
+        <p className="mt-1 text-muted">{source === "model"
+          ? "Dificultad estimada por nuestra regresión logística: una probabilidad menor indica un tiro más difícil. Modelo experimental; usa distancia, ángulo, minuto, localía, parte del cuerpo y situación. Geometría aproximada a la portería más cercana; puede fallar en tiros desde campo propio."
+          : "Valor facilitado por el proveedor; puede ser una estimación del proveedor. No es una predicción de nuestro modelo."}</p>
+        <p className="mt-1 text-muted">El tamaño del punto representa la probabilidad de gol de la fuente elegida. Sin valor disponible se usa un tamaño fijo; no equivale a 0 %.</p>
+        {source === "model" && <p className="mt-1 text-muted">{scored.length} de {visible.length} tiros con predicción. Autogoles y tipos no admitidos quedan sin estimación. No utiliza el resultado observado para calcular la probabilidad. Versión entrenada para {xgModel.season}–{String(xgModel.season + 1).slice(-2)}.</p>}
+      </details>
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer py-3 font-semibold">
           Ver tiros en tabla

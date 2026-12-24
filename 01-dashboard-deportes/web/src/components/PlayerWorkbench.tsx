@@ -20,6 +20,9 @@ import { MatchCards } from "./UpcomingMatchCards";
 import { Empty, Field, button, control, usePersonal } from "./PlayerShared";
 import { Coverage } from "./TeamPlayerStats";
 import { PlayerTable } from "./PlayerTable";
+import { PlayerAlbum } from "./immersive/PlayerAlbum";
+import { FollowedAlbum, PickScore, type ScoredMatch } from "./immersive/Personal";
+import { Segmented } from "./immersive/kit";
 import { Comparison } from "./PlayerProfile";
 
 export { PlayerStar, TeamFollow } from "./PlayerFollow";
@@ -33,7 +36,9 @@ export function PlayerWorkbench({
   now,
   initial = {},
   surface = "players",
+  forecasts = [],
 }: {
+  forecasts?: ScoredMatch[];
   data: PlayerData;
   base: string;
   today: string;
@@ -66,6 +71,7 @@ export function PlayerWorkbench({
       initial.period === "five" ? "five" : "season",
     ),
     [mode, setMode] = useState<MetricMode>(initial.mode === "90" ? "90" : initial.mode === "game" ? "game" : "total");
+  const [view, setView] = useState<"list" | "album">(initial.vista === "album" ? "album" : "list");
   const per90 = mode === "90";
   const [a, setA] = useState(initial.a ?? ""),
     [b, setB] = useState(initial.b ?? "");
@@ -119,6 +125,7 @@ export function PlayerWorkbench({
       mode,
       a,
       b,
+      vista: view === "album" ? "album" : "",
     })) {
       if (v) p.set(k, v);
     }
@@ -140,6 +147,7 @@ export function PlayerWorkbench({
     mode,
     a,
     b,
+    view,
     surface,
   ]);
   const star = (id: number) => update((s) => togglePersonal(s, "players", id));
@@ -372,16 +380,32 @@ export function PlayerWorkbench({
             {filtered.length} jugadores de {data.players.length} en el catálogo.{" "}
             {pe.age}: {today}.
           </p>
-          <PlayerTable
-            rows={filtered}
-            base={base}
-            teams={data.teams}
-            per90={mode}
-            extraMetric={sort === "minutes" ? undefined : sort}
-            sort={sort}
-            starred={state.players}
-            onStar={star}
-          />
+          <div className="mk mb-4">
+            <Segmented label="Cómo verlos" value={view} onChange={setView} options={[["list", "Lista"], ["album", "Álbum"]]} />
+          </div>
+          {view === "album" ? (
+            <PlayerAlbum
+              key={`${query}|${team}|${position}|${sort}|${mode}|${period}`}
+              rows={filtered}
+              cohort={rows}
+              teams={data.teams}
+              base={base}
+              starred={state.players}
+              onStar={star}
+            />
+          ) : (
+            <PlayerTable
+              rows={filtered}
+              base={base}
+              teams={data.teams}
+              per90={mode}
+              extraMetric={sort === "minutes" ? undefined : sort}
+              sort={sort}
+              onSort={setSort}
+              starred={state.players}
+              onStar={star}
+            />
+          )}
         </>
       )}
       {tab === "comparar" && (
@@ -420,6 +444,15 @@ export function PlayerWorkbench({
       )}
       {tab === "favoritos" && (
         <>
+          <FollowedAlbum
+            rows={rows.filter((r) => state.players.includes(r.player.id))}
+            cohort={rows}
+            teams={data.teams}
+            base={base}
+            starred={state.players}
+            onStar={star}
+          />
+          <PickScore matches={forecasts} base={base} />
           <h2 className="display mb-3 text-2xl font-bold text-fg">
             {pe.favoriteTeams}
           </h2>

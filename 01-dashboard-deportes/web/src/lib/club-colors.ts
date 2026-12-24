@@ -123,6 +123,15 @@ const SECONDARY: Record<Sport, Record<string, string>> = {
   nba: { "1610612747": "#552583", "1610612744": "#1d428a", "1610612738": "#005a2b", "1610612752": "#006bb6", "1610612739": "#6f263d" },
 };
 
+/** Clubs that play in white although their brand colour is another. */
+const WHITE_SHIRTS = new Set(["7", "10", "18", "63", "73", "86", "95", "341", "516", "559"]);
+
+/** What a drawn shirt wears: white body and brand sleeves for the clubs that play in white. */
+export function shirtColors(team: TeamKey): { color: string | null; trim: string | null } {
+  const brand = clubColor("football", team), id = String(team.id);
+  return WHITE_SHIRTS.has(id) ? { color: "#ffffff", trim: brand } : { color: brand, trim: SECONDARY.football[id] ?? null };
+}
+
 export function clubProfileVars(sport: Sport, team: TeamKey): ClubVars {
   const color = clubColor(sport, team);
   const vars = clubVars(color);

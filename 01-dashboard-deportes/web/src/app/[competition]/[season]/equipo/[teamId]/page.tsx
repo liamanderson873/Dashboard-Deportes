@@ -7,7 +7,11 @@ import { KpiCell, KpiStrip } from "@/components/KpiStrip";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { LineChart } from "@/components/LineChart";
 import { PanelSection } from "@/components/PanelSection";
-import { SplitRecord } from "@/components/SplitRecord";
+import { ClubCloth } from "@/components/fichas/ClubCloth";
+import { ElevenPitch } from "@/components/fichas/ElevenPitch";
+import { Mirror } from "@/components/fichas/Mirror";
+import { SeasonChase } from "@/components/fichas/SeasonChase";
+import { SeasonStrip } from "@/components/fichas/SeasonStrip";
 import { SquadList } from "@/components/SquadList";
 import { StatGrid } from "@/components/StatGrid";
 import { TeamHeader } from "@/components/TeamHeader";
@@ -23,16 +27,23 @@ import {
   type TeamSeasonRow,
 } from "@/components/TeamSeasonsTable";
 import type { Series } from "@/lib/chart";
-import { clubProfileVars } from "@/lib/club-colors";
+import { clubColor, clubProfileVars, shirtColors } from "@/lib/club-colors";
 import { formatSeason, pointsForWin } from "@/lib/competitions";
 import { getSql } from "@/lib/db";
 import { es } from "@/lib/es";
+import { dayMonth } from "@/lib/es-format";
+import { clothFor } from "@/lib/cloth";
+import { usualShapes } from "@/lib/lineup";
+import { aggregatePlayers } from "@/lib/player-analytics";
 import { loadLeagueContext } from "@/lib/league-context";
+import { getSeasonResults } from "@/lib/queries/immersive";
 import { getStandings } from "@/lib/queries/standings";
+import { seasonChase } from "@/lib/season-table";
 import {
   getAdvancedStats,
   getBsdAdvancedStats,
   getSquad,
+  getTeamLineups,
   getTeamMatches,
   getTeamProfile,
   getTeamSeasons,
@@ -122,10 +133,12 @@ export default async function TeamPage({ params }: Props) {
   const providerTeamId = await getProviderTeamId(sql, teamId);
   const useBsdStats=legacyStats.matchesWithStats===0&&providerTeamId!==null;
   const stats=useBsdStats?await getBsdAdvancedStats(sql,code,route.season,providerTeamId!):legacyStats;
-  const playerData =
-    providerTeamId === null
-      ? null
-      : await getPlayerData(sql, code, route.season, { team: providerTeamId });
+  const [playerData, lineups, seasonData] = await Promise.all([
+    providerTeamId === null ? null : getPlayerData(sql, code, route.season, { team: providerTeamId }),
+    providerTeamId === null ? [] : getTeamLineups(sql, code, route.season, providerTeamId),
+    getSeasonResults(sql, code, route.season),
+  ]);
+  const chase = seasonChase(seasonData.teams, seasonData.results, winPoints);
   const s = es.team.stats;
 
   const evo = es.team.evolution;
@@ -165,9 +178,26 @@ export default async function TeamPage({ params }: Props) {
   );
 
   const theme = clubProfileVars("football", { id: teamId, name: profile.name });
+  const color = clubColor("football", { id: teamId, name: profile.name });
+  const trim = theme["--club-secondary"] === color ? null : theme["--club-secondary"];
+  const base = `/${context.competition.slug}/${context.season}`;
+  const played = matches.filter((t) => t.result !== null);
+  const TONES = { W: "win", D: "draw", L: "loss" } as const;
+  const shapes = usualShapes(lineups.map((l) => ({ formation: l.formation, ids: l.players.map((p) => p.id) }))).slice(0, 4);
+  const totals = new Map(playerData && providerTeamId !== null
+    ? aggregatePlayers(playerData.players, playerData.appearances, "season", providerTeamId).map((r) => [r.player.id, r]) : []);
+  const starters = [...new Map(lineups.flatMap((l) => l.players).map((p) => [p.id, p])).values()].map((p) => {
+    const r = totals.get(p.id);
+    return {
+      id: p.id, name: p.name, position: p.position, minutes: r?.minutes ?? 0, matches: r?.matches ?? 0,
+      goals: r?.totals.goals ?? null, assists: r?.totals.assists ?? null, shots: r?.totals.shots ?? null, keyPasses: r?.totals.keyPasses ?? null,
+      recoveries: r?.totals.recoveries ?? null, saves: r?.totals.saves ?? null, xg: r?.totals.xg ?? null,
+    };
+  });
 
   return (
-    <div className="club-scope" style={theme}>
+    <div className="club-scope ficha ficha-equipo" style={theme}>
+      <ClubCloth cloth={clothFor({ id: teamId, name: profile.name })} />
       <LeagueHeader
         context={context}
         section={null}
@@ -181,9 +211,9 @@ export default async function TeamPage({ params }: Props) {
       />
       <TeamHeader profile={profile} />
       {providerTeamId !== null && (
-        <div className="mb-6">
+        <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2">
           <TeamFollow id={providerTeamId} />
-          <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4" href={`/${context.competition.slug}/${context.season}/estadisticas?view=teams&team=${providerTeamId}`}>Explorar todas las estadísticas del equipo ↗</Link>
+          <Link className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4" href={`/${context.competition.slug}/${context.season}/estadisticas?view=teams&team=${providerTeamId}`}>Explorar todas las estadísticas del equipo ↗</Link>
         </div>
       )}
 
@@ -215,21 +245,54 @@ export default async function TeamPage({ params }: Props) {
         </KpiStrip>
       </PanelSection>
 
+      {played.length > 0 && <PanelSection title="La temporada, partido a partido" note="Cada barra es la diferencia de goles. Pulsa una para ver el partido.">
+        <SeasonStrip
+          label={`Partidos jugados por ${profile.name}`}
+          bars={played.map((t) => ({
+            id: t.match.id,
+            rival: t.opponent.shortName,
+            meta: `${t.match.matchday === null ? "" : `Jornada ${t.match.matchday}, `}${t.isHome ? "en casa" : "fuera"}, ${dayMonth(t.match.utcDate)}`,
+            crest: t.opponent.crest,
+            tla: t.opponent.tla,
+            href: detailLinks[t.match.id] ? `${base}/partido/${detailLinks[t.match.id]}` : undefined,
+            value: t.goalsFor! - t.goalsAgainst!,
+            figure: `${t.goalsFor}–${t.goalsAgainst}`,
+            tone: TONES[t.result!],
+            outcome: es.form.results[t.result!],
+          }))}
+        />
+      </PanelSection>}
+
+      {shapes.length > 0 && <PanelSection title="Cómo juega" note="Las formaciones con las que ha empezado cada partido. En cada puesto, quien más veces lo ha ocupado.">
+        <div className="mk"><ElevenPitch shapes={shapes} players={starters} {...shirtColors({ id: teamId, name: profile.name })} base={base} /></div>
+      </PanelSection>}
+
       <PanelSection title={es.team.split.title}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SplitRecord label={es.team.summary.home} record={home} />
-          <SplitRecord label={es.team.summary.away} record={away} />
-        </div>
+        <Mirror
+          left={{ name: es.team.summary.home, color }}
+          right={{ name: es.team.summary.away, color: trim }}
+          rows={[
+            { label: "Puntos", left: home.points, right: away.points },
+            { label: "Partidos", left: home.played, right: away.played },
+            { label: "Victorias", left: home.won, right: away.won },
+            { label: "Empates", left: home.drawn, right: away.drawn },
+            { label: "Derrotas", left: home.lost, right: away.lost },
+            { label: "Goles a favor", left: home.goalsFor, right: away.goalsFor },
+            { label: "Goles en contra", left: home.goalsAgainst, right: away.goalsAgainst },
+          ]}
+        />
       </PanelSection>
 
       <PanelSection title={evo.title}>
-        <LineChart
+        {chase.some((t) => t.id === teamId && t.places.length > 1) && <SeasonChase teams={chase} me={teamId} league={context.competition.name} />}
+        {/* With a single season there is nothing to compare: the race already tells it. */}
+        {chartSeries.length > 1 && <div className="mt-6"><LineChart
           series={chartSeries}
           ariaLabel={evo.chartLabel(profile.name)}
           xLabel={evo.xLabel}
           yLabel={evo.yLabel}
-        />
-        <TeamSeasonsTable rows={seasonRows} />
+        /></div>}
+        {seasonRows.length > 1 && <TeamSeasonsTable rows={seasonRows} />}
       </PanelSection>
 
       <PanelSection
@@ -277,12 +340,15 @@ export default async function TeamPage({ params }: Props) {
       )}
 
       <PanelSection title={es.team.matches.title}>
-        <TeamMatchList
-          detailLinks={detailLinks}
-          slug={context.competition.slug}
-          season={context.season}
-          matches={matches}
-        />
+        <details className="ficha-more">
+          <summary>Ver los {matches.length} partidos con fecha y análisis</summary>
+          <TeamMatchList
+            detailLinks={detailLinks}
+            slug={context.competition.slug}
+            season={context.season}
+            matches={matches}
+          />
+        </details>
       </PanelSection>
     </div>
   );

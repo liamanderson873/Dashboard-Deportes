@@ -464,7 +464,7 @@ export function NbaShotMap({
           </p>
         </div>
       </div>
-      <div tabIndex={0} role="region" aria-label="Tabla desplazable de rendimiento por zonas" className="mt-5 overflow-x-auto rounded-panel border border-border bg-card">
+      <div tabIndex={0} role="region" aria-label="Tabla desplazable de rendimiento por zonas" className="mt-5 tabla overflow-x-auto rounded-panel border border-border bg-card">
         <table className="w-full text-left text-sm">
           <caption className="p-4 text-left font-semibold">
             Rendimiento por zonas en el periodo y el valor seleccionados
@@ -478,8 +478,8 @@ export function NbaShotMap({
                 "FG% real",
                 "FG% esperado",
                 "Diferencia (pp)",
-              ].map((h) => (
-                <th key={h} className="whitespace-nowrap p-3">
+              ].map((h, i) => (
+                <th key={h} scope="col" className={i ? "tabla-num" : undefined}>
                   {h}
                 </th>
               ))}
@@ -489,20 +489,20 @@ export function NbaShotMap({
             {zones.map((z) => (
               <tr
                 key={z.zone}
-                className={`border-t border-border ${zone === z.zone ? "bg-accent-soft" : ""}`}
+                data-on={zone === z.zone || undefined}
               >
                 <th scope="row" className="min-w-44 p-3 font-medium">
                   {shotZoneLabels[z.zone]}
                 </th>
-                <td className="num p-3">{z.n}</td>
-                <td className="num p-3">{z.made}</td>
-                <td className="num p-3">
+                <td className="num tabla-figure">{z.n}</td>
+                <td className="num tabla-figure">{z.made}</td>
+                <td className="num tabla-figure">
                   {z.n ? nbaFormat((100 * z.made) / z.n) : "—"}
                 </td>
-                <td className="num p-3">
+                <td className="num tabla-figure">
                   {z.expected !== null ? nbaFormat(100 * z.expected) : "—"}
                 </td>
-                <td className="num p-3">
+                <td className="num tabla-figure">
                   {z.n && z.expected !== null && z.predicted === z.n
                     ? nbaFormat(100 * (z.made / z.n - z.expected))
                     : "—"}
