@@ -15,6 +15,8 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://crests.football-data.org https://sports.bzzoiro.com",
+  // The clip of the season's race is played from the browser's own memory.
+  "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -35,11 +37,15 @@ const nextConfig: NextConfig = {
       ],
     }];
   },
+  // Crests of the clubs that only the second provider has. From this address the browser lets them be drawn in pictures and clips.
+  async rewrites() {
+    return [{ source: "/escudos/:id(\\d+)", destination: "https://sports.bzzoiro.com/img/team/:id/" }];
+  },
   // Dev only: lets the dev server's client scripts load when the page is opened via 127.0.0.1.
   allowedDevOrigins: ["127.0.0.1"],
   serverExternalPackages: ["@electric-sql/pglite"],
   outputFileTracingIncludes: {
-    "/*": ["./demo-data/snapshot.tar.gz", "./node_modules/@electric-sql/pglite/dist/*.wasm", "./node_modules/@electric-sql/pglite/dist/*.data"],
+    "/*": ["./demo-data/snapshot.tar.gz", "./demo-data/season-history.json", "./node_modules/@electric-sql/pglite/dist/*.wasm", "./node_modules/@electric-sql/pglite/dist/*.data"],
   },
   images: {
     qualities: [75, 90],

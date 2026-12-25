@@ -8,6 +8,8 @@ La demo sirve la temporada 2026–27 desde una copia privada de lectura en Verce
 
 El exportador lee las tablas deportivas de `scripts/sync_demo.py` en una única transacción de lectura. Conserva los catálogos comunes y filtra la temporada. `web/scripts/pack-demo.mjs` crea una base PGlite comprimida fuera de `public`. No subas `web/demo-data` a GitHub.
 
+La ficha de equipo compara la temporada con las dos anteriores. Ese resumen de puntos sale de los CSV descargados con `node scripts/pack-history.mjs`, desde `web`, y se guarda en `demo-data/season-history.json`, que tampoco va a Git. Si falta, la gráfica muestra solo la temporada actual.
+
 El publicador prepara una carpeta temporal con la web, la vinculación a Vercel y la copia. Despliega con `MARCADOR_SNAPSHOT=1` sin asignar el dominio, comprueba el estado, LaLiga y la NBA, y solo después promociona la versión. Los errores previos a la promoción dejan la versión anterior en servicio.
 
 Cada instancia carga la copia al recibir la primera consulta. Reutiliza consultas durante cinco minutos con un máximo de 256 entradas y un presupuesto aproximado de 16 MiB de resultados serializados. Una versión nueva empieza con su propia caché. Los arranques en frío, la transferencia web y la ejecución siguen consumiendo recursos de Vercel.

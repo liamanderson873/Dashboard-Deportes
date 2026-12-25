@@ -7,6 +7,9 @@ import "./studio.css";
 import "./immersive.css";
 import "./landing.css";
 import "./fichas.css";
+import "./fondos.css";
+import "./piezas.css";
+import "./marco.css";
 import { PageWipe } from "@/components/immersive/PageWipe";
 import { NIGHT_SCRIPT } from "@/lib/night";
 
@@ -46,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="shell min-h-dvh">{children}</main>
         <PageWipe />
         <footer className="border-t border-border bg-card px-4 py-6 text-sm text-muted sm:px-6">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mx-auto flex max-w-(--page) flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>Marcador, proyecto personal. Datos importados, sin directo.</p>
             <nav aria-label="Información del proyecto" className="flex flex-wrap gap-x-6 gap-y-2">
               <Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/estado">Estado de los datos</Link>

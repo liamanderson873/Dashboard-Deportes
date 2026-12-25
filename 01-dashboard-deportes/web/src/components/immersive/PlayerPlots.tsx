@@ -123,7 +123,7 @@ export function Radar({ rows, cohort = [], ranks, color }: { rows: Aggregate[]; 
           >
             {label}
             {single && (
-              <tspan x={x.toFixed(1)} dy="13" fontWeight="800" fill="#16201a">
+              <tspan x={x.toFixed(1)} dy="1.1em" fontWeight="800" fill="#16201a">
                 {values[0][i] === null ? "—" : Math.round(values[0][i]!)}
               </tspan>
             )}

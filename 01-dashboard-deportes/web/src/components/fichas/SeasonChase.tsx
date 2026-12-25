@@ -6,6 +6,7 @@ import { clubColor } from "@/lib/club-colors";
 import { vars } from "@/lib/css-vars";
 import type { ChaseTeam } from "@/lib/season-table";
 import { Segmented, useMotionOn } from "../immersive/kit";
+import { useRoom } from "../immersive/use-width";
 import { FootballTeamLogo } from "../TeamCrest";
 
 const SMOOTH = 8;
@@ -18,16 +19,23 @@ const between = (values: number[], t: number, soft: boolean) => {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The club's season against the whole league, drawn match by match. */
-export function SeasonChase({ teams, me, league }: { teams: ChaseTeam[]; me: number; league: string }) {
+export function SeasonChase({ teams, me, league, start = "places", onMe }: {
+  teams: ChaseTeam[];
+  me: number;
+  league: string;
+  start?: "places" | "points";
+  /** In the league page any team can be the main one: the last chosen takes the lead and the one before is its rival. */
+  onMe?: (id: number) => void;
+}) {
   const motion = useMotionOn();
   const last = teams[0].places.length - 1;
   const mine = teams.find((t) => t.id === me)!;
   const at = teams.indexOf(mine);
   const [rivalId, setRival] = useState(teams[at === 0 ? 1 : 0].id);
-  const [mode, setMode] = useState<"places" | "points">("places");
+  const [mode, setMode] = useState<"places" | "points">(start);
   const [time, setTime] = useState(last);
   /** 0 draws places and 1 draws points; in between the lines are changing shape. */
-  const [blend, setBlend] = useState(0);
+  const [blend, setBlend] = useState(start === "points" ? 1 : 0);
   const [playing, setPlaying] = useState(false);
   const run = useRef<AnimationPlaybackControls | null>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -38,7 +46,7 @@ export function SeasonChase({ teams, me, league }: { teams: ChaseTeam[]; me: num
     return () => { observer.disconnect(); run.current?.stop(); };
   }, []);
 
-  const small = width < 600, height = small ? 470 : 560;
+  const small = width < 600, room = useRoom(350, 340, 620), height = small ? 470 : room;
   const box = { left: small ? 40 : 46, right: width - (small ? 34 : 46), top: 24, bottom: height - 40 };
   const most = Math.max(1, ...teams.map((t) => t.points.at(-1)!));
   const x = (t: number) => box.left + ((box.right - box.left) * t) / Math.max(1, last);
@@ -52,7 +60,7 @@ export function SeasonChase({ teams, me, league }: { teams: ChaseTeam[]; me: num
   // eslint-disable-next-line react-hooks/exhaustive-deps -- x and y follow from these
   })), [teams, width, blend]);
 
-  const rival = teams.find((t) => t.id === rivalId)!;
+  const rival = teams.find((t) => t.id === rivalId && t !== mine) ?? teams[at === 0 ? 1 : 0];
   const round = Math.round(time);
   const gap = between(mine.points, round, false) - between(rival.points, round, false);
   const play = () => {
@@ -69,6 +77,12 @@ export function SeasonChase({ teams, me, league }: { teams: ChaseTeam[]; me: num
   const go = (to: number) => { run.current?.stop(); setPlaying(false); setTime(to); };
   const shade = (team: ChaseTeam) => clubColor("football", team) ?? "#8b929a";
   const front = [rival, mine];
+  /** Between the two lines, apart for the stretches where each one is ahead. */
+  const gaps = { ahead: "", behind: "" };
+  for (let i = 0; i < last; i++) {
+    const [a, b, c, d] = [y(mine, i), y(mine, i + 1), y(rival, i + 1), y(rival, i)];
+    gaps[a + b <= c + d ? "ahead" : "behind"] += `M${x(i)} ${a}L${x(i + 1)} ${b}V${c}L${x(i)} ${d}Z`;
+  }
   const ticks = mode === "places" ? [1, Math.round(teams.length / 4), Math.round(teams.length / 2), Math.round((teams.length * 3) / 4), teams.length] : [0, 1, 2, 3, 4].map((i) => Math.round((most * i) / 4));
 
   return (
@@ -88,24 +102,25 @@ export function SeasonChase({ teams, me, league }: { teams: ChaseTeam[]; me: num
       </div>
       <div className="ficha-chase-plot" ref={host} style={{ height }}>
         <svg width={width} height={height} role="img" aria-label={`${mode === "places" ? "Puesto" : "Puntos"} de los ${teams.length} equipos de ${league} partido a partido. ${mine.name} acaba ${mine.places[last]}.º con ${mine.points[last]} puntos.`}>
-          <defs><clipPath id="chase-done"><rect x="0" y="0" width={x(time)} height={height} /></clipPath></defs>
+          <defs><clipPath id="chase-done"><rect x="0" y="0" width={Math.max(0, x(time))} height={height} /></clipPath></defs>
           {ticks.map((v) => { const at = mode === "places" ? place(v) : point(v); return <g key={v}><path className="ficha-chase-grid" d={`M${box.left} ${at}H${box.right}`} /><text x={box.left - 12} y={at + 5} textAnchor="end">{mode === "places" ? `${v}.º` : v}</text></g>; })}
-          {Array.from({ length: last + 1 }, (_, i) => i).filter((i) => i === 0 || (i + 1) % 5 === 0).map((i) => <text key={i} x={x(i)} y={height - 10} textAnchor="middle">{i + 1}</text>)}
+          {Array.from({ length: last + 1 }, (_, i) => i).filter((i) => i === 0 || ((i + 1) % 5 === 0 && x(i) < box.right - 78)).map((i) => <text key={i} x={x(i)} y={height - 10} textAnchor="middle">{i + 1}</text>)}
           <text x={box.right} y={height - 10} textAnchor="end">partidos</text>
           <g fill="none" strokeLinejoin="round" strokeLinecap="round">
             {front.map((t) => <path key={t.id} d={lines.get(t.id)} stroke={shade(t)} strokeWidth="3" opacity=".28" />)}
             <g clipPath="url(#chase-done)">
+              {Object.entries(gaps).map(([side, d]) => <path key={side} className="climb-gap" data-side={side} d={d} stroke="none" opacity={blend} />)}
               {teams.filter((t) => !front.includes(t)).map((t) => <path key={t.id} className="ficha-chase-rest" d={lines.get(t.id)} />)}
               {front.map((t) => <g key={t.id}><path d={lines.get(t.id)} stroke={shade(t)} strokeWidth={t === mine ? 13 : 9} /><path d={lines.get(t.id)} stroke="#fff" strokeWidth={t === mine ? 3.5 : 2} /></g>)}
             </g>
           </g>
         </svg>
         {teams.map((t) => {
-          const kind = t === mine ? "me" : t === rival ? "rival" : undefined, size = kind ? 40 : small ? 18 : 22;
+          const kind = t === mine ? "me" : t === rival ? "rival" : undefined, size = kind ? 40 : small ? 18 : Math.min(24, Math.round(height / teams.length) - 2);
           return (
             <button
               key={t.id} type="button" data-kind={kind} disabled={t === mine} aria-pressed={t === mine ? undefined : t === rival}
-              aria-label={t === mine ? t.name : `Comparar con ${t.name}`} title={t.name} onClick={() => setRival(t.id)}
+              aria-label={t === mine ? t.name : onMe ? `Seguir a ${t.name}` : `Comparar con ${t.name}`} title={t.name} onClick={() => { if (onMe) { onMe(t.id); setRival(me); } else setRival(t.id); }}
               style={{ transform: `translate(${(x(time) + (kind ? 4 : 14) - 22).toFixed(1)}px, ${(y(t, time) - 22).toFixed(1)}px)` }}
             >
               <FootballTeamLogo id={t.id} name={t.name} size={size} />
@@ -113,7 +128,7 @@ export function SeasonChase({ teams, me, league }: { teams: ChaseTeam[]; me: num
           );
         })}
       </div>
-      <p className="ficha-chase-note">Pulsa un escudo para compararlo. Los empates a puntos se deciden por diferencia de goles.</p>
+      <p className="ficha-chase-note">{onMe ? "Pulsa un escudo para seguir a ese equipo; el anterior se queda como rival." : "Pulsa un escudo para compararlo."} Los empates a puntos se deciden por diferencia de goles.</p>
       <details className="chart-data-table"><summary>Ver los valores en tabla</summary><div className="overflow-x-auto"><table>
         <caption className="sr-only">Puesto y puntos de {mine.name} y {rival.name} tras cada partido</caption>
         <thead><tr><th scope="col">Partido</th>{[mine, rival].map((t) => <th key={t.id} scope="col">{t.short}</th>)}</tr></thead>

@@ -63,19 +63,6 @@
   display: flex;
   gap: 10px;
 }
-.mk-rail {
-  width: 100%;
-  overflow: hidden;
-  touch-action: pan-y;
-}
-.mk-train {
-  display: flex;
-  width: max-content;
-  cursor: grab;
-}
-.mk-train:active {
-  cursor: grabbing;
-}
 .mk-hold {
   position: relative;
   overflow: hidden;
@@ -132,46 +119,6 @@
   font: italic 800 30px/1 var(--font-saira);
   font-stretch: 76%;
 }
-.mk-pick-card {
-  width: min(520px, calc(100vw - 64px));
-  background: #111315;
-  color: #fff;
-  padding: 26px 46px 28px;
-  clip-path: polygon(28px 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
-  position: relative;
-  user-select: none;
-}
-.mk-pick-card:before,
-.mk-pick-card:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--a);
-  clip-path: polygon(28px 0, 36px 0, 8px 100%, 0 100%);
-}
-.mk-pick-card:after {
-  background: var(--b);
-  clip-path: polygon(calc(100% - 8px) 0, 100% 0, calc(100% - 28px) 100%, calc(100% - 36px) 100%);
-}
-.mk-pick-card small {
-  font-size: 16px;
-  color: #c9ced4;
-}
-.mk-pick-card h3 {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  font: italic 800 34px/1 var(--font-saira);
-  font-stretch: 74%;
-  margin-top: 14px;
-}
-.mk-pick-card img {
-  object-fit: contain;
-}
-.mk-rail {
-  padding: 0;
-  min-width: 0;
-}
 .mk-star {
   position: relative;
   width: 44px;
@@ -220,13 +167,6 @@
   color: #4d5560;
 }
 @media (max-width: 760px) {
-  .mk-pick-card {
-    padding: 20px 40px 22px;
-    width: calc(100vw - 48px);
-  }
-  .mk-pick-card h3 {
-    font-size: 28px;
-  }
   .mk-btn-row {
     flex-wrap: wrap;
   }
@@ -841,14 +781,6 @@
 .mk-heat .mk-total {
   isolation: isolate;
 }
-.mk-hero-photo {
-  position: absolute;
-  inset: 0 0 0 24%;
-  z-index: -1;
-  background: 50% 44%/cover;
-  -webkit-mask: linear-gradient(90deg, #0000, #000 46%);
-  mask: linear-gradient(90deg, #0000, #000 46%);
-}
 .mk-hero-count {
   display: grid;
   justify-items: end;
@@ -1066,73 +998,6 @@
 .mk-finish figcaption {
   font-size: 16px;
   margin-top: 4px;
-}
-.mk-pick-card .mk-odds {
-  padding: 0 9px;
-}
-.mk-pick-card .mk-odds div+div+div {
-  background: #4b535b;
-}
-.mk-pick-card .mk-odds div {
-  color: #fff;
-}
-.mk-pick-card .mk-odds div+div {
-  color: #121418;
-}
-.mk-pick-card .mk-odds div+div+div {
-  color: #fff;
-}
-.mk-pick-card .mk-odds[data-open=false] div,
-.mk-pick-card .mk-odds[data-open=false] div+div,
-.mk-pick-card .mk-odds[data-open=false] div+div+div {
-  background: #2a2f34;
-  color: #aab1b8;
-}
-.mk-pick-foot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  margin-top: 16px;
-  min-height: 76px;
-}
-.mk-pick-foot>div {
-  display: flex;
-  gap: 5px;
-}
-.mk-pick-foot button {
-  width: 48px;
-  height: 48px;
-  border: 2px solid #fff;
-  background: none;
-  color: #fff;
-  font: 800 21px var(--font-saira);
-  border-radius: 3px;
-}
-.mk-pick-foot button:hover:enabled {
-  background: #ffffff24;
-}
-.mk-pick-foot button:disabled {
-  opacity: .28;
-}
-.mk-pick-foot [aria-pressed=true] {
-  background: #ffd35a;
-  border-color: #ffd35a;
-  color: #121418;
-}
-.mk-pick-foot p {
-  display: grid;
-  gap: 7px;
-  justify-items: start;
-  font-size: 16px;
-  line-height: 1.3;
-}
-.mk-pick-card .mk-stamp {
-  color: #ff8f7e;
-  font-size: 18px;
-}
-.mk-pick-card .mk-stamp[data-agree=true] {
-  color: #6fd6a2;
 }
 .mk-btn-row .mk-tally {
   align-self: center;
@@ -1802,11 +1667,6 @@
   }
 }
 @media (max-width: 760px) {
-  .mk-hero-photo {
-    inset: 0;
-    -webkit-mask: linear-gradient(200deg, #000 30%, #0000 88%);
-    mask: linear-gradient(200deg, #000 30%, #0000 88%);
-  }
   .mk-hero-count {
     display: flex;
     align-items: center;
@@ -1871,12 +1731,6 @@
   }
   .mk-season-bar .mk-flap {
     font-size: 26px;
-  }
-  .mk-pick-foot {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    min-height: 158px;
-    align-content: start;
   }
   .mk-replay {
     padding: 14px 12px;
@@ -2052,27 +1906,6 @@
 }
 
 /* Page headers: a frame of the 3D stadium under the title and one figure of the season. */
-.mk-hero-photo {
-  position: absolute;
-  inset: 0 0 0 24%;
-  z-index: -1;
-  background: 50% 44% / cover;
-  mask-image: linear-gradient(90deg, transparent, #000 46%);
-}
-.sport-hero:has(> .mk-hero-photo) {
-  border-radius: 0;
-  border-left-width: 8px;
-}
-.sport-hero:has(> .mk-hero-photo)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(0deg, #07110dcc, #07110d00 62%);
-}
-.sport-hero > .mk-hero-photo ~ div :is(h1, p) {
-  text-shadow: 0 1px 8px #07110d;
-}
 .sport-hero h1 .mk-word {
   display: inline-block;
   overflow: hidden;
@@ -2106,10 +1939,6 @@
   text-shadow: 0 1px 6px #07110d;
 }
 @media (max-width: 767px) {
-  .mk-hero-photo {
-    inset: 0;
-    mask-image: linear-gradient(200deg, #000 30%, transparent 88%);
-  }
   .mk-hero-count .mk-flap {
     font-size: 20px;
   }
@@ -2164,15 +1993,6 @@
   --border: #d3a77c;
   --border-strong: #f0d5b8;
 }
-.nba-hero:has(> .mk-hero-photo) {
-  background: #3b1c10;
-  border-left-color: #e4572e;
-}
-@media (min-width: 1280px) {
-  .sport-primary-nav[data-sport="nba"] {
-    background: #3b1c10;
-  }
-}
 
 /* Night match: the ground goes dark, the reading plates stay white. */
 .mk-night {
@@ -2199,11 +2019,8 @@
   background-position: 0 0, 0 0, 50% 130px, 0 0;
   background-repeat: no-repeat, no-repeat, repeat-y, repeat;
 }
-:root[data-night]:has([data-football-section="estadisticas"]) {
-  --section-base: #0a2233;
-}
-:root[data-night]:has([data-football-section="modelos"]) {
-  --section-base: #1f1938;
+:root[data-night]:has([data-football-section]) {
+  --section-base: color-mix(in srgb, var(--league) 24%, #0f1a14);
 }
 :root[data-night]:has([data-football-section]) body {
   background-color: var(--section-base);
@@ -2222,20 +2039,6 @@
   --border: #566a5e;
   --border-strong: #8a9d92;
   background: linear-gradient(130deg, color-mix(in srgb, var(--club, #087443) 26%, #0c1511), #0c1511 60%);
-}
-@media (min-width: 1280px) {
-  :root[data-night] .sport-primary-nav[data-sport="football"] {
-    background: #0c2219;
-  }
-  :root[data-night]:has([data-football-section="modelos"]) .sport-primary-nav[data-sport="football"] {
-    background: #151026;
-  }
-  :root[data-night]:has([data-football-section="estadisticas"]) .sport-primary-nav[data-sport="football"] {
-    background: #071a28;
-  }
-  :root[data-night] .sport-primary-nav[data-sport="nba"] {
-    background: #1d0d07;
-  }
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -2287,16 +2090,6 @@
 .mk-section > p {
   max-width: 46em;
   font-size: 17px;
-}
-.statistics-bar-track:has(> .mk-average) {
-  position: relative;
-}
-.mk-average {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 2px;
-  background: #121418;
 }
 .mk-season-bar {
   margin-bottom: 14px;
@@ -2365,4 +2158,190 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+}
+/* Any shot of the replay can be opened */
+.mk-replay-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 18px;
+  align-items: center;
+}
+.mk-replay .mk-stage {
+  height: clamp(270px, 32vw, 430px);
+}
+.mk-replay .mk-stage[data-near] {
+  cursor: pointer;
+}
+.mk-replay .mk-pitch3d {
+  width: min(88%, 720px);
+}
+.mk-shot-line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: .7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: mk-line-draw .7s ease-out;
+}
+@keyframes mk-line-draw {
+  from { stroke-dashoffset: 1; }
+}
+.mk-beam[data-near]:before {
+  opacity: .95;
+}
+.mk-beam[data-picked]:before {
+  opacity: 1;
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.mk-beam[data-picked] i {
+  background: #fff;
+}
+.mk-replay .mk-beam:not([data-near], [data-picked]) b {
+  opacity: .82;
+}
+.mk-replay .mk-beam[data-near] b {
+  background: #ffd35a;
+}
+.mk-shot-card {
+  position: relative;
+  z-index: 1;
+  background: #161d19;
+  border-top: 5px solid var(--c, #fff);
+  min-height: 100%;
+}
+.mk-shot-card > p:only-child {
+  padding: 24px 18px;
+}
+.mk-shot-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  text-align: center;
+}
+.mk-shot-head b {
+  display: block;
+  font: italic 800 24px/1.05 var(--font-saira);
+  font-stretch: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-shot-head span {
+  font-size: 15px;
+}
+.mk-shot-step {
+  height: 62px;
+  font-size: 30px;
+  line-height: 1;
+}
+.mk-shot-step:hover:not(:disabled) {
+  background: #ffffff1f;
+}
+.mk-shot-step:disabled {
+  opacity: .3;
+}
+.mk-shot-view {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.mk-shot-view svg {
+  border-radius: 0;
+}
+.mk-shot-view > button {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #ffffff73;
+  background: #0d1411e0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mk-shot-view > button:first-of-type {
+  right: auto;
+  left: 8px;
+}
+.mk-shot-view > button:hover {
+  border-color: #fff;
+  background: #26332c;
+}
+.mk-shot-xg {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.mk-shot-xg strong {
+  font: italic 800 46px/1 var(--font-saira);
+  font-stretch: 76%;
+  color: #ffd35a;
+  font-variant-numeric: tabular-nums;
+}
+.mk-shot-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0 16px 14px;
+  font-size: 14px;
+}
+.mk-shot-card dt {
+  color: #c3cec7;
+}
+.mk-shot-card dd {
+  margin: 0;
+  font: 600 16px/1.3 var(--font-saira);
+  font-stretch: 90%;
+}
+.mk-replay :is(button, input):focus-visible {
+  outline: 2px solid #ffd35a;
+  outline-offset: 1px;
+}
+.mk-timeline i {
+  position: absolute;
+  bottom: 100%;
+  width: 4px;
+  margin-left: -2px;
+  height: calc(4px + var(--x) * 30px);
+  background: var(--c);
+  opacity: .65;
+}
+.mk-timeline i[data-on=true] {
+  opacity: 1;
+  background: #fff;
+}
+@media (max-width: 1100px) {
+  .mk-replay-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-shot-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    min-height: 0;
+  }
+  .mk-shot-head {
+    grid-column: 1 / -1;
+  }
+  .mk-shot-view {
+    grid-row: 2 / 4;
+  }
+}
+@media (max-width: 640px) {
+  .mk-replay .mk-stage {
+    height: 240px;
+  }
+  .mk-shot-card {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-shot-line {
+    animation: none;
+  }
 }

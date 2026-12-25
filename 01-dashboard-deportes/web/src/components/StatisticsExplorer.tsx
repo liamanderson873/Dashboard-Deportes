@@ -338,6 +338,7 @@ export function StatisticsExplorer({
           state={state}
           base={base}
           label={`${selected.label} (${mode})`}
+          localOf={(id) => data.teams.find((t) => t.id === id)?.localId ?? null}
         />
       )}
       <p className="mt-4 text-xs leading-relaxed text-subtle">

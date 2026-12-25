@@ -16,6 +16,8 @@ export const COMPETITIONS: readonly Competition[] = [
   { code: "FL1", slug: "fl1", name: "Ligue 1", country: "Francia" },
 ];
 
+export const competitionByCode = (code: CompetitionCode): Competition => COMPETITIONS.find((c) => c.code === code)!;
+
 export function competitionBySlug(slug: string): Competition | undefined {
   const wanted = slug.toLowerCase();
   return COMPETITIONS.find((c) => c.slug === wanted);

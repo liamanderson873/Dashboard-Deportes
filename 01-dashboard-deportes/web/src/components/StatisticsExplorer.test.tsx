@@ -16,8 +16,7 @@ it("updates chart, leaders and table together and preserves a safe profile retur
  await user.selectOptions(screen.getByLabelText("Métrica"),"assists");
  const table=within(screen.getByRole("table",{name:/Ranking/}));
  expect(within(table.getAllByRole("row")[1]).getByRole("link",{name:"Jugador 2"})).toBeTruthy();
- expect(screen.getByRole("figure",{name:"Primeros diez del ranking"}).textContent).toContain("Jugador 2");
- expect(screen.getByRole("region",{name:"Líderes de la muestra"}).textContent).toContain("Jugador 2");
+ expect(within(screen.getByRole("figure",{name:"Primeros diez del ranking"})).getByRole("button",{name:"3. Comparar Jugador 2"})).toBeTruthy();
  expect(table.getByRole("link",{name:"Jugador 2"}).getAttribute("href")).toContain("/jugador/2?from=%2Fpd%2F2026%2Festadisticas");
  expect(new URLSearchParams(location.search).get("metric")).toBe("assists");
 });

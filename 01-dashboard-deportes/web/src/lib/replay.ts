@@ -1,4 +1,5 @@
 import { type FootballShot } from "./football-events";
+import { shotPath, type Point3 } from "./shot-geometry";
 
 export type ReplayShot = {
   /** Match clock, added time included, so 45+3 comes after 45 and 90+2 after 90. */
@@ -13,6 +14,8 @@ export type ReplayShot = {
   x: number;
   y: number;
   player: string;
+  /** What the provider says of the shot; left out where nobody can open it. */
+  raw?: FootballShot;
 };
 export type Replay = {
   id: number;
@@ -25,7 +28,7 @@ export type Replay = {
 };
 export type ReplayTeam = { localId: number | null; name: string; short: string };
 
-const LENGTH = 105;
+const LENGTH = 105, WIDTH = 68;
 const PER_CENT = 11 / 11.5;
 
 export function replayShots(shots: FootballShot[], names: ReadonlyMap<number, string>): ReplayShot[] {
@@ -45,12 +48,21 @@ export function replayShots(shots: FootballShot[], names: ReadonlyMap<number, st
         x: s.home ? 100 - depth : depth,
         y: s.home ? s.y : 100 - s.y,
         player: (s.playerId !== null && names.get(s.playerId)) || "",
+        raw: s,
       }];
     })
     .sort((a, b) => a.time - b.time);
 }
 
 export const replayLength = (replay: Replay) => Math.max(90, replay.shots.at(-1)?.time ?? 90);
+
+/** The path of the ball on a 105 × 68 pitch, as the replay draws it. */
+export function shotLine(s: ReplayShot): [[number, number], [number, number]] | null {
+  const path = s.raw && shotPath(s.raw);
+  if (!path?.end) return null;
+  const place = (p: Point3): [number, number] => (s.home ? [LENGTH - p.d, p.x] : [p.d, WIDTH - p.x]);
+  return [place(path.start), place(path.end)];
+}
 
 /** What the scoreboard says once the clock reaches `minute`. Own goals count as goals, never as xG. */
 export function replayAt(shots: ReplayShot[], minute: number) {
@@ -63,6 +75,14 @@ export function replayAt(shots: ReplayShot[], minute: number) {
     };
   };
   return { shown, home: side(true), away: side(false) };
+}
+
+/** Expected goals of one side after each minute, from 0 to `end`. */
+export function xgByMinute(shots: ReplayShot[], home: boolean, end: number): number[] {
+  const values = Array<number>(end + 1).fill(0);
+  for (const s of shots) if (s.home === home && !s.own) values[s.time] += s.xg ?? 0;
+  for (let i = 1; i <= end; i++) values[i] += values[i - 1];
+  return values;
 }
 
 const OUTCOMES: Record<string, string> = { save: "parado", block: "bloqueado", post: "al palo" };

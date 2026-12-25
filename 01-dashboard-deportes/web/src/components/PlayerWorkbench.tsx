@@ -157,7 +157,7 @@ export function PlayerWorkbench({
     <>
       <Coverage data={data} />
       {surface === "players" && (
-        <nav aria-label={pe.title} className="scroll-row mb-6 flex gap-2">
+        <nav aria-label={pe.title} className={`scroll-row mb-6 gap-2 ${tab === "comparar" ? "hidden xl:flex" : "flex"}`}>
           {Object.entries(pe.tabs)
             .filter(([id]) => id === "explorar" || id === "comparar")
             .map(([id, label]) => (

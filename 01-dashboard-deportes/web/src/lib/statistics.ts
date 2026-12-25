@@ -45,7 +45,7 @@ export function playerRanking(data:PlayerData,state:StatisticsState,players=play
   const rows=eligible.flatMap(r=>{const value=metricValue(r,metric,state.mode);return value===null?[]:[{id:r.player.id,name:r.player.name,value,teamIds:r.teamIds,teamLabel:r.teamIds.map(id=>data.teams.find(t=>t.id===id)?.name??"Equipo sin identificar").join(", "),minutes:r.coveredMinutes[metric],covered:r.coveredMatches[metric],matches:r.matches,localId:null}];});
   return {rows:ranked(rows,state.order),missing:candidates.filter(r=>r.totals[metric]===null).length,eligible:eligible.length};
 }
-export type TeamObservation={teamId:number;matchId:number;metrics:Record<string,number|null>;origin:"provider"|"estimated"|"unknown";againstOrigin:"provider"|"estimated"|"unknown"};
+export type TeamObservation={teamId:number;matchId:number;home?:boolean;metrics:Record<string,number|null>;origin:"provider"|"estimated"|"unknown";againstOrigin:"provider"|"estimated"|"unknown"};
 export const TEAM_RATIOS: Record<string, readonly [string,string]> = {duels:["duelsWon","duelsAttempted"],accuracy:["completed","passes"],crossAccuracy:["completedCrosses","crosses"],longBallAccuracy:["completedLongBalls","longBalls"],dribbleAccuracy:["dribbles","dribblesAttempted"]};
 const resultKeys:Record<string,keyof StandingRow>={points:"points",wins:"won",gf:"goalsFor",ga:"goalsAgainst",gd:"goalDifference"};
 export function teamRanking(standings:StandingRow[],teams:PlayerTeam[],observations:TeamObservation[],s:StatisticsState):RankingResult {

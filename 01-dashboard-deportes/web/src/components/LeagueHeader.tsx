@@ -5,17 +5,22 @@ import { LeagueNav } from "./LeagueNav";
 import { SeasonNav } from "./SeasonNav";
 import { SectionNav } from "./SectionNav";
 import { SportScene } from "./SportScene";
+import { PageIndex, type IndexEntry } from "./PageIndex";
 import { PageTrail } from "./PageTrail";
 import { sectionHref } from "@/lib/sections";
 import { es } from "@/lib/es";
 import { SiteBand } from "./SiteBand";
 import { StatisticsReturn } from "./StatisticsReturn";
-import { HeroFigure, HeroPhoto, HeroTitle, type HeroCount, type HeroPhotoName } from "./immersive/HeroParts";
+import type { HeroCount } from "./immersive/HeroParts";
+import type { Drawing } from "./fondos/field";
+import { Pitch } from "./fondos/Pitch";
+import { StandHeader } from "./StandHeader";
+import { lookOf, lookVars } from "@/lib/league-look";
 import { ClubHero, type ClubHeroIdentity } from "./ClubHero";
 
-const PHOTOS: Partial<Record<SectionId, HeroPhotoName>> = {
-  clasificacion: "stadium", partidos: "stand", resultados: "stand", estadisticas: "shots",
-  jugadores: "goals", modelos: "grass", seguimiento: "tunnel",
+/** What each section draws in chalk on the pitch of the league; the rest leave its lines. */
+const DRAWINGS: Partial<Record<SectionId, Drawing>> = {
+  estadisticas: "relieve", modelos: "temporadas", jugadores: "pizarra", comparar: "pizarra", "mi-once": "pizarra",
 };
 
 /**
@@ -31,6 +36,7 @@ export function LeagueHeader({
   bug,
   club,
   count,
+  index = [],
 }: {
   context: LeagueContext;
   section: SectionId | null;
@@ -43,12 +49,19 @@ export function LeagueHeader({
   club?: ClubHeroIdentity;
   /** One figure of the season, on flaps beside the title. */
   count?: HeroCount;
+  /** What the page has, for the strip that stays in sight. */
+  index?: IndexEntry[];
 }) {
   const { competition, season, seasons, seasonsByCompetition } = context;
   const navSection = section ?? "clasificacion";
+  const look = lookOf(competition.slug);
+  const seasonControl = <SeasonNav slug={competition.slug} seasons={seasonNav?.seasons ?? seasons} active={season} section={navSection} hrefFor={seasonNav?.hrefFor} />;
   return (
     <>
-      <SiteBand>
+      <style>{`:root{--league:${look.lit}}`}</style>
+      {/* Team, player and match pages paint their own ground. */}
+      {!club && !bug && <Pitch slug={competition.slug} drawing={DRAWINGS[navSection] ?? "campo"} />}
+      <SiteBand style={lookVars(look)}>
         <LeagueNav
           activeSlug={competition.slug}
           season={season}
@@ -62,41 +75,37 @@ export function LeagueHeader({
         season={season}
         title={title ?? club.name}
         subtitle={subtitle}
-        seasonControl={<SeasonNav slug={competition.slug} seasons={seasonNav?.seasons ?? seasons}
-          active={season} section={navSection} hrefFor={seasonNav?.hrefFor} />}
-      /> : <header
+        seasonControl={seasonControl}
+      /> : bug ? <header
         id="contenido"
-        data-football-section={section === "estadisticas" || section === "modelos" ? section : undefined}
         className="sport-hero football-hero on-ink flex scroll-mt-28 flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8"
       >
-        {bug ? <SportScene sport="football" /> : <HeroPhoto name={PHOTOS[navSection] ?? "stadium"} />}
+        <SportScene sport="football" />
         <div className="relative min-w-0">
-          <h1
-            className={
-              bug
-                ? "sr-only"
-                : "display break-words text-[2.25rem] text-fg md:text-[2.75rem] lg:text-5xl"
-            }
-          >
-            {bug ? (title ?? competition.name) : <HeroTitle text={title ?? competition.name} />}
-          </h1>
+          <h1 className="sr-only">{title ?? competition.name}</h1>
           {bug}
           <p className="num mt-2 text-[0.9375rem] text-muted">
             {subtitle}
           </p>
         </div>
-        <div className="relative flex shrink-0 flex-col gap-4 md:items-end">
-          {count && <HeroFigure count={count} />}
-          <SeasonNav
-            slug={competition.slug}
-            seasons={seasonNav?.seasons ?? seasons}
-            active={season}
-            section={navSection}
-            hrefFor={seasonNav?.hrefFor}
-          />
-        </div>
-      </header>}
-      <div className="mb-6">
+        <div className="relative flex shrink-0 flex-col gap-4 md:items-end">{seasonControl}</div>
+      </header> : <StandHeader
+        slug={competition.slug}
+        title={title ?? competition.name}
+        subtitle={subtitle}
+        count={count}
+        controls={seasonControl}
+        clubs={context.clubs}
+        results={context.latest?.map((m) => ({
+          href: `/${competition.slug}/${season}/${context.matchPages?.[m.id] ? `partido/${context.matchPages[m.id]}` : `resultados/${m.matchday}`}`,
+          sides: [m.home, m.away].map((t) => ({ name: t.shortName, crest: t.crest, tla: t.tla })),
+          score: [m.homeGoals!, m.awayGoals!],
+        }))}
+        base={`/${competition.slug}/${season}`}
+        home={section === "clasificacion" && !title}
+        section={section === "estadisticas" || section === "modelos" ? section : undefined}
+      />}
+      <div className="page-top">
         <PageTrail
           base={`/${competition.slug}/${season}`}
           sport="Fútbol"
@@ -111,6 +120,7 @@ export function LeagueHeader({
         />
         <SectionNav slug={competition.slug} season={season} active={section} />
       </div>
+      <PageIndex sections={index} />
       <StatisticsReturn />
     </>
   );

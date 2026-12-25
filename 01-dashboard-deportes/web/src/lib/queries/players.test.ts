@@ -10,6 +10,7 @@ import {
   getProviderTeamId,
   getMatchEnrichment,
   getPlayerActivity,
+  getShirtNumbers,
 } from "./players";
 const sql = testSql();
 beforeEach(async () => {
@@ -60,6 +61,13 @@ describe("BSD read model", () => {
   });
 });
 
+it("reads shirt numbers of the league's squads and skips the broken ones", async () => {
+  await sql`INSERT INTO bsd_teams(id,name) VALUES(100,'Provider A')`;
+  await sql`INSERT INTO bsd_players(id,name,position,profile) VALUES(1,'A','F','{"jersey_number":10}'),(2,'B','F','{"jersey_number":null}'),(3,'C','F','{}'),(4,'D','F','{"jersey_number":7}')`;
+  await sql`INSERT INTO bsd_squads VALUES('PD',2026,100,1),('PD',2026,100,2),('PD',2026,100,3),('PL',2026,100,4)`;
+  expect([...(await getShirtNumbers(sql, "PD", 2026))]).toEqual([[1, 10]]);
+});
+
 describe("player event scope", () => {
   it("includes shotless played games and excludes another player, competition, season and future games", async () => {
     await sql`INSERT INTO bsd_teams(id,name) VALUES(100,'A'),(200,'B')`;
@@ -80,7 +88,20 @@ describe("player event scope", () => {
     expect(rows[1]).toMatchObject({ shots: [], shotCoverage: true });
     expect(rows[2].shots).toHaveLength(1);
     expect(rows[2].shots[0].playerId).toBe(1000);
-    expect(rows[2].passing.accuracy).toBe(80);
     expect(await getPlayerActivity(sql, "PD", 2026, 2000)).toEqual([]);
+  });
+
+  it("gives a goalkeeper the rivals' shots, with who took them, only in matches played to the end", async () => {
+    await sql`INSERT INTO bsd_teams(id,name) VALUES(100,'A'),(200,'B')`;
+    await sql`INSERT INTO bsd_players(id,name) VALUES(1000,'Keeper'),(2000,'Striker')`;
+    await sql`INSERT INTO bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status,stats) VALUES
+ (500,'PD',2026,100,200,'2026-01-01','finished','{"shotmap":[{"player_id":3000,"pos":{"x":20,"y":30},"home":true},{"player_id":2000,"pos":{"x":40,"y":50},"home":false}]}'),
+ (501,'PD',2026,200,100,'2026-01-02','finished','{"shotmap":[{"player_id":2000,"pos":{"x":10,"y":50},"home":true},{"player_id":3000,"pos":{"x":40,"y":50},"home":false}]}'),
+ (502,'PD',2026,100,200,'2026-01-03','finished','{"shotmap":[{"player_id":2000,"pos":{"x":40,"y":50},"home":false}]}')`;
+    for (const [id, minutes] of [[500, 90], [501, 80], [502, 45]])
+      await sql`INSERT INTO bsd_player_matches(match_id,player_id,team_id,minutes,metrics) VALUES(${id},1000,100,${minutes},'{}')`;
+    const rows = await getPlayerActivity(sql, "PD", 2026, 1000, true);
+    expect(rows.map((r) => [r.matchId, r.shots.map((s) => [s.playerId, s.home])])).toEqual([[501, [[2000, true]]], [500, [[2000, false]]]]);
+    expect(rows[0].shooters).toEqual({ 2000: "Striker" });
   });
 });

@@ -39,13 +39,20 @@ describe("getTeamProfile", () => {
       shortName: "A",
       tla: "AAA",
       crest: "https://crests.football-data.org/1.png",
-      founded: 1900,
-      venue: "Estadio A",
+      // Id 1 is a club of the reviewed list, which goes before what the provider says.
+      founded: 1948,
+      venue: "RheinEnergieStadion",
       clubColors: "Azul / Blanco",
       website: null,
       coach: "Míster A",
     });
     expect(await getTeamProfile(sql, 999)).toBeNull();
+  });
+
+  test("test_profile_keeps_the_provider_ground_of_a_club_out_of_the_list", async () => {
+    await sql`INSERT INTO teams (id, name, founded, venue) VALUES (900001, 'Otro', 1900, 'Estadio Otro')`;
+    expect(await getTeamProfile(sql, 900001)).toMatchObject({ founded: 1900, venue: "Estadio Otro" });
+    await sql`DELETE FROM teams WHERE id = 900001`;
   });
 
   test("test_profile_short_name_falls_back_to_name", async () => {

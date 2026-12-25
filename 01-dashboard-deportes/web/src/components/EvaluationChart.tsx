@@ -25,14 +25,14 @@ export function EvaluationChart({
       </p>
     );
   const active = bins[Math.min(chosen, bins.length - 1)];
-  const max = probabilities
-    ? 1
-    : Math.max(
-        1,
-        Math.ceil(Math.max(...bins.flatMap((b) => [b.predicted, b.observed]))),
-      );
-  const x = (n: number) => 62 + (n / max) * 480;
-  const y = (n: number) => 312 - (n / max) * 255;
+  // Averages only fill a slice of the scale, so the axes frame that slice.
+  const values = [...bins, ...reference].flatMap((b) => [b.predicted, b.observed]);
+  const low = probabilities ? 0 : Math.floor(Math.min(...values) * 2 - 0.2) / 2;
+  const max = probabilities ? 1 : Math.ceil(Math.max(...values) * 2 + 0.2) / 2;
+  const x = (n: number) => 62 + ((n - low) / (max - low)) * 480;
+  const y = (n: number) => 312 - ((n - low) / (max - low)) * 255;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => low + t * (max - low));
+  const widest = Math.max(...bins.map((v) => v.n));
   const interval = probabilities ? wilson(active.observed, active.n) : null;
   return (
     <section
@@ -41,9 +41,9 @@ export function EvaluationChart({
     >
       <h3 className="display text-xl font-bold">{title}</h3>
       <p className="mt-2 text-sm text-muted">
-        La diagonal indica coincidencia entre estimación y resultado medio
-        observado. Cada punto agrupa observaciones de la prueba reservada; el
-        tamaño indica su muestra. Selecciona un punto para leerlo.
+        Sobre la diagonal, el modelo acertó de media. Por debajo prometió más
+        de lo que pasó, en naranja. El tamaño de cada punto es su muestra.
+        Selecciona uno para leerlo.
       </p>
       <div
         className="mt-4 border-l-4 border-accent bg-surface-2 p-3 text-sm"
@@ -65,47 +65,41 @@ export function EvaluationChart({
       </div>
       <svg
         role="group"
-        aria-label={`${title}. Ejes de cero a ${number(max, probabilities)}. Tabla de valores debajo.`}
+        aria-label={`${title}. Ejes de ${number(low, probabilities)} a ${number(max, probabilities)}. Tabla de valores debajo.`}
         viewBox="0 0 600 380"
         className="mt-3 w-full max-w-3xl"
       >
-        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+        {ticks.map((t) => (
           <g key={t}>
             <line
               x1="62"
               x2="542"
-              y1={y(t * max)}
-              y2={y(t * max)}
+              y1={y(t)}
+              y2={y(t)}
               stroke="var(--border)"
             />
             <text
               x="52"
-              y={y(t * max) + 4}
+              y={y(t) + 4}
               textAnchor="end"
-              fontSize="12"
+              fontSize="14"
               fill="var(--muted)"
             >
-              {number(t * max, probabilities)}
+              {number(t, probabilities)}
             </text>
             <text
-              x={x(t * max)}
+              x={x(t)}
               y="336"
               textAnchor="middle"
-              fontSize="12"
+              fontSize="14"
               fill="var(--muted)"
             >
-              {number(t * max, probabilities)}
+              {number(t, probabilities)}
             </text>
           </g>
         ))}
-        <line
-          x1={x(0)}
-          y1={y(0)}
-          x2={x(max)}
-          y2={y(max)}
-          stroke="var(--muted)"
-          strokeDasharray="5 5"
-        />
+        <path d={`M${x(low)} ${y(low)}L${x(max)} ${y(max)}V${y(low)}Z`} fill="var(--fg)" opacity=".05" />
+        <line x1={x(low)} y1={y(low)} x2={x(max)} y2={y(max)} stroke="var(--fg)" strokeWidth="2" />
         {reference.length > 0 && (
           <polyline
             points={reference
@@ -123,7 +117,8 @@ export function EvaluationChart({
             .join(" ")}
           fill="none"
           stroke="var(--accent)"
-          strokeWidth="3"
+          strokeWidth="2"
+          opacity=".5"
         />
         {bins.map((b, i) => (
           <g
@@ -141,6 +136,7 @@ export function EvaluationChart({
               }
             }}
           >
+            <line x1={x(b.predicted)} x2={x(b.predicted)} y1={y(b.predicted)} y2={y(b.observed)} stroke={b.observed < b.predicted ? "#c2570c" : "var(--accent)"} strokeWidth="6" />
             {probabilities && (
               <line
                 x1={x(b.predicted)}
@@ -154,8 +150,9 @@ export function EvaluationChart({
             <circle
               cx={x(b.predicted)}
               cy={y(b.observed)}
-              r={4 + 8 * Math.sqrt(b.n / Math.max(...bins.map((v) => v.n)))}
-              fill="var(--accent)"
+              r={5 + 9 * Math.sqrt(b.n / widest)}
+              fill={b.observed < b.predicted ? "#c2570c" : "var(--accent)"}
+              fillOpacity={i === chosen ? 1 : 0.72}
               stroke={i === chosen ? "var(--fg)" : "var(--card)"}
               strokeWidth="2"
             />

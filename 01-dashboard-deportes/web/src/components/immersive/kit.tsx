@@ -17,6 +17,10 @@ const watchMotion = (done: () => void) => {
 export const useMotionOn = () =>
   useSyncExternalStore(watchMotion, () => !window.matchMedia(REDUCED).matches, () => false);
 
+const never = () => () => {};
+/** False on the server and in the first render, for what can only be drawn in the browser. */
+export const useMounted = () => useSyncExternalStore(never, () => true, () => false);
+
 /** One leaf of a split-flap board. */
 export function Flap({ value, motion }: { value: ReactNode; motion: boolean }) {
   return (

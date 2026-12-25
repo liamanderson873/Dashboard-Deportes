@@ -1,4 +1,6 @@
 /** Normalized BSD data. IDs in this module never refer to football-data.org. */
+import type { SheetPlayer } from "./player-sheet";
+
 export const METRICS = {
   goals: "goals", assists: "goal_assist", shots: "total_shots",
   shotsOnTarget: "shots_on_target", passes: "total_pass", keyPasses: "key_pass",
@@ -39,6 +41,8 @@ export type PlayerData = {
   peers?: Record<"season" | "five", ReturnType<typeof similarPlayers>>;
   /** Place of a profile among the players of its position, per 90 minutes of the season. */
   ranks?: Record<Metric, Rank>;
+  /** Who a profile is measured against. */
+  field?: SheetPlayer[];
   ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };
 export type Aggregate = { player: Player; minutes: number; matches: number; teamIds: number[]; totals: Record<Metric, number | null>; coveredMinutes: Record<Metric, number>; coveredMatches: Record<Metric, number> };
 export const metricKeys = Object.keys(METRICS) as Metric[];
@@ -49,6 +53,8 @@ export function numberOrNull(v: unknown): number | null {
 }
 export function normalizeMetrics(raw: Record<string, unknown>): Appearance["metrics"] {
   const metrics = Object.fromEntries(metricKeys.map(k => [k, numberOrNull(raw[METRICS[k]])])) as Appearance["metrics"];
+  // The provider leaves xG out of the matches without a shot. Taken as unknown, those minutes would not count and the xG per 90 would swell.
+  if (raw[METRICS.xg] == null && metrics.shots === 0) metrics.xg = 0;
   for (const [key, components] of Object.entries(PLAYER_RATIOS)) {
     const [done, attempts] = components.map(k => metrics[k]);
     metrics[key as Metric] = done != null && attempts != null && attempts > 0 && done <= attempts ? 100 * done / attempts : null;
@@ -111,8 +117,10 @@ export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, 
   const below=values.filter(v=>v<value).length, equal=values.filter(v=>v===value).length;
   return {value:100*(below+(equal-1)/2)/(values.length-1),size:values.length};
 }
+/** One statistic of two alike players per 90 minutes, and where each one stands among those of the position, from 0 to 100. */
+export type Trait = { metric: Metric; own: number; peer: number; ownPlace: number; peerPlace: number };
 /** Standardized RMS distance, >=3 common metrics with >=75% minutes coverage. */
-export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinutes=180): {row: Aggregate; score: number; metrics: Metric[]}[] {
+export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinutes=180): {row: Aggregate; score: number; metrics: Metric[]; traits: Trait[]}[] {
   if (!target.player.position || target.minutes<minMinutes)return [];
   const pool=cohort.filter(r=>r.player.position===target.player.position && r.minutes>=minMinutes);
   const keys: Metric[]=target.player.position==='G' ? ['saves','passes','keyPasses','interceptions'] : ['goals','assists','shots','keyPasses','tackles','interceptions','dribbles','duelsWon'];
@@ -123,7 +131,10 @@ export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinute
     if(metrics.length<3)return [];
     const distance=Math.sqrt(metrics.reduce((s,k)=>s+((metricValue(target,k,true)!-metricValue(row,k,true)!)/deviation.get(k)!)**2,0)/metrics.length);
     return [{row,score:100/(1+distance),metrics}];
-  }).sort((a,b)=>b.score-a.score || a.row.player.id-b.row.player.id).slice(0,5);
+  }).sort((a,b)=>b.score-a.score || a.row.player.id-b.row.player.id).slice(0,5).map(peer=>({...peer,traits:peer.metrics.flatMap(metric=>{
+    const [ownPlace,peerPlace]=[target,peer.row].map(r=>percentile(r,pool,metric,minMinutes)?.value);
+    return ownPlace===undefined||peerPlace===undefined?[]:[{metric,own:metricValue(target,metric,true)!,peer:metricValue(peer.row,metric,true)!,ownPlace,peerPlace}];
+  })}));
 }
 
 export function coverageOf(data: PlayerData) {

@@ -121,7 +121,7 @@ export function LeagueSimulation({ outlook, relegation }: { outlook: SeasonOutlo
         <div className="mk-sim-ball" ref={ball}><i /></div>
       </div>
       <div className="mk-table-scroll" role="region" aria-label="Puesto final de cada equipo" tabIndex={0}>
-        <table className="mk-heat">
+        <table className="mk-heat" style={vars({ "--rows": total })}>
           <thead>
             <tr>
               <th scope="col">Equipo</th>

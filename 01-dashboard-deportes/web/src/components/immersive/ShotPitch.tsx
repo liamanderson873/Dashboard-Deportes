@@ -2,7 +2,7 @@
 
 import { vars } from "@/lib/css-vars";
 import { shirtName } from "@/lib/es-format";
-import type { Replay, ReplayShot } from "@/lib/replay";
+import { shotLine, type Replay, type ReplayShot } from "@/lib/replay";
 import { FootballTeamLogo } from "../TeamCrest";
 import { Flap } from "./kit";
 
@@ -29,8 +29,9 @@ function labelLifts(shots: ReplayShot[], width: number) {
 }
 
 /** Tilted grass with one beam of light per shot. The taller the beam, the clearer the chance. */
-export function ShotPitch({ shots, width }: { shots: ReplayShot[]; width: number }) {
+export function ShotPitch({ shots, width, picked, near }: { shots: ReplayShot[]; width: number; picked?: number; near?: number | null }) {
   const lifts = labelLifts(shots, width);
+  const line = picked !== undefined && shots[picked] ? shotLine(shots[picked]) : null;
   return (
     <div className="mk-pitch3d">
       <svg viewBox="0 0 105 68" aria-hidden="true">
@@ -42,15 +43,18 @@ export function ShotPitch({ shots, width }: { shots: ReplayShot[]; width: number
             <path key={k} transform={k ? "translate(105 68) rotate(180)" : undefined} d="M0 13.84h16.5v40.32H0M0 24.84h5.5v18.32H0M16.5 26.7a9.15 9.15 0 0 1 0 14.6" />
           ))}
         </g>
+        {line && <path key={picked} className="mk-shot-line" pathLength={1} d={`M${line.map((p) => p.join(" ")).join("L")}`} />}
       </svg>
       {shots.map((s, i) => (
         <span
           key={i}
           className={s.goal ? "mk-beam mk-is-goal" : "mk-beam"}
+          data-picked={i === picked || undefined}
+          data-near={i === near || undefined}
           style={{ left: `${s.x}%`, top: `${s.y}%`, ...vars({ "--x": s.xg ?? 0, "--c": s.home ? HOME : AWAY, "--n": lifts.get(s) ?? 0 }) }}
         >
           <i />
-          {s.goal && <b>{shirtName(s.player)} {s.label}</b>}
+          {(s.goal || i === picked || i === near) && <b>{shirtName(s.player)} {s.label}</b>}
         </span>
       ))}
     </div>

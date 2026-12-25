@@ -21,9 +21,6 @@
 .peek:hover,.rank-peek:hover{text-decoration:underline}
 .stats-grid li[data-selected=true]{background-color:#e2f2eb}
 .stats-grid .ranking-chart{background:white;color:#162d3a;--fg:#162d3a;--muted:#435666;--subtle:#526774;border-radius:14px;margin:0}
-.stats-grid .ranking-chart .statistics-bars li{min-height:60px;padding:5px 8px;grid-template-columns:26px minmax(0,1.5fr) minmax(48px,1fr) auto;border-bottom:1px solid #dfe6ed}
-.stats-grid .statistics-bars a{white-space:normal;overflow-wrap:anywhere}
-.stats-grid .rank-peek{font-size:19px;font-weight:750;color:#15304a}
 .studio-lab .studio-info{margin:10px 0;padding:8px 14px}
 .studio-lab [role=group]{margin-bottom:12px}
 .studio-projection{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
@@ -36,7 +33,7 @@
 .player-studio .club-editorial-stage{min-height:255px}
 .player-studio .club-photo-badge{display:none}
 .player-studio .club-editorial-tools{padding:10px 16px}
-.player-studio .club-photo-caption{padding-top:8px;margin-top:8px}
+@media(max-width:1099px){.player-studio .club-photo-caption{padding-top:8px;margin-top:8px}}
 .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:12px;overflow:hidden;color:#162938}
 .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card{border:0;border-radius:0;border-right:1px solid #dde5e8;padding:12px;min-width:0;box-shadow:none}
 .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card:after{display:none}
@@ -51,7 +48,6 @@
  .league-grid .standings-grid{grid-template-columns:28px minmax(0,1fr) repeat(4,26px) repeat(3,32px) 57px 49px;gap:4px;padding-inline:16px}
  .league-grid .peek>span>span:first-child{display:none}
  .league-grid .standings-row{font-size:14px}
- .studio-nba-grid{grid-template-columns:1.04fr 1fr}
  .studio-nba-grid .trend-chart :is(.grid,.flex){max-width:100%}
 }
 @media(min-width:1100px) and (max-width:1270px){
@@ -60,27 +56,23 @@
 }
 @media(max-width:767px){
  .studio-projection{grid-template-columns:minmax(0,1fr)}
- .studio-lab [role=group] button{font-size:12px;padding:6px 9px}
+ .studio-lab [role=group] button{font-size:14px;padding:6px 9px}
  .studio-lab [role=group]{gap:4px}
  .studio-lab>section{padding:12px}
- .stats-grid .ranking-chart .statistics-bars li{grid-template-columns:18px minmax(0,1fr) 20% auto;gap:5px;padding:4px}
- .stats-grid .ranking-chart .statistics-bar-track{display:block;position:static;grid-column:auto}
- .stats-grid .ranking-chart .statistics-bars a small{font-size:11px}
- .stats-grid .rank-peek{font-size:16px}
  .player-studio .club-editorial-stage.has-photo{min-height:300px;padding:12px}
  .player-studio .club-editorial-photo{height:100%}
  .player-studio .club-editorial-copy h1{font-size:24px;padding:5px 10px}
  .player-studio .club-subtitle-plate{display:none}
  .player-studio .club-editorial-stage:not(.has-photo){min-height:130px}
  .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card{padding:10px 6px;overflow-wrap:anywhere}
- .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card p:not(.score){font-size:10px;line-height:1.3}
+ .nba-studio:not(.ficha-nba-player) #ficha-estadisticas>div:first-child .stat-card p:not(.score){font-size:13px;line-height:1.3}
  .sport-hero{margin:12px 0;padding:14px;flex-direction:row;align-items:center;gap:6px}
  .sport-hero h1{font-size:26px}
- .sport-hero p{font-size:12px}
+ .sport-hero p{font-size:14px}
  .site-band>div>div:first-child{flex-wrap:nowrap;padding-block:2px;gap:3px;min-height:48px}
  .site-band .site-brand svg,.site-band .sport-switch svg,.site-band button svg{display:none}
  .site-band .sport-switch{padding:1px;gap:0}
- .site-band .sport-switch a,.site-band button[aria-haspopup]{font-size:12px;padding:4px 8px;min-height:40px}
+ .site-band .sport-switch a,.site-band button[aria-haspopup]{font-size:14px;padding:4px 8px;min-height:40px}
  .standings-table .table-toolbar{padding:10px;gap:8px}
  .standings-table .table-toolbar label{min-width:0;flex:1 1 43%}
  .standings-table .table-toolbar-status{flex:1 1 100%;justify-content:space-between;align-items:center;flex-direction:row}
@@ -91,31 +83,24 @@
  .league-grid .row-link-cell a>span{gap:4px}
 }
 @media(max-width:639px){
- .sport-primary-nav[data-sport=football] li:last-child{position:fixed;top:5px;right:7px;min-width:40px}
- .sport-primary-nav[data-sport=football] li:last-child a{min-height:40px;color:#213d35}
- .sport-primary-nav[data-sport=football] li:last-child span,.site-band[data-sport=football] .site-brand span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
  .site-band[data-sport=football] .site-brand svg{display:block}
- .site-band[data-sport=football]>div>div:first-child{padding-right:39px}
  .sport-primary-nav li a{font-size:clamp(9px,2.7vw,12px)}
  .site-band{padding-inline:10px}
  .statistics-controls{gap:8px;padding:10px}
  .statistics-heading{margin-bottom:8px}
  .statistics-heading h2{font-size:24px}
- .statistics-heading p{font-size:12px;line-height:1.4}
+ .statistics-heading p{font-size:13px;line-height:1.4}
 }
 @media(max-width:369px){
  .league-grid .standings-grid{grid-template-columns:23px minmax(0,1fr) 24px 40px}
  .league-grid .standings-grid>:nth-child(10){display:none}
  .site-band .site-brand span{font-size:13px}
 }.studio-grid .studio-card,.studio-grid .studio-card .score,.studio-projection section{--accent:#11583f;color:#142938}
-.stats-grid .studio-card{--accent:#10577b}
-.studio-projection section{--accent:#563899}
+.stats-grid .studio-card,.studio-projection section{--accent:var(--league)}
 .league-grid .standings-row [role=cell]:last-child{position:relative;z-index:6}
 .league-grid .standings-grid{column-gap:7px}
 @media(max-width:639px){.site-band{padding-inline:16px}.league-grid .standings-grid{column-gap:4px}.league-grid .standings-grid>:nth-child(10){padding-left:3px}}
 
-.stats-grid .statistics-bars a.entity-link{display:block;font-weight:650}
-.stats-grid .statistics-bars a small{font-weight:450;text-decoration:none}
 .studio-grid .studio-card .studio-action:not(.secondary){color:white}
 .studio-grid .studio-card .studio-action.secondary,.studio-grid .studio-card .peek-return{color:#154456}
 .studio-grid .studio-card .studio-match{color:#1b3d48}
@@ -125,9 +110,8 @@
 .studio-lab .studio-info{margin:8px 0}
 .studio-lab .studio-info+section{margin-top:8px}
 .studio-lab .studio-projection select{width:100%}
-.studio-lab .studio-projection .studio-numbers strong{color:#503694}
+.studio-lab .studio-projection .studio-numbers strong{color:var(--league)}
 .studio-lab>section:has(.studio-projection){display:flex;flex-direction:column}
-
 
 .studio-lab>section:has(.studio-projection)>h2{font-size:21px}
 .studio-lab>section:has(.studio-projection)>p{font-size:13px}
@@ -141,29 +125,24 @@
 .studio-lab>details{font-size:13px}
 .studio-card .score{line-height:1.2}
 .studio-card .studio-numbers strong{color:var(--accent)}
-.studio-nba-grid #ficha-tiros>section>div:first-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.studio-nba-grid #ficha-tiros>section>div:first-of-type{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;gap:8px}
 .studio-nba-grid #ficha-tiros select{width:100%;font-size:13px}
 .player-studio .club-editorial>details{padding:10px 15px;color:#143746;background:white;border-radius:0 0 12px 12px}
 .player-studio .club-editorial>details>summary{font-size:14px;cursor:pointer;font-weight:600;min-height:30px;align-content:center}
 .studio-density .table-toolbar-status{min-width:0}
 .studio-density .table-toolbar{padding:12px}
-@media(min-width:1280px){
- :root:has([data-football-section]) .sport-primary-nav[data-sport=football] li a:not([aria-current]){color:#f3f8fa}
-}
 @media(max-width:767px){
  .site-band[data-sport=football] .site-brand span{position:static;clip-path:none;width:auto;height:auto;font-size:16px}
  .site-band[data-sport=football] .site-brand svg{display:none}
  .player-studio .club-editorial-stage.has-photo{min-height:245px}
  .player-studio .club-editorial-stage .club-editorial-photo img{object-position:center top}
- .player-studio .club-editorial,.player-studio .profile-navigation,.nba-studio .profile-navigation{margin-bottom:9px}
- .profile-navigation nav ul,.profile-navigation .profile-related{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:14px;white-space:nowrap}
- .profile-navigation nav ul li{flex-shrink:0}
+ .player-studio .club-editorial{margin-bottom:9px}
  .statistics-controls{margin-bottom:8px}
  .stats-grid{margin-top:6px}
  .statistics-heading{display:flex;align-items:center;gap:12px}
  .statistics-heading details{font-size:13px}
  .studio-lab [aria-label="Secciones del laboratorio"]{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%}
- .studio-lab .studio-info{font-size:12px}
+ .studio-lab .studio-info{font-size:14px}
  .sport-hero + div.mb-6{margin-bottom:12px}
  .studio-lab>section:has(.studio-projection)>p{line-height:1.35}
  .studio-lab>section:has(.studio-projection)>label{margin-top:8px}
@@ -175,22 +154,8 @@
  .site-band[data-sport=football] .site-brand span{font-size:13px}
  .site-band .sport-switch a,.site-band button[aria-haspopup]{padding-inline:5px}
 }
-.studio-nba-grid #ficha-tiros section>.grid{grid-template-columns:minmax(0,1fr)}
-.studio-nba-grid #ficha-tiros section>.grid svg{max-height:360px}
-.studio-lab .chance-row{grid-template-columns:minmax(0,1.15fr) minmax(30px,1fr) 68px;margin:0;min-height:44px;border-bottom:1px solid #e6e5ed}
-.studio-lab .chance-row button{min-height:44px}
-.studio-lab .chance-row:has(button[aria-pressed=true]){background:#eee9fb;color:#372464}
-.studio-lab .chance-row a{display:block;white-space:normal}
 .simulation-layout{min-width:0}
 .studio-projection select{scroll-margin:160px}
-@media(min-width:1100px){
- .simulation-layout:has(.chance-row){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);align-items:start;gap:22px}
- .simulation-layout:has(.chance-row) .studio-projection{grid-template-columns:1fr;grid-column:2;grid-row:1;position:sticky;top:90px}
- .simulation-layout:has(.chance-row)>div:nth-child(2){grid-column:1;grid-row:1}
-}
-@media(min-width:640px) and (max-width:1279px){
- .sport-primary-nav[data-sport=football] ul{grid-template-columns:repeat(6,minmax(0,1fr))}
-}
 
 /* Standings: the whole row picks the club of the panel and the chosen one points at it. */
 .table-hint{background:#fff;padding:0 16px 12px;font-size:14px;color:#465e6a;border-radius:0 0 8px 8px}

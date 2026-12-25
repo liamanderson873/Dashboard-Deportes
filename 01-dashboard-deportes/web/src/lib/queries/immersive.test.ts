@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { resetTestDatabase, seedStandingsFixture, testSql } from "../../../tests/helpers/test-db";
 import {
-  getFeaturedGoals, getFootballCloud, getPlayerShots, getReplays, getScorerCards, getSeasonResults, getShotTotals, getNbaPlayerShots, getNbaShooters,
+  getFeaturedGoals, getFootballCloud, getGoalClock, getLensData, getOneShot, getPlayerShots, getReplays, getRound, getRoundDays, getScorerCards, getSeasonResults, getShotTotals, getNbaPlayerShots, getNbaShooters,
 } from "./immersive";
 import { getLanding } from "./landing";
 import { getStandings } from "./standings";
@@ -51,6 +51,21 @@ describe("immersive queries", () => {
     expect(await getPlayerShots(sql, "PL", 2026, 1000)).toEqual([]);
     expect(await getShotTotals(sql, 2026)).toMatchObject({ football: 2, goals: 1, leagues: 1 });
   });
+  it("sends the lens the same shots, with who took each one and how", async () => {
+    const lens = await getLensData(sql, 2026);
+    expect(lens).toMatchObject({ goals: 1, x: [0, -1700], y: [1100, 2200], xg: [100, 100], player: [0, 0], players: [[1000, "Player A"]], matches: [[500, 0, 1]], n: [0, 1], mouth: [[0, 122]] });
+    expect(lens.teams.map((t) => [t.name, t.league])).toEqual([["Provider A", "pd"], ["Provider B", "pd"]]);
+    expect(await getOneShot(sql, 2026, 500, 0)).toMatchObject({ player: "Player A", competition: "pd", score: [1, 1], shot: { outcome: "goal", minute: "10" } });
+    expect(await getOneShot(sql, 2026, 500, 40)).toBeNull();
+    expect(await getOneShot(sql, 2025, 500, 0)).toBeNull();
+  });
+  it("puts every goal on the clock, own goals included", async () => {
+    expect(await getGoalClock(sql, "PD", 2026)).toMatchObject({
+      teams: [{ name: "Provider A" }, { name: "Provider B" }], matches: [{ id: 500, home: 0, away: 1, score: [1, 1] }],
+      goals: [[10, 0, 0, 1, 0, "Player A"], [30, 0, 0, 0, 1, "Player A"]],
+    });
+    expect((await getGoalClock(sql, "PL", 2026)).goals).toEqual([]);
+  });
   it("adds up field goals by value and reads one player's shots", async () => {
     await sql.unsafe(readFileSync(new URL("../../../../sql/nba.sql", import.meta.url), "utf8"));
     await sql`INSERT INTO nba_teams VALUES(100,'Team A','AAA','Este')`;
@@ -67,6 +82,19 @@ describe("immersive queries", () => {
     expect(replays[0].home.localId).toBe(1);
     expect(replays[0].away.localId).toBeNull();
     expect(replays[0].shots.map((s) => [s.player, s.own])).toEqual([["Player A", false], ["Player A", false], ["Player A", true]]);
+  });
+  it("puts a matchday on the table only when enough of it was played with shots", async () => {
+    const shotmap = sql.json({ shotmap: [shot({ type: "goal" }), shot({ min: 70 })] });
+    await sql`UPDATE bsd_matches SET matchday = 12 WHERE id = 500`;
+    expect(await getRoundDays(sql, "PD", 2026)).toEqual([]);
+    for (let i = 0; i < 6; i++) await sql`INSERT INTO bsd_matches(id,competition,season,matchday,home_team_id,away_team_id,utc_date,status,home_goals,away_goals,stats)
+      VALUES (${600 + i},'PD',2026,11,100,200,${`2026-10-0${6 - i}`},'finished',1,0,${shotmap})`;
+    expect(await getRoundDays(sql, "PD", 2026)).toEqual([11]);
+    const round = await getRound(sql, "PD", 2026, 11);
+    expect(round.map((m) => m.id)).toEqual([605, 604, 603, 602, 601, 600]);
+    expect(round[0].home).toMatchObject({ localId: 1, code: expect.stringMatching(/^.{2,3}$/) });
+    expect(round[0].away).toMatchObject({ localId: null, code: "PRO" });
+    expect(round[0].shots.map((s) => [s.time, s.goal, s.player])).toEqual([[10, true, "Player A"], [70, false, "Player A"]]);
   });
   it("features the goal with its running score and our own probability", async () => {
     const [goal, ...rest] = await getFeaturedGoals(sql, "PD", 2026);

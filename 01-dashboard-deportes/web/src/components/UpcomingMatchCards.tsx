@@ -42,7 +42,7 @@ export function MatchCards({
     return clubColor("football", { id: team?.localId, name: team?.name ?? name });
   };
   return (
-    <section className="my-6">
+    <section id="calendario" className="mb-8">
       {next && (
         <Link
           href={`${base}/partido/${next.id}`}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FigureCell } from "./table-cells";
 import { columnMax } from "@/lib/column-max";
-import { ProfileNav } from "./ProfileNav";
+import { PageIndex } from "./PageIndex";
 import { NbaTrends } from "./NbaTrends";
 import { NbaExplanation } from "./NbaExplanation";
 import { getPredictionExplanation } from "@/lib/queries/nba-lab";
@@ -25,6 +25,7 @@ import { NbaCoverage, NbaHeader } from "./NbaHeader";
 import { NbaGameCards, NbaPlayersTable, NbaStar } from "./NbaWorkbench";
 import { NbaTeamLogo } from "./TeamCrest";
 import { NbaShotMap } from "./NbaShotMap";
+import { Backdrop } from "./fondos/Backdrop";
 import { clubColor, clubProfileVars } from "@/lib/club-colors";
 import { vars } from "@/lib/css-vars";
 import { dayMonth } from "@/lib/es-format";
@@ -123,6 +124,10 @@ export async function NbaProfile({
       own: home ? g.homePts : g.awayPts, against: home ? g.awayPts : g.homePts,
     };
   };
+  const rivalCrests = (played: { gameId: string; teamId: number }[]) => Object.fromEntries(played.map((l) => {
+    const g = data.games.find((g) => g.id === l.gameId);
+    return [l.gameId, g ? seenBy(l.teamId, g).crest : null];
+  }));
   const teamBars = kind === "team"
     ? data.games.filter((g) => g.status === "finished" && g.homePts !== null && g.awayPts !== null)
         .sort((a, b) => a.date.localeCompare(b.date))
@@ -177,6 +182,8 @@ export async function NbaProfile({
   );
   return (
     <div className={`club-scope nba-studio ficha ficha-nba-${kind}`} style={game ? { ...profileTheme, ...vars({ "--left": side(game.awayId).color ?? "#5d6b63", "--right": side(game.homeId).color ?? "#8c9a92" }) } : profileTheme}>
+      {kind === "player" && <Backdrop inside place="red" one={side(player!.teamId).color ?? undefined} two={(profileTheme["--club-secondary"] ?? "").startsWith("#") ? profileTheme["--club-secondary"] : undefined} />}
+      {game && <Backdrop inside place="focos" one={side(game.awayId).color ?? "#5d6b63"} two={side(game.homeId).color ?? "#8c9a92"} />}
       <NbaHeader
         data={data}
         active={section}
@@ -199,15 +206,15 @@ export async function NbaProfile({
               : undefined
         }
       />
-      <ProfileNav
+      <PageIndex
         sections={
           kind === "player"
             ? [
                 { label: "Estadísticas", href: "#ficha-estadisticas" },
                 { label: "Noche a noche", href: "#ficha-temporada" },
+                { label: "Mapa de tiro", href: "#ficha-tiros" },
                 { label: "Forma reciente", href: "#ficha-forma" },
                 { label: "Partidos", href: "#ficha-partidos" },
-                { label: "Mapa de tiro", href: "#ficha-tiros" },
                 { label: "Fuente y cobertura", href: "#ficha-fuente" },
               ]
             : kind === "team"
@@ -296,6 +303,7 @@ export async function NbaProfile({
               lines={lines}
               kind="player"
               season={season}
+              crests={rivalCrests(lines)}
               games={data.games}
               teams={data.teams}
             />
@@ -392,6 +400,7 @@ export async function NbaProfile({
             lines={teamTrends}
             kind="team"
             season={season}
+            crests={rivalCrests(teamTrends.map((l) => ({ gameId: l.gameId, teamId: team!.id })))}
             games={data.games}
             teams={data.teams}
           />

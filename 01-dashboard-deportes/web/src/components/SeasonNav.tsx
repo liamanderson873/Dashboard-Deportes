@@ -33,7 +33,7 @@ export function SeasonNav({
                 aria-current={isActive ? "page" : undefined}
                 className={`num inline-flex h-11 items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
                   isActive
-                    ? "bg-accent-soft text-accent"
+                    ? "bg-accent text-white"
                     : "text-muted hover:bg-surface-2 hover:text-fg"
                 }`}
               >

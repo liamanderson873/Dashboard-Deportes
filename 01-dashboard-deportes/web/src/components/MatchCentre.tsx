@@ -7,7 +7,7 @@ import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { useMemo, useState } from "react";
 import { FootballShotMap, sideOf, type Side } from "./FootballShotMap";
 import { FootballMatchStats } from "./FootballMatchStats";
-import { ProfileNav } from "./ProfileNav";
+import { PageIndex } from "./PageIndex";
 import { footballShots, type FootballShot } from "@/lib/football-events";
 import { fmt, pe } from "@/lib/players-es";
 import type { PlayerData, PlayerMatch } from "@/lib/player-analytics";
@@ -16,7 +16,7 @@ import { replayShots, type Replay } from "@/lib/replay";
 import { teamForm } from "@/lib/team-form";
 import { matchEvents } from "@/lib/timeline";
 import { ReplayStage } from "./immersive/MatchReplay";
-import { XgRaceChart } from "./immersive/charts";
+import { XgClimb } from "./fichas/XgClimb";
 import { Folded } from "./fichas/Folded";
 import { Mirror } from "./fichas/Mirror";
 import { LineupsPitch, type LineupPlayer } from "./fichas/LineupsPitch";
@@ -140,7 +140,7 @@ export function MatchCentre({
           </span>
         )}
       </p>
-      <ProfileNav
+      <PageIndex
         sections={pending ? [
           { label: "Cómo llegan", href: "#ficha-previa" },
           ...(lined ? [{ label: "Alineaciones", href: "#ficha-alineaciones" }] : []),
@@ -160,9 +160,9 @@ export function MatchCentre({
       {replay && (
         <section id="ficha-repeticion" className="mk ficha-replay" aria-label="El partido, tiro a tiro">
           <ReplayStage match={replay} />
-          <div className="mk-panel">
+          <div className="mk-dark">
             <h2>Ocasiones a lo largo del partido</h2>
-            <XgRaceChart match={replay} />
+            <XgClimb match={replay} />
           </div>
         </section>
       )}
@@ -210,6 +210,7 @@ export function MatchCentre({
             playerHref: data.players.some(p=>p.id===s.playerId)?`${base}/jugador/${s.playerId}`:undefined,
             matchHref: `${base}/partido/${match.id}`,
             ...shotRival(s, match),
+            club: s.home ? match.home : match.away,
           }))}
           sides={sides}
           onSideChange={(side) => {

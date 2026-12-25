@@ -6,6 +6,8 @@ import type {
   StatisticsState,
 } from "@/lib/statistics";
 import { statisticsQuery, isStatisticsPercentage } from "@/lib/statistics";
+import { vars } from "@/lib/css-vars";
+import { shirtName } from "@/lib/es-format";
 import { fmt } from "@/lib/players-es";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { FootballTeamLogo } from "./TeamCrest";
@@ -24,16 +26,20 @@ export function StatisticsResults({
   state,
   base,
   label,
+  localOf,
 }: {
   result: RankingResult;
   state: StatisticsState;
   base: string;
   label: string;
+  /** The team page id of a provider team, for its crest. */
+  localOf: (teamId?: number) => number | null;
 }) {
   const [limit, setLimit] = useState(50);
   const [chosen,choose]=useState<number>();
   const first=result.rows[0];
-  const selected=result.rows.slice(0,10).find(r=>r.id===chosen)??first;
+  const top=result.rows.slice(0,10);
+  const selected=top.find(r=>r.id===chosen)??first;
   const back = `${base}/estadisticas?${statisticsQuery(state)}`;
   const href = (r: RankingRow) =>
     state.view === "players"
@@ -45,7 +51,7 @@ export function StatisticsResults({
     `${fmt(r.value, state.mode === "total" && !["xg", "xa", "xga"].includes(state.metric) && !isStatisticsPercentage(state.view,state.metric) ? 0 : 2)}${isStatisticsPercentage(state.view,state.metric) ? "%" : ""}`;
   const max = Math.max(
     Number.EPSILON,
-    ...result.rows.slice(0, 10).map((r) => Math.abs(r.value)),
+    ...top.map((r) => Math.abs(r.value)),
   );
   const longest = columnMax(result.rows.map((r) => Math.abs(r.value))), mostMinutes = columnMax(result.rows.map((r) => r.minutes));
   // A league mean only makes sense when the whole league is listed.
@@ -60,27 +66,25 @@ export function StatisticsResults({
         className="ranking-chart mb-6 p-4 sm:p-6"
       >
         <figcaption className="mb-5 flex flex-wrap justify-between gap-2">
-          <strong className="display text-xl">Los diez primeros</strong><small>Pulsa la cifra para comparar</small>
+          <strong className="display text-xl">Los diez primeros</strong><small>Pulsa una torre para comparar</small>
           <span className="text-xs text-muted">
             {label}, de{" "}
             {state.order === "asc" ? "menor a mayor" : "mayor a menor"}
           </span>
         </figcaption>
-        <ol className="statistics-bars">
-          {result.rows.slice(0, 10).map((r) => (
-            <li data-selected={selected?.id===r.id} key={r.id} style={clubStripeVars(rowColor(r, state))}>
-              <span className="ranking-position num" aria-label={`Puesto ${r.rank}`}>{r.rank}</span>
-              <Link href={href(r)} className="entity-link">
-                {r.name}<small className="block text-xs text-muted">{r.teamLabel}</small>
-              </Link>
-              <span className="statistics-bar-track" aria-hidden="true">
-                <i style={{ ...clubStripeVars(rowColor(r, state)), width: `${(100 * Math.abs(r.value)) / max}%` }} />
-                {average !== null && average <= max && <b className="mk-average" style={{ left: `${(100 * average) / max}%` }} />}
-              </span>
-              <button id={"compare-"+r.id} aria-label={value(r)+". Comparar "+r.name} aria-pressed={selected?.id===r.id} className="num rank-peek" onClick={()=>{choose(r.id);if(window.innerWidth<1100)document.getElementById("rank-summary")?.focus()}}>{value(r)}</button>
-            </li>
-          ))}
-        </ol>
+        <div className="towers">
+          <ol>
+            {top.map((r) => (
+              <li data-selected={selected?.id === r.id} key={r.id} style={{ ...clubStripeVars(rowColor(r, state)), ...vars({ "--v": Math.abs(r.value) / max }) }}>
+                <button id={"compare-" + r.id} type="button" className="rank-peek" aria-label={`${value(r)}. Comparar ${r.name}`} aria-pressed={selected?.id === r.id} onClick={() => { choose(r.id); if (window.innerWidth < 1100) document.getElementById("rank-summary")?.focus(); }}>
+                  <i><b>{value(r)}</b><FootballTeamLogo id={r.localId ?? localOf(r.teamIds.at(-1))} name={r.teamLabel} size={38} /></i>
+                </button>
+                <Link href={href(r)} className="entity-link" title={r.name}><span className="num">{r.rank}</span> {state.view === "players" ? shirtName(r.name) : r.name}</Link>
+              </li>
+            ))}
+          </ol>
+          {average !== null && average <= max && <span className="towers-mean" style={vars({ "--v": average / max })} />}
+        </div>
         {average !== null && average <= max && <p className="mt-4 text-xs text-muted">La línea marca la media de la liga: {fmt(average, 2)}{isStatisticsPercentage(state.view, state.metric) ? " %" : ""}.</p>}
         {result.rows.some((r) => r.value < 0) && (
           <p className="mt-4 text-xs text-muted">
@@ -102,33 +106,6 @@ export function StatisticsResults({
         <button className="peek-return" onClick={()=>document.getElementById("compare-"+selected.id)?.focus()}>Volver al ranking</button>
       </section>}
       </div>
-      <details className="studio-info" open><summary>Podio de la selección</summary>
-      <section
-        aria-label="Líderes de la muestra"
-        className="ranking-podium statistics-podium"
-      >
-        {result.rows.slice(0, 3).map((r, i) => (
-          <div
-            className={`ranking-card ${i === 0 ? "ranking-card-leader" : ""}`}
-            style={clubStripeVars(rowColor(r, state))}
-            key={r.id}
-          >
-            <p className="eyebrow">Puesto {r.rank}</p>
-            <Link
-              href={href(r)}
-              className="entity-link display mt-4 block text-xl font-bold"
-            >
-              {r.name}
-            </Link>
-            <p className="mt-2 text-xs opacity-80">{r.teamLabel}</p>
-            <div className="ranking-card-value">
-              <strong className="score">{value(r)}</strong>
-            </div>
-            <p className="text-xs opacity-80">{label}</p>
-          </div>
-        ))}
-      </section>
-      </details>
       <div className="tabla data-table-shell player-data-table border border-border bg-card">
         <div className="table-scroll" role="region" aria-label={`Ranking de ${label}`} tabIndex={0}>
         <table>

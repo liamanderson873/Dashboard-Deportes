@@ -1,6 +1,5 @@
 import {
   footballShots,
-  passing,
   type FootballActivity,
 } from "@/lib/football-events";
 import type { Sql } from "postgres";
@@ -20,6 +19,15 @@ export const emptyPlayerData = (): PlayerData => ({
 type RawRow = Record<string, unknown>;
 const iso = (v: unknown): string =>
   v instanceof Date ? v.toISOString() : String(v ?? "");
+/** Shirt number of every player in this league's squads. */
+export async function getShirtNumbers(sql: Sql, competition: string, season: number): Promise<Map<number, number>> {
+  const [schema] = await sql`SELECT to_regclass('public.bsd_squads') AS present`;
+  if (!schema?.present) return new Map();
+  const rows = await sql`SELECT DISTINCT p.id, p.profile->>'jersey_number' AS number FROM bsd_players p JOIN bsd_squads s ON s.player_id = p.id
+    WHERE s.competition = ${competition} AND s.season = ${season} AND p.profile->>'jersey_number' ~ '^[0-9]{1,2}$'`;
+  return new Map(rows.map((r) => [Number(r.id), Number(r.number)]));
+}
+
 /** Reads only locally imported data. Never makes a provider request. */
 export async function getPlayerData(
   sql: Sql,
@@ -177,25 +185,31 @@ export async function getPlayerActivity(
   competition: string,
   season: number,
   playerId: number,
+  /** The rivals' shots in the matches this goalkeeper saw through, instead of the player's own. */
+  faced = false,
 ): Promise<FootballActivity[]> {
   const [schema] =
     await sql`SELECT to_regclass('public.bsd_player_matches') AS present`;
   if (!schema?.present) return [];
   const rows =
-    await sql`SELECT m.id,m.utc_date,h.name AS home,a.name AS away,pm.metrics,
+    await sql`SELECT m.id,m.utc_date,h.name AS home,a.name AS away,
  jsonb_typeof(m.stats->'shotmap')='array' AND jsonb_array_length(CASE WHEN jsonb_typeof(m.stats->'shotmap')='array' THEN m.stats->'shotmap' ELSE '[]'::jsonb END)>0 AS shot_coverage,
- (SELECT coalesce(jsonb_agg(shot),'[]'::jsonb) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(m.stats->'shotmap')='array' THEN m.stats->'shotmap' ELSE '[]'::jsonb END) shot WHERE shot->>'player_id'=${String(playerId)}) AS shots
+ (SELECT coalesce(jsonb_agg(shot),'[]'::jsonb) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(m.stats->'shotmap')='array' THEN m.stats->'shotmap' ELSE '[]'::jsonb END) shot
+  WHERE CASE WHEN ${faced} THEN shot->>'home'=(pm.team_id<>m.home_team_id)::text ELSE shot->>'player_id'=${String(playerId)} END) AS shots
  FROM bsd_player_matches pm JOIN bsd_matches m ON m.id=pm.match_id
  JOIN bsd_teams h ON h.id=m.home_team_id JOIN bsd_teams a ON a.id=m.away_team_id
- WHERE pm.player_id=${playerId} AND pm.minutes>0 AND m.competition=${competition} AND m.season=${season}
+ WHERE pm.player_id=${playerId} AND pm.minutes>${faced ? 79 : 0} AND m.competition=${competition} AND m.season=${season}
  AND m.status='finished' AND m.utc_date<=now() ORDER BY m.utc_date DESC,m.id DESC`;
-  return rows.map((r) => ({
+  const games = rows.map((r) => ({
     matchId: Number(r.id),
     date: iso(r.utc_date),
     home: String(r.home),
     away: String(r.away),
     shots: footballShots(r.shots),
     shotCoverage: r.shot_coverage === true,
-    passing: passing(r.metrics),
   }));
+  if (!faced) return games;
+  const ids = [...new Set(games.flatMap((g) => g.shots.flatMap((s) => s.playerId ?? [])))];
+  const named = new Map((await sql`SELECT id,name FROM bsd_players WHERE id=ANY(${ids}::bigint[])`).map((p) => [Number(p.id), String(p.name)]));
+  return games.map((g) => ({ ...g, shooters: Object.fromEntries(g.shots.flatMap(({ playerId: id }) => (id && named.has(id) ? [[id, named.get(id)!]] : []))) }));
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { footballShots, passing, teamStat } from "./football-events";
+import { footballShots, teamStat } from "./football-events";
 describe("football event data", () => {
   it("rejects invalid geometry and shootouts, preserving original direction and zero xG", () => {
     const good = {
@@ -97,28 +97,6 @@ describe("football event data", () => {
       gm: null,
       block: null,
       situation: null,
-    });
-  });
-  it("derives accuracy from valid pass counts without treating absence as zero", () => {
-    expect(passing({ total_pass: 10, accurate_pass: 8 })).toEqual({
-      attempted: 10,
-      completed: 8,
-      accuracy: 80,
-    });
-    expect(passing({ total_pass: 0, accurate_pass: 0 })).toEqual({
-      attempted: 0,
-      completed: 0,
-      accuracy: null,
-    });
-    expect(passing({ total_pass: 5, accurate_pass: 9 })).toEqual({
-      attempted: 5,
-      completed: null,
-      accuracy: null,
-    });
-    expect(passing({})).toEqual({
-      attempted: null,
-      completed: null,
-      accuracy: null,
     });
   });
   it("reads nested xG and halves without replacing an absent half with totals", () => {

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { FootballShot } from "@/lib/football-events";
 import { shotXg, xgPercent, xgSourceLabel, type FootballXgSource } from "@/lib/football-xg";
 import xgModel from "@/lib/football-xg-model.json";
@@ -9,6 +9,7 @@ import { distanceMetres, goalCrossing, shotPath, type ShotPath } from "@/lib/sho
 import { FootballPitch } from "./FootballPitch";
 import { has3d, ShotStage } from "./fichas/ShotStage";
 import { Segmented } from "./immersive/kit";
+import { RecreationDialog } from "./Recreation";
 import { shotDetails, ShotReplay } from "./ShotReplay";
 const LABELS: Record<string, string> = {
   goal: "Gol",
@@ -27,6 +28,10 @@ export type MappedShot = FootballShot & {
   matchHref?: string;
   matchLabel: string;
   matchId: number;
+  /** Team the shot counts for. */
+  club?: string;
+  /** Name of its match under the row of shots; the rival when missing. */
+  tape?: string;
   rival?: string | null;
   venue?: "Casa" | "Fuera" | null;
 };
@@ -67,6 +72,11 @@ const OUTLINE = "#173d1f";
 const input =
   "min-h-11 max-w-full rounded-control border border-border-strong bg-card px-3 text-sm";
 const noWatch = () => () => {};
+/** «90+3» comes after «90». */
+const clock = (minute: number | string) => {
+  const [main, added = 0] = String(minute).split("+").map(Number);
+  return main + added / 100;
+};
 const keyOf = (s: MappedShot) => `${s.matchId}:${s.key}`;
 const radius = (value: number | null) => 0.6 + 1.6 * Math.sqrt(value ?? 0.05);
 
@@ -189,9 +199,17 @@ export function FootballShotMap({
   coverage,
   sides,
   onSideChange,
+  title = "Dónde se generan las ocasiones",
+  first = "field",
+  children,
 }: {
   shots: MappedShot[];
   coverage: string;
+  title?: string;
+  /** How the shots are seen to begin with. */
+  first?: "field" | "goal";
+  /** Goes over the filters. */
+  children?: ReactNode;
   // Colores por equipo y selector de lado (partido).
   sides?: { home: Side; away: Side };
   onSideChange?: (side: "" | "home" | "away") => void;
@@ -202,8 +220,9 @@ export function FootballShotMap({
     [sideFilter, setSideFilter] = useState<"" | "home" | "away">(""),
     // El título de la repetición solo recibe el foco si se abrió desde el campo.
     [fromPitch, setFromPitch] = useState(false),
-    [view, setView] = useState<"field" | "goal" | "flat">("field"),
-    [broken, setBroken] = useState(false);
+    [view, setView] = useState<"field" | "goal" | "flat">(first),
+    [broken, setBroken] = useState(false),
+    [recreated, setRecreated] = useState(false);
   // Sin WebGL queda el mapa plano, que es el mismo gráfico visto desde arriba.
   const can3d = useSyncExternalStore(noWatch, has3d, () => true) && !broken;
   const shown = can3d ? view : "flat";
@@ -251,7 +270,12 @@ export function FootballShotMap({
   const dimKey = drawn.some(({ s }) => keyOf(s) === activeKey) ? activeKey : "";
   const inScene = can3d ? drawn.map(({ s, kind, path }) => ({
     key: keyOf(s), start: path.start, end: path.end, mouth: s.gm ? goalCrossing(s.gm) : null, kind,
-    colour: sides ? sides[sideOf(s)].color : null, radius: radius(shotXg(s, source)),
+    colour: sides ? sides[sideOf(s)].color : null, xg: shotXg(s, source),
+    match: String(s.matchId), rival: s.tape ?? s.rival ?? s.matchLabel, below: sides !== undefined && sideOf(s) === "away",
+    // The provider lists the latest match first.
+    order: -shots.findIndex((x) => x.matchId === s.matchId) * 1000 + clock(s.minute),
+    // The provider books an own goal to the team it favours; whoever struck it wears the other shirt.
+    shot: s, team: (s.ownGoal ? s.rival : s.club) ?? null, against: (s.ownGoal ? s.club : s.rival) ?? null,
     title: `${s.playerName}, ${s.minute}′`, detail: `${shotOutcome(s)}, xG ${xgPercent(shotXg(s, source))}`,
   })) : [];
   const inPlay = active && dimKey && replayable ? {
@@ -270,11 +294,11 @@ export function FootballShotMap({
   return (
     <div
       ref={root}
-      className="ficha-shots analysis-panel rounded-panel border border-border p-4 sm:p-5"
+      className="ficha-shots analysis-panel p-4 sm:p-5"
     >
       <div className="ficha-shots-head">
         <div>
-          <h3 className="display">Dónde se generan las ocasiones</h3>
+          <h3 className="display">{title}</h3>
           <p className="mt-1 text-sm text-muted">
             {coverage}
             <span className="sr-only">{visible.length} tiros localizados</span>
@@ -286,8 +310,9 @@ export function FootballShotMap({
           ))}
         </dl>
       </div>
+      {children}
       <div className="ficha-shots-filters">
-        {can3d && visible.length > 0 && <div className="ficha-shots-view mk"><Segmented label="Cómo ver los tiros" value={view} onChange={setView} options={[["field", "En el campo"], ["goal", "En la portería"], ["flat", "Desde arriba"]]} /></div>}
+        {can3d && visible.length > 0 && <div className="ficha-shots-view mk"><Segmented label="Cómo ver los tiros" value={view} onChange={setView} options={[["field", "En el campo"], ["goal", "En la portería"], ["flat", "Plano"]]} /></div>}
         <label className="flex flex-col gap-1 text-sm">
           Fuente de calidad del tiro
           <select className={input} value={source} onChange={(e) => setSource(e.target.value as FootballXgSource)}>
@@ -349,7 +374,7 @@ export function FootballShotMap({
       {visible.length > 0 ? (
         <>
           {shown !== "flat" ? (
-            <ShotStage shots={inScene} view={shown} picked={inPlay ? activeKey : ""} pick={inPlay} onFail={() => setBroken(true)}
+            <ShotStage shots={inScene} view={shown} picked={inPlay ? activeKey : ""} pick={inPlay} onFail={() => setBroken(true)} onRecreate={() => setRecreated(true)}
               onPick={(key) => { setFromPitch(false); setSelected(key); }} />
           ) : (
           /* En pantallas anchas la repetición va al lado del campo; en móvil, debajo. */
@@ -390,11 +415,21 @@ export function FootballShotMap({
                 venue={active.venue ?? null}
                 onClose={closeReplay}
                 focusTitle={fromPitch}
+                onRecreate={() => setRecreated(true)}
               />
             ) : active && (
               <p className="mt-3 text-sm text-muted">Este tiro no tiene datos de trayectoria para verlo desde la posición del jugador.</p>
             )}
           </div>
+          )}
+          {active && replayable && (
+            <RecreationDialog
+              open={recreated} onClose={() => setRecreated(false)} shot={active}
+              title={active.playerName} subtitle={`${shotOutcome(active)}, minuto ${active.minute}, ${active.matchLabel}`}
+              // The provider books an own goal to the team it favours; whoever struck it wears the other shirt.
+              team={{ name: active.ownGoal ? active.rival : active.club }} rival={{ name: active.ownGoal ? active.club : active.rival }}
+              facts={shotDetails(active, source, null, null).rows.slice(2)}
+            />
           )}
           <ul className="ficha-shots-legend">
             <li className="flex items-center gap-2">
@@ -417,7 +452,7 @@ export function FootballShotMap({
               </svg>
               Fuera o bloqueado
             </li>
-            <li>El tamaño del punto indica el xG del tiro</li>
+            <li>{shown === "flat" ? "El tamaño del punto indica el xG del tiro" : "Los tiros desde el mismo sitio se separan un poco para verlos todos"}</li>
           </ul>
           <label className="mt-4 flex flex-col gap-1 text-sm">
             Explorar un tiro

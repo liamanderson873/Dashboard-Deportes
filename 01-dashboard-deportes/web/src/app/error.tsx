@@ -27,7 +27,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
               <li key={step} className="flex gap-3">
                 <span
                   aria-hidden="true"
-                  className="num inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[0.75rem] font-semibold text-fg"
+                  className="num inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-fg"
                 >
                   {i + 1}
                 </span>

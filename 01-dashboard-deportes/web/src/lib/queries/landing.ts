@@ -62,7 +62,8 @@ export async function getLanding(sql: Sql, code: CompetitionCode, season: number
     totals,
     goals: goals.map((g) => ({ ...g, homeCode: codeOf(g.home), awayCode: codeOf(g.away) })),
     race: tableAfter(played.teams, played.results, Infinity, winPoints).map((row) => ({ ...names.get(row.id)!, points: series.get(row.id)! })),
-    replays,
+    // Nobody opens a single shot there, so its details stay on the server.
+    replays: replays.map((r) => ({ ...r, shots: r.shots.map((shot) => ({ ...shot, raw: undefined })) })),
     forecasts: upcomingForecasts(report?.fixtures ?? [], played.teams, now, 4),
     forecastDate: report?.created ?? null,
     scorers,

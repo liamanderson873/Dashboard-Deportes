@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { es } from "@/lib/es";
 import { NightToggle } from "./immersive/NightToggle";
 import { ExploreNav } from "./ExploreNav";
@@ -42,16 +42,20 @@ function BrandMark({ sport }: { sport: "football" | "nba" }) {
 export function SiteBand({
   children,
   sport = "football",
+  style,
 }: {
   children?: ReactNode;
   sport?: "football" | "nba";
+  /** Colours of the league. */
+  style?: CSSProperties;
 }) {
   return (
     <div
+      style={style}
       data-sport={sport}
-      className="site-band on-ink full-bleed sticky top-0 z-30 bg-ink px-4 text-on-ink shadow-[0_1px_0_var(--border)] sm:px-6 lg:px-8"
+      className="site-band on-ink full-bleed sticky top-0 z-30 bg-ink px-4 text-on-ink sm:px-6 lg:px-8"
     >
-      <div className="mx-auto flex max-w-[1200px] flex-col md:flex-row md:items-center md:justify-between md:gap-6">
+      <div className="mx-auto flex max-w-(--page) flex-col md:flex-row md:items-center md:justify-between md:gap-6">
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-2 md:flex-nowrap md:justify-start">
           <Link
             href="/"

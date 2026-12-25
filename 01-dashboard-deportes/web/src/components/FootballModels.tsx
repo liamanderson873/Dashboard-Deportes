@@ -3,6 +3,8 @@
 import { MATCH_TIME_ZONE } from "@/lib/matches";
 
 import { clubColor } from "@/lib/club-colors";
+import { vars } from "@/lib/css-vars";
+import { FootballTeamLogo } from "./TeamCrest";
 import Link from "next/link";
 import { useState } from "react";
 import { FootballEvidence, XgComparison } from "./FootballEvidence";
@@ -16,6 +18,15 @@ import { LeagueSimulation, type Relegation } from "./immersive/LeagueSimulation"
 import { LEAGUES } from "@/lib/season-simulator";
 import { WhatIf } from "./immersive/WhatIf";
 
+const VIEWS = [
+  ["simulation", "Simulación de liga"],
+  ["fixtures", "Próximos partidos"],
+  ["history", "Historial"],
+  ["comparison", "Comparar xG"],
+  ["evidence", "Cómo funcionan"],
+] as const;
+type View = (typeof VIEWS)[number][0];
+
 const pct = (n: number) =>
   `${(n * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`;
 const decimal = (n: number) =>
@@ -28,7 +39,10 @@ export function FootballModels({
   focusTeam,
   outlook = null,
   relegation = null,
+  initialView,
 }: {
+  /** View that opens, from the address. */
+  initialView?: string;
   outlook?: SeasonOutlook | null;
   relegation?: Relegation;
   focusTeam?:number;
@@ -37,9 +51,11 @@ export function FootballModels({
   segunda: boolean;
   base: string;
 }) {
-  const [view, setView] = useState<
-    "fixtures" | "simulation" | "evidence" | "comparison" | "history"
-  >("simulation");
+  const [view, setView] = useState<View>(VIEWS.find(([id]) => id === initialView)?.[0] ?? "simulation");
+  const show = (next: View) => {
+    setView(next);
+    window.history.replaceState(window.history.state, "", next === "simulation" ? location.pathname : `${location.pathname}?ver=${next}`);
+  };
   const [simulationView, setSimulationView] = useState<
     "table" | "probabilities"
   >(report.simulation ? "probabilities" : "table");
@@ -67,28 +83,21 @@ export function FootballModels({
   );
   const focus = simulations.find(t=>t.local_id===picked && picked!=null) ?? simulations[0];
   const projectedFixtures = focus ? report.fixtures.filter(f=>f.home_team_id===focus.team_id||f.away_team_id===focus.team_id).slice(0,2) : [];
+  const withChances = simulations.filter((t) => (t[metric] ?? 0) >= 0.0005);
   return (
     <div className="studio-lab min-w-0 space-y-6">
       <div
         role="group"
         aria-label="Secciones del laboratorio"
-        className="flex w-fit max-w-full flex-wrap gap-2 rounded-control bg-card p-1"
+        data-own-tabs
+        className="page-index"
       >
-        {(
-          [
-            ["fixtures", "Próximos partidos"],
-            ["simulation", "Simulación de liga"],
-            ["evidence", "Cómo funcionan"],
-            ["comparison", "Comparar xG"],
-            ["history", "Historial"],
-          ] as const
-        ).map(([id, label]) => (
+        {VIEWS.map(([id, label]) => (
           <button
             key={id}
             type="button"
             aria-pressed={view === id}
-            onClick={() => setView(id)}
-            className={`min-h-11 rounded-control border border-border px-4 text-sm font-semibold ${view === id ? "bg-accent text-white" : "bg-card text-fg"}`}
+            onClick={() => show(id)}
           >
             {label}
           </button>
@@ -363,38 +372,25 @@ export function FootballModels({
           )}
           {simulationView === "probabilities" &&
             (simulations.length ? (
-              <div className="mt-5 space-y-4">
-                {simulations.map((t) => (
-                  <div
-                    key={t.team_id}
-                    className="chance-row grid grid-cols-[minmax(90px,1fr)_2fr_65px] items-center gap-3 text-sm"
-                  >
-                    <span className="truncate" title={t.name}>
-                      {t.local_id ? (
-                        <Link
-                          className="underline decoration-border underline-offset-4 hover:text-accent"
-                          href={`${base}/equipo/${t.local_id}`}
-                        >
-                          {t.name}
-                        </Link>
-                      ) : (
-                        t.name
-                      )}
-                    </span>
-                    <div className="h-3 overflow-hidden rounded-full bg-surface-2">
-                      <div
-                        className="h-full bg-accent"
-                        style={{
-                          background:clubColor("football",{id:t.local_id,name:t.name})??"var(--accent)",
-                          width: `${Math.min(1, Math.max(0, t[metric] ?? 0)) * 100}%`,
-                        }}
-                      />
-                    </div>
-                    <button type="button" className="num text-right font-bold" disabled={t.local_id==null} aria-pressed={t.team_id===focus?.team_id} onClick={()=>{setPicked(t.local_id);if(window.innerWidth<1100)document.querySelector<HTMLElement>(".studio-projection select")?.focus()}}>
-                      {t[metric] == null ? "—" : pct(t[metric]!)}
-                    </button>
-                  </div>
-                ))}
+              <div className="chances">
+                <ol>
+                  {withChances.map((t) => (
+                    <li key={t.team_id} style={vars({ "--v": t[metric]!, "--line": clubColor("football", { id: t.local_id, name: t.name }) ?? "#6b4bb0" })}>
+                      <FootballTeamLogo id={t.local_id ?? null} name={t.name} size={34} />
+                      {t.local_id ? <Link href={`${base}/equipo/${t.local_id}`}>{t.name}</Link> : <span>{t.name}</span>}
+                      <button type="button" className="num" aria-label={`${t.name}: ${pct(t[metric]!)}`} disabled={t.local_id == null} aria-pressed={t.team_id === focus?.team_id} onClick={() => { setPicked(t.local_id); if (window.innerWidth < 1100) document.querySelector<HTMLElement>(".studio-projection select")?.focus(); }}>
+                        <i /><b>{pct(t[metric]!)}</b>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                <p>Cada barra tiene 50 trozos: uno por cada 2 de cada 100 temporadas simuladas.</p>
+                {withChances.length < simulations.length && <div>
+                  <h3>En ninguna simulación, o casi</h3>
+                  {simulations.filter((t) => !withChances.includes(t)).map((t) => (
+                    <button key={t.team_id} type="button" title={t.name} aria-label={t.name} disabled={t.local_id == null} aria-pressed={t.team_id === focus?.team_id} onClick={() => setPicked(t.local_id)}><FootballTeamLogo id={t.local_id ?? null} name={t.name} size={32} /></button>
+                  ))}
+                </div>}
               </div>
             ) : (
               <p className="mt-5 text-muted">

@@ -5,6 +5,7 @@ import { motion as m } from "motion/react";
 import { TableToolbar, foldTableName } from "./TableToolbar";
 import Link from "next/link";
 import { es } from "@/lib/es";
+import { vars } from "@/lib/css-vars";
 import { clubColor, clubVars } from "@/lib/club-colors";
 import { teamHref } from "@/lib/sections";
 import type { StandingRow } from "@/lib/standings";
@@ -14,7 +15,7 @@ import { FormDots } from "./FormDots";
 import { PointsBar } from "./PointsBar";
 import { TeamCrest } from "./TeamCrest";
 
-const TH = "text-[0.75rem] font-semibold text-muted";
+const TH = "text-xs font-semibold text-muted";
 const LG = "hidden lg:block";
 const MD = "hidden md:block";
 
@@ -95,7 +96,7 @@ export function StandingsTable({
     </div>
   );
   return (
-    <div className="studio-density data-table-shell standings-table rounded-panel">
+    <div className="studio-density data-table-shell standings-table rounded-panel" style={vars({ "--rows": rows.length })}>
       <TableToolbar query={query} onQuery={setQuery} searchLabel="Buscar equipo" order={order} onOrder={setOrder} options={[{value:"position",label:"Posición en liga"},{value:"goalsFor",label:"Más goles a favor"},{value:"goalDifference",label:"Diferencia de goles"},{value:"points",label:"Más puntos"}]} count={visible.length} total={rows.length} />
       <p className="table-hint"><b>Pulsa una fila</b> y su resumen sale <span className="table-hint-side">a la derecha</span><span className="table-hint-below">debajo de la tabla</span>. Pulsa el nombre para abrir la ficha.</p>
       <div className="studio-grid league-grid">

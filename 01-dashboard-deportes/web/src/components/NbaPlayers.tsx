@@ -160,6 +160,7 @@ export function NbaPlayers({
         className="mb-5 flex flex-wrap gap-2"
         role="group"
         aria-label="Análisis de jugadores NBA"
+        data-own-tabs
       >
         {[
           ["explore", "Explorar"],

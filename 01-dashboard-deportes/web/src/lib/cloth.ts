@@ -1,4 +1,4 @@
-import { clubColor, clubProfileVars, contrastRatio, type TeamKey } from "./club-colors";
+import { clubColor, clubProfileVars, contrastRatio, footballClub, shirtColors, type TeamKey } from "./club-colors";
 
 export type Cloth = { base: string; second: string; thread: string; stripes: boolean };
 
@@ -31,4 +31,29 @@ export function clothFor(team: TeamKey): Cloth {
     thread: washesOut(brand) ? brand : "#ffffff",
     stripes: STRIPES.has(String(team.id)),
   };
+}
+
+export type FigureKit = { shirt: string; trim: string; shorts: string; socks: string; stripes?: boolean; gloves?: boolean };
+/** Goalkeeper shirts: the one that stands out most from both teams is worn. */
+const KEEPERS = ["#f2d21b", "#28b463", "#ff7a1a", "#14181c"];
+const apart = (a: string, b: string) => Math.hypot(...channels(a).map((c, i) => c - channels(b)[i]));
+
+const dressed = (given: TeamKey | null): FigureKit => {
+  const team = given && footballClub(given);
+  const { color, trim } = team ? shirtColors(team) : { color: null, trim: null };
+  const shirt = color ?? "#e8ebe9", stripes = STRIPES.has(String(team?.id ?? ""));
+  const second = stripes ? SECOND[String(team!.id)] ?? "#ffffff" : trim ?? "#ffffff";
+  return { shirt, trim: second, shorts: shirt === "#ffffff" || shirt === "#e8ebe9" ? "#ffffff" : second, socks: shirt, stripes };
+};
+
+/** What the figures of a shot wear. A rival in too similar a shirt changes, as in a real match. */
+export function kitsFor(team: TeamKey | null, rival: TeamKey | null): { shooter: FigureKit; rival: FigureKit; keeper: FigureKit } {
+  const shooter = dressed(team);
+  let other = dressed(rival);
+  if (apart(shooter.shirt, other.shirt) < 110) {
+    const change = apart(shooter.shirt, "#ffffff") > 160 ? "#ffffff" : NIGHT;
+    other = { shirt: change, trim: change, shorts: change, socks: change };
+  }
+  const shirt = KEEPERS.reduce((best, c) => (Math.min(apart(c, shooter.shirt), apart(c, other.shirt)) > Math.min(apart(best, shooter.shirt), apart(best, other.shirt)) ? c : best));
+  return { shooter, rival: other, keeper: { shirt, trim: shirt, shorts: shirt, socks: shirt, gloves: true } };
 }

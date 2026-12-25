@@ -45,6 +45,12 @@ describe("clubColor", () => {
         expect(clubColor(sport, { id }), `${sport} ${id}`).not.toBeNull();
   });
 
+  it("knows the Segunda clubs that only the shot provider brings", () => {
+    const names = ["AD Ceuta", "Albacete Balompié", "Almería", "Burgos Club de Fútbol", "CD Castellón", "CD Eldense", "CD Tenerife", "CE Sabadell", "Celta Fortuna", "Cádiz", "Córdoba", "Eibar", "FC Andorra", "Granada", "Real Sociedad B", "Sporting Gijón"];
+    for (const name of names) expect(clubColor("football", { name }), name).not.toBeNull();
+    expect(clubColor("football", { id: 1000001264 })).toBe(clubColor("football", { name: "Almería" }));
+  });
+
   it("only holds valid six-digit hex values", () => {
     for (const c of [
       ...Object.values(CLUB_COLORS.football),

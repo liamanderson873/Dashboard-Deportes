@@ -6,7 +6,7 @@
     "home": true,
     "body": "right-foot",
     "situation": "penalty",
-    "expected": 0.7786017576481782
+    "expected": 0.7823001178512298
   },
   {
     "x": 89,
@@ -15,7 +15,7 @@
     "home": true,
     "body": "right-foot",
     "situation": "penalty",
-    "expected": 0.7786017576481782
+    "expected": 0.7823001178512298
   },
   {
     "x": 20,
@@ -24,7 +24,7 @@
     "home": false,
     "body": null,
     "situation": null,
-    "expected": 0.04059677290086898
+    "expected": 0.04061306585590241
   },
   {
     "x": 6,
@@ -33,7 +33,7 @@
     "home": false,
     "body": "head",
     "situation": "corner",
-    "expected": 0.06390414965326854
+    "expected": 0.064384388429
   },
   {
     "x": 35,
@@ -42,7 +42,7 @@
     "home": true,
     "body": "unknown-body",
     "situation": "unknown-situation",
-    "expected": 0.008017586079529654
+    "expected": 0.007740637642203048
   },
   {
     "x": 0,
@@ -51,7 +51,7 @@
     "home": false,
     "body": "left-foot",
     "situation": "regular",
-    "expected": 0.977302968902096
+    "expected": 0.9771290463884272
   },
   {
     "x": 50,
@@ -60,6 +60,6 @@
     "home": true,
     "body": "other",
     "situation": "free-kick",
-    "expected": 0.0005570835956976676
+    "expected": 0.0005259829136534791
   }
 ]

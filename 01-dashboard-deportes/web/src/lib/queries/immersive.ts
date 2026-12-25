@@ -1,10 +1,13 @@
 import type { Sql } from "postgres";
-import type { CompetitionCode } from "@/lib/competitions";
+import { competitionByCode, type CompetitionCode } from "@/lib/competitions";
 import { finite, footballShots, type FootballShot } from "@/lib/football-events";
+import type { GoalClockData } from "@/lib/goal-clock";
 import { modelShotXg } from "@/lib/football-xg";
 import { replayShots, type Replay } from "@/lib/replay";
+import { slimRound, type RoundMatch, type RoundTeam } from "@/lib/round";
 import type { SeasonResult } from "@/lib/season-table";
 import { footballPoint, goalMouth, type CloudShot } from "@/lib/shot-cloud";
+import { packKind, type LensData, type LensTeam } from "@/lib/shot-lens";
 import { COUNTED_STATUSES } from "./standings";
 
 export type SeasonTeam = { id: number; name: string; short: string };
@@ -42,27 +45,30 @@ const names = async (sql: Sql, shots: FootballShot[]) => {
   return new Map(rows.map((r) => [Number(r.id), String(r.name)]));
 };
 
-type MatchShots = Omit<Replay, "shots"> & { shots: FootballShot[] };
-/** Latest finished matches that came with their shots. */
-async function latestShots(sql: Sql, competition: CompetitionCode, season: number, limit: number): Promise<MatchShots[]> {
+type MatchShots = Omit<Replay, "shots" | "home" | "away"> & { home: RoundTeam; away: RoundTeam; shots: FootballShot[] };
+const WITH_SHOTS = (sql: Sql, competition: CompetitionCode, season: number) => sql`
+  m.competition = ${competition} AND m.season = ${season} AND m.status = 'finished'
+    AND m.home_goals IS NOT NULL AND m.away_goals IS NOT NULL
+    AND jsonb_typeof(m.stats->'shotmap') = 'array' AND jsonb_array_length(m.stats->'shotmap') > 0`;
+/** Latest finished matches that came with their shots, of the whole season or of one matchday. */
+async function latestShots(sql: Sql, competition: CompetitionCode, season: number, limit: number, matchday?: number, match?: number): Promise<MatchShots[]> {
   const rows = await sql`
     SELECT m.id, m.utc_date, m.home_goals, m.away_goals, m.stats->'shotmap' AS shots,
       h.name AS home, a.name AS away, hm.local_team_id AS home_local, am.local_team_id AS away_local,
-      COALESCE(ht.short_name, h.name) AS home_short, COALESCE(at.short_name, a.name) AS away_short
+      COALESCE(ht.short_name, h.name) AS home_short, COALESCE(at.short_name, a.name) AS away_short,
+      COALESCE(trim(ht.tla), upper(left(h.name, 3))) AS home_code, COALESCE(trim(at.tla), upper(left(a.name, 3))) AS away_code
     FROM bsd_matches m
       JOIN bsd_teams h ON h.id = m.home_team_id JOIN bsd_teams a ON a.id = m.away_team_id
       LEFT JOIN bsd_team_map hm ON hm.provider_team_id = h.id LEFT JOIN teams ht ON ht.id = hm.local_team_id
       LEFT JOIN bsd_team_map am ON am.provider_team_id = a.id LEFT JOIN teams at ON at.id = am.local_team_id
-    WHERE m.competition = ${competition} AND m.season = ${season} AND m.status = 'finished'
-      AND m.home_goals IS NOT NULL AND m.away_goals IS NOT NULL
-      AND jsonb_typeof(m.stats->'shotmap') = 'array' AND jsonb_array_length(m.stats->'shotmap') > 0
+    WHERE ${WITH_SHOTS(sql, competition, season)} ${matchday === undefined ? sql`` : sql`AND m.matchday = ${matchday}`} ${match === undefined ? sql`` : sql`AND m.id = ${match}`}
     ORDER BY m.utc_date DESC, m.id DESC LIMIT ${limit}`;
   const local = (v: unknown) => (v == null ? null : Number(v));
   return rows.map((r) => ({
     id: Number(r.id),
     date: new Date(r.utc_date).toISOString(),
-    home: { localId: local(r.home_local), name: r.home, short: r.home_short },
-    away: { localId: local(r.away_local), name: r.away, short: r.away_short },
+    home: { localId: local(r.home_local), name: r.home, short: r.home_short, code: r.home_code },
+    away: { localId: local(r.away_local), name: r.away, short: r.away_short, code: r.away_code },
     homeGoals: Number(r.home_goals),
     awayGoals: Number(r.away_goals),
     shots: footballShots(r.shots),
@@ -73,6 +79,37 @@ export async function getReplays(sql: Sql, competition: CompetitionCode, season:
   const matches = await latestShots(sql, competition, season, limit);
   const players = await names(sql, matches.flatMap((m) => m.shots));
   return matches.map((m) => ({ ...m, shots: replayShots(m.shots, players) }));
+}
+
+/** Matchdays with enough matches to fill the table, the latest first. One brought forward does not make a round. */
+export async function getRoundDays(sql: Sql, competition: CompetitionCode, season: number): Promise<number[]> {
+  const rows = await sql`
+    SELECT m.matchday::int AS day FROM bsd_matches m
+    WHERE ${WITH_SHOTS(sql, competition, season)} AND m.matchday IS NOT NULL
+    GROUP BY m.matchday HAVING count(*) >= 6 ORDER BY m.matchday DESC`;
+  return rows.map((r) => r.day);
+}
+
+/** Every match of a matchday with its shots, in the order they were played. */
+export async function getRound(sql: Sql, competition: CompetitionCode, season: number, day: number): Promise<RoundMatch[]> {
+  const matches = (await latestShots(sql, competition, season, 20, day)).reverse();
+  const players = await names(sql, matches.flatMap((m) => m.shots));
+  return slimRound(matches.map((m) => ({ ...m, shots: replayShots(m.shots, players) })));
+}
+
+/** Every goal of the season with its minute, for the clock. Matches that came without shots are left out. */
+export async function getGoalClock(sql: Sql, competition: CompetitionCode, season: number): Promise<GoalClockData> {
+  const rows = await latestShots(sql, competition, season, 1000), known = await names(sql, rows.flatMap((m) => m.shots.filter((s) => s.outcome === "goal")));
+  const teams: GoalClockData["teams"] = [], seat = (team: RoundTeam) => {
+    const at = teams.findIndex((t) => t.name === team.name);
+    return at >= 0 ? at : teams.push({ id: teams.length, localId: team.localId, name: team.name, short: team.short }) - 1;
+  };
+  const matches = rows.reverse().map((m) => ({ id: m.id, home: seat(m.home), away: seat(m.away), score: [m.homeGoals, m.awayGoals] as const }));
+  const goals = rows.flatMap((m, i) => replayShots(m.shots.filter((s) => s.outcome === "goal"), known).map((s): GoalClockData["goals"][number] => {
+    const [minute, added = 0] = s.raw!.minute.split("+").map(Number);
+    return [minute, added, i, s.home ? 1 : 0, s.own ? 1 : 0, s.player];
+  }));
+  return { teams, matches, goals };
 }
 
 export type FeaturedGoal = {
@@ -130,12 +167,63 @@ export async function getFeaturedGoals(sql: Sql, competition: CompetitionCode, s
   });
 }
 
+const KEPT = (sql: Sql) => sql`jsonb_typeof(s->'pos'->'x') = 'number' AND jsonb_typeof(s->'pos'->'y') = 'number'
+    AND COALESCE(s->>'sit', '') NOT IN ('shootout', 'own-goal') AND COALESCE(s->>'gtype', '') <> 'own'`;
 const SHOT_ROWS = (sql: Sql, season: number) => sql`
   FROM bsd_matches m CROSS JOIN LATERAL jsonb_array_elements(
     CASE WHEN jsonb_typeof(m.stats->'shotmap') = 'array' THEN m.stats->'shotmap' ELSE '[]'::jsonb END) s
-  WHERE m.season = ${season} AND m.status = 'finished'
-    AND jsonb_typeof(s->'pos'->'x') = 'number' AND jsonb_typeof(s->'pos'->'y') = 'number'
-    AND COALESCE(s->>'sit', '') NOT IN ('shootout', 'own-goal') AND COALESCE(s->>'gtype', '') <> 'own'`;
+  WHERE m.season = ${season} AND m.status = 'finished' AND ${KEPT(sql)}`;
+
+/** The same shots as the cloud, with who took each one and how. */
+export async function getLensData(sql: Sql, season: number): Promise<LensData> {
+  const [rows, sides] = await Promise.all([
+    sql`SELECT m.id, m.competition, m.home_team_id, m.away_team_id, (s->'pos'->>'x')::float AS x, (s->'pos'->>'y')::float AS y,
+        s->>'type' = 'goal' AS goal, (s->>'home')::boolean AS home, s->>'body' AS body, s->>'sit' AS sit, s->'xg' AS xg,
+        s->'gm'->'y' AS gy, s->'gm'->'z' AS gz, s->'player_id' AS player, p.name, (n - 1)::int AS n
+      FROM bsd_matches m CROSS JOIN LATERAL jsonb_array_elements(
+        CASE WHEN jsonb_typeof(m.stats->'shotmap') = 'array' THEN m.stats->'shotmap' ELSE '[]'::jsonb END) WITH ORDINALITY AS shot(s, n)
+        LEFT JOIN bsd_players p ON p.id::text = s->>'player_id'
+      WHERE m.season = ${season} AND m.status = 'finished' AND jsonb_typeof(s->'home') = 'boolean' AND ${KEPT(sql)}
+      ORDER BY (s->>'type' = 'goal') DESC, m.utc_date, m.id, n`,
+    sql`SELECT t.id, t.name, COALESCE(l.short_name, t.name) AS short, mp.local_team_id FROM bsd_teams t
+      LEFT JOIN bsd_team_map mp ON mp.provider_team_id = t.id LEFT JOIN teams l ON l.id = mp.local_team_id`,
+  ]);
+  const known = new Map(sides.map((t) => [Number(t.id), t]));
+  const seats = <T,>(list: T[]) => { const places = new Map<number, number>(); return (id: number, make: () => T) => { if (!places.has(id)) places.set(id, list.push(make()) - 1); return places.get(id)!; }; };
+  const data: LensData = { teams: [], matches: [], players: [], goals: 0, x: [], y: [], xg: [], kind: [], match: [], player: [], n: [], mouth: [] };
+  const seatTeam = seats(data.teams), seatMatch = seats(data.matches), seatPlayer = seats(data.players);
+  for (const r of rows) {
+    const team = (id: number) => seatTeam(id, (): LensTeam => {
+      const t = known.get(id);
+      return { localId: t?.local_team_id == null ? null : Number(t.local_team_id), name: String(t?.name ?? ""), short: String(t?.short ?? ""), league: competitionByCode(r.competition).slug };
+    });
+    const home = team(Number(r.home_team_id)), away = team(Number(r.away_team_id));
+    const at = footballPoint(r.x, r.y), xg = finite(r.xg), who = finite(r.player), gy = finite(r.gy), gz = finite(r.gz);
+    data.x.push(Math.round(at.x * 100));
+    data.y.push(Math.round(at.d * 100));
+    data.xg.push(xg === null ? -1 : Math.round(xg * 1000));
+    data.kind.push(packKind(r.home, r.body, r.sit));
+    data.match.push(seatMatch(Number(r.id), () => [Number(r.id), home, away]));
+    data.player.push(who === null || r.name == null ? -1 : seatPlayer(who, () => [who, String(r.name)]));
+    data.n.push(r.n);
+    if (!r.goal) continue;
+    const mouth = gy === null || gz === null ? null : goalMouth(gy, gz);
+    data.goals++;
+    data.mouth.push(mouth && [Math.round(mouth.x * 100), Math.round(mouth.z * 100)]);
+  }
+  return data;
+}
+
+export type OneShot = { shot: FootballShot; player: string; home: RoundTeam; away: RoundTeam; score: [number, number]; competition: string };
+/** One shot of a match, whole, to play it again. */
+export async function getOneShot(sql: Sql, season: number, match: number, n: number): Promise<OneShot | null> {
+  const [found] = await sql`SELECT competition FROM bsd_matches WHERE id = ${match} AND season = ${season}`;
+  if (!found) return null;
+  const rows = await latestShots(sql, found.competition, season, 1, undefined, match), m = rows[0], shot = m?.shots.find((s) => s.key === String(n));
+  if (!shot) return null;
+  const known = await names(sql, [shot]);
+  return { shot, player: (shot.playerId !== null && known.get(shot.playerId)) || "", home: m.home, away: m.away, score: [m.homeGoals, m.awayGoals], competition: competitionByCode(found.competition).slug };
+}
 
 /** Every shot of the season in the six leagues, without own goals or shootouts. */
 export async function getFootballCloud(sql: Sql, season: number): Promise<CloudShot[]> {

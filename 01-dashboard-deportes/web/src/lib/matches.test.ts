@@ -109,16 +109,39 @@ describe("matches", () => {
     expect(defaultMatchday([])).toBeNull();
     expect(
       defaultMatchday([
-        { matchday: 1, played: 10 },
-        { matchday: 2, played: 3 },
-        { matchday: 3, played: 0 },
+        { matchday: 1, played: 10, total: 10 },
+        { matchday: 2, played: 3, total: 10 },
+        { matchday: 3, played: 0, total: 10 },
       ]),
     ).toBe(2);
     expect(
       defaultMatchday([
-        { matchday: 1, played: 0 },
-        { matchday: 2, played: 0 },
+        { matchday: 1, played: 0, total: 10 },
+        { matchday: 2, played: 0, total: 10 },
       ]),
     ).toBe(1);
+  });
+
+  test("is not moved by a match played ahead of its round", () => {
+    // LaLiga, December 2026: round 16 complete, two matches of round 23 already played.
+    expect(
+      defaultMatchday([
+        { matchday: 15, played: 10, total: 10 },
+        { matchday: 16, played: 10, total: 10 },
+        { matchday: 17, played: 0, total: 10 },
+        { matchday: 22, played: 0, total: 10 },
+        { matchday: 23, played: 2, total: 10 },
+      ]),
+    ).toBe(16);
+  });
+
+  test("moves on once a round has been played after a postponed one", () => {
+    expect(
+      defaultMatchday([
+        { matchday: 4, played: 10, total: 10 },
+        { matchday: 5, played: 0, total: 10 },
+        { matchday: 6, played: 9, total: 10 },
+      ]),
+    ).toBe(6);
   });
 });

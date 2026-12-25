@@ -1,4 +1,5 @@
 import { aggregatePlayers, coverageOf, metricKeys, percentile, RANK_MINUTES, similarPlayers, type Aggregate, type PlayerData } from "./player-analytics";
+import { sheetField } from "./player-sheet";
 
 function pack(row: Aggregate) {
   return [row.minutes, row.matches, row.teamIds,
@@ -40,5 +41,6 @@ export function forProfile(data: PlayerData, id: number): PlayerData {
   return { ...data, coverage: coverageOf(data), players, appearances,
     matches: data.matches.filter(m => games.has(m.id)),
     peers: { season: peers("season"), five: peers("five") },
+    field: sheetField(season, data.teams),
     ranks: own && Object.fromEntries(metricKeys.map(k => [k, percentile(own, season, k, RANK_MINUTES)])) as PlayerData["ranks"] };
 }

@@ -112,7 +112,7 @@ export function WhatIf({ outlook, relegation }: { outlook: SeasonOutlook; relega
           </ol>
           <p className="mk-note" role="status">
             {!after ? "Jugando la liga…" : chosen
-              ? "La marca negra es lo que daba el modelo antes de tus cambios. A la derecha, los puntos porcentuales de diferencia."
+              ? "La marca amarilla es lo que daba el modelo antes de tus cambios. A la derecha, los puntos porcentuales de diferencia."
               : "Elige un resultado y verás quién sube y quién baja."}
           </p>
         </div>

@@ -76,10 +76,7 @@ it("test_white_surfaces_share_one_scope_rule_and_skip_analysis_panel", () => {
   for (const sel of [
     ".bg-card",
     ".rotulo",
-    ".evolution-chart",
     ".selection-card",
-    ".chart-legend-button",
-    ".explore-dialog",
   ])
     expect(panelSelectors, sel).toContain(sel);
   expect(panelToken("on-accent")).toBe("#ffffff");

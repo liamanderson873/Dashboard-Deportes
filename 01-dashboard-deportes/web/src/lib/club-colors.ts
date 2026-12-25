@@ -40,6 +40,14 @@ export function clubColor(sport: Sport, team: TeamKey): string | null {
   return null;
 }
 
+/** The team with its id: data from the shot provider only brings names. */
+export function footballClub(team: TeamKey): TeamKey {
+  if (team.id != null || !team.name) return team;
+  const key = nameKey(team.name), official = logos.football as Record<string, { name: string }>;
+  const found = Object.entries(CLUB_COLORS.football as Record<string, ClubEntry>).find(([id, [, ...aliases]]) => [official[id]?.name, ...aliases].some((name) => name && nameKey(name) === key));
+  return found ? { ...team, id: found[0] } : team;
+}
+
 export function competitionColor(slug: string): string {
   return COMPETITION_COLORS[slug] ?? FALLBACK_COMPETITION;
 }
@@ -83,6 +91,14 @@ const LIGHT_TEXT = "#f2f3f5";
 const DARK_TEXT = "#121418";
 const WHITE = "#ffffff";
 
+/** A club colour lightened just enough to be told from a dark plate. */
+export function onDark(color: string): string {
+  let rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  const hex = () => "#" + rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("");
+  while (contrastRatio(hex(), "#0d1411") < 3) rgb = rgb.map((c) => c + (255 - c) * 0.12);
+  return hex();
+}
+
 /** Inline style made only of CSS custom properties. */
 export type ClubVars = CSSProperties & Record<`--${string}`, string>;
 
@@ -119,12 +135,12 @@ export function clubVars(color: string | null): ClubVars {
 
 /** Secondary colours are reserved for the visited club, never league tables. */
 const SECONDARY: Record<Sport, Record<string, string>> = {
-  football: { "81": "#164a99", "86": "#273b91", "78": "#193e80", "90": "#086a43", "5335": "#087443", "77": "#302b2b", "95": "#242b31", "94": "#174f9d" },
+  football: { "1000001403": "#17408f", "1000001460": "#f2b600", "1000001398": "#1c1f22", "1000001270": "#1d3f94", "81": "#164a99", "86": "#273b91", "78": "#193e80", "90": "#086a43", "5335": "#087443", "77": "#302b2b", "95": "#242b31", "94": "#174f9d" },
   nba: { "1610612747": "#552583", "1610612744": "#1d428a", "1610612738": "#005a2b", "1610612752": "#006bb6", "1610612739": "#6f263d" },
 };
 
 /** Clubs that play in white although their brand colour is another. */
-const WHITE_SHIRTS = new Set(["7", "10", "18", "63", "73", "86", "95", "341", "516", "559"]);
+const WHITE_SHIRTS = new Set(["7", "10", "18", "63", "73", "86", "95", "341", "516", "559", "1000001388", "1000001395", "1000001458"]);
 
 /** What a drawn shirt wears: white body and brand sleeves for the clubs that play in white. */
 export function shirtColors(team: TeamKey): { color: string | null; trim: string | null } {

@@ -1,4 +1,4 @@
-import type { Sql } from "postgres";
+import type { PendingQuery, Row, Sql } from "postgres";
 import type { CompetitionCode } from "@/lib/competitions";
 import type { MatchRow } from "@/lib/matches";
 import { COUNTED_STATUSES } from "@/lib/queries/standings";
@@ -77,12 +77,8 @@ export function toMatchRow(r: MatchSqlRow): MatchRow {
   };
 }
 
-export async function getMatchesByMatchday(
-  sql: Sql,
-  competition: CompetitionCode,
-  season: number,
-  matchday: number,
-): Promise<MatchRow[]> {
+/** Matches of the regular season with both teams, kept to those `rest` asks for. */
+async function matchesOf(sql: Sql, competition: CompetitionCode, season: number, rest: PendingQuery<Row[]>): Promise<MatchRow[]> {
   const rows = await sql<MatchSqlRow[]>`
     SELECT
       m.id::int AS id,
@@ -109,18 +105,26 @@ export async function getMatchesByMatchday(
     JOIN teams a ON a.id = m.away_team_id
     WHERE m.competition = ${competition} AND m.season = ${season}
       AND (m.stage IS NULL OR m.stage IN ('regular-season', 'league-phase'))
-      AND m.matchday = ${matchday}
-    ORDER BY m.utc_date, m.id`;
+      ${rest}`;
   return rows.map(toMatchRow);
 }
 
-/** Latest matchday with a played match; else the first; null without matchdays. */
-export function defaultMatchday(
-  days: { matchday: number; played: number }[],
-): number | null {
+export const getMatchesByMatchday = (sql: Sql, competition: CompetitionCode, season: number, matchday: number) =>
+  matchesOf(sql, competition, season, sql`AND m.matchday = ${matchday} ORDER BY m.utc_date, m.id`);
+
+/** The last results of the season, newest first. */
+export const getLatestResults = (sql: Sql, competition: CompetitionCode, season: number, many = 16) =>
+  matchesOf(sql, competition, season, sql`
+    AND m.status = ANY(${[...COUNTED_STATUSES]}) AND m.home_goals IS NOT NULL AND m.away_goals IS NOT NULL
+    ORDER BY m.utc_date DESC, m.id DESC LIMIT ${many}`);
+
+/**
+ * The matchday the season is on; else the first; null without matchdays.
+ * A few matches brought forward do not count: the round must be half played or follow one that has started.
+ */
+export function defaultMatchday(days: MatchdaySummary[]): number | null {
   if (days.length === 0) return null;
-  const withPlayed = days.filter((d) => d.played > 0);
-  return withPlayed.length > 0
-    ? Math.max(...withPlayed.map((d) => d.matchday))
-    : Math.min(...days.map((d) => d.matchday));
+  const sorted = [...days].sort((a, b) => a.matchday - b.matchday);
+  const reached = sorted.filter((d, i) => d.played > 0 && (i === 0 || sorted[i - 1].played > 0 || d.played * 2 >= d.total));
+  return (reached.at(-1) ?? sorted[0]).matchday;
 }

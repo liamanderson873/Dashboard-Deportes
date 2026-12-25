@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { densityBins } from "@/lib/shot-density";
+import { hexBins, hexHeat, type Hex } from "@/lib/shot-density";
 import { shotDifficulty } from "@/lib/nba-visuals";
 import { shotZone, shotZoneLabels, zoneSummary } from "@/lib/nba-trends";
 import { useId, useState } from "react";
@@ -13,6 +13,13 @@ const PARQUET_A = "#c99a62";
 const PARQUET_B = "#bf8f58";
 const MISS = "#9aa1ab";
 const HALO = "#17191c";
+const HEX = 1.35;
+const CORNERS = Array.from({ length: 6 }, (_, i) => [Math.sin((i * Math.PI) / 3), Math.cos((i * Math.PI) / 3)]);
+const hexagon = (x: number, y: number, r: number) => `M${CORNERS.map(([a, b]) => `${(x + a * r).toFixed(2)} ${(y + b * r).toFixed(2)}`).join("L")}Z`;
+/** Blue below what the model expects, gold above it, pale grey in between. */
+const heatColour = (heat: number) => `color-mix(in oklab, ${heat < 0 ? "#3f8cff" : "#ffb21a"} ${Math.round(Math.abs(heat) * 100)}%, #cfd6d2)`;
+const perCent = (part: number, all: number) => `${nbaFormat((100 * part) / all)} %`;
+const hexText = (b: Hex) => `${b.count} ${b.count === 1 ? "tiro" : "tiros"}, ${perCent(b.made, b.count)} de acierto${b.rated ? `, el modelo esperaba ${perCent(b.expected, b.rated)}` : ""}`;
 
 export function NbaShotMap({
   shots,
@@ -30,9 +37,9 @@ export function NbaShotMap({
   recentGameIds?: string[];
 }) {
   const clip = `court-${useId().replace(/:/g, "")}`;
-  const [mode, setMode] = useState<"outcome" | "quality" | "density">(
-    "outcome",
-  );
+  // With many shots the marks pile up, so the honeycomb comes first.
+  const [mode, setMode] = useState<"outcome" | "quality" | "density">(shots.length > 80 ? "density" : "outcome");
+  const [near, setNear] = useState<Hex | null>(null);
   const [selectedShot, setSelectedShot] = useState("");
   const [fullCourt, setFullCourt] = useState(false);
   const [value, setValue] = useState(""),
@@ -52,13 +59,9 @@ export function NbaShotMap({
   const zones = zoneSummary(base);
   const drawn = filtered.filter((s) => fullCourt || s.y <= 41.75);
   const selected = filtered.find((s) => String(s.id) === selectedShot);
-  const bins = densityBins(drawn, 4, {
-      minX: -25,
-      maxX: 25,
-      minY: -5.25,
-      maxY: fullCourt ? 88.75 : 41.75,
-    }),
-    maxDensity = Math.max(1, ...bins.map((b) => b.count));
+  const bins = mode === "density" ? hexBins(drawn, HEX) : [];
+  // One crowded cell under the rim must not shrink all the others.
+  const crowd = Math.max(2, bins.map((b) => b.count).sort((a, b) => b - a)[Math.floor(bins.length / 25)] ?? 0);
   const observed = filtered.reduce((sum, s) => sum + s.made, 0);
   const predicted = filtered.filter((s) => s.probability !== null);
   const xpoints = predicted.reduce(
@@ -129,7 +132,7 @@ export function NbaShotMap({
           >
             <option value="outcome">Aciertos y fallos</option>
             <option value="quality">Dificultad del tiro según el modelo</option>
-            <option value="density">Densidad de tiros</option>
+            <option value="density">Panal: cuánto y cómo acierta</option>
           </select>
         </label>
         <button
@@ -211,12 +214,12 @@ export function NbaShotMap({
         </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,1fr)]">
-        <div className="analysis-panel rounded-panel border border-border p-4 sm:p-5">
+        <div className="nba-shots analysis-panel p-4 sm:p-5" data-mode={mode}>
           <svg
             viewBox={fullCourt ? "-27 -7 54 103" : "-27 -7 54 53"}
             role="group"
-            aria-label={`${drawn.length} tiros de ${filtered.length} seleccionados. ${mode === "density" ? "Frecuencia de tiros por celda, no acierto." : mode === "quality" ? "Tamaño y oscuridad indican dificultad: menor probabilidad de acierto implica mayor dificultad." : "Puntos blancos para aciertos y aspas grises para fallos."} Tabla disponible debajo.`}
-            className={`mx-auto w-full rounded-control ${fullCourt ? "h-[470px] max-w-sm" : "h-[380px] max-w-lg"}`}
+            aria-label={`${drawn.length} tiros de ${filtered.length} seleccionados. ${mode === "density" ? "Panal: tamaño según los tiros de cada celda y color según el acierto frente al modelo." : mode === "quality" ? "Tamaño y oscuridad indican dificultad: menor probabilidad de acierto implica mayor dificultad." : "Puntos blancos para aciertos y aspas grises para fallos."} Tabla disponible debajo.`}
+            className={`mx-auto w-full rounded-control ${fullCourt ? "h-[470px] max-w-sm" : "h-auto max-h-[560px]"}`}
           >
             <g aria-hidden="true">
               {Array.from({ length: 20 }, (_, i) => (
@@ -255,19 +258,15 @@ export function NbaShotMap({
               <circle cx="0" cy="41.75" r="6" />
             </g>
             {mode === "density"
-              ? bins.map((b) => (
-                  <rect
-                    key={`${b.x}:${b.y}`}
-                    x={b.x}
-                    y={b.y}
-                    width={b.width}
-                    height={b.height}
-                    fill="var(--accent)"
-                    opacity={0.15 + (0.75 * b.count) / maxDensity}
+              ? <g onPointerLeave={() => setNear(null)}>{bins.map((b) => (
+                  <path
+                    key={b.key} className="nba-hex" data-near={near?.key === b.key || undefined}
+                    d={hexagon(b.x, b.y, HEX * (0.3 + 0.66 * Math.sqrt(Math.min(1, b.count / crowd))))}
+                    fill={heatColour(hexHeat(b))} onPointerEnter={() => setNear(b)} onClick={() => setNear(b)}
                   >
-                    <title>{`${b.count} tiros en la celda`}</title>
-                  </rect>
-                ))
+                    <title>{hexText(b)}</title>
+                  </path>
+                ))}</g>
               : drawn.map((s) => {
                   const difficulty = shotDifficulty(s.probability);
                   const title = `${s.value} puntos a ${s.distance} pies, ${s.made ? "acierto" : "fallo"}, P(acierto): ${s.probability == null ? "no disponible" : nbaFormat(s.probability * 100) + "%"}`;
@@ -357,11 +356,10 @@ export function NbaShotMap({
                 })}
           </svg>
           {mode === "density" && (
-            <p className="density-legend mt-3">
-              <span>Menos</span>
-              <i aria-hidden="true" />
-              <span>Más (máx. {maxDensity}/celda)</span>
-            </p>
+            <div className="nba-hex-legend">
+              <p><span>Acierta menos de lo esperado</span><i aria-hidden="true" /><span>Más de lo esperado</span></p>
+              <p aria-live="polite">{near ? hexText(near) : "Hexágono más grande, más tiros desde ahí. Pasa por encima para ver las cifras."}</p>
+            </div>
           )}
           <label className="mt-4 flex flex-col gap-2 text-sm">
             Explorar un lanzamiento
@@ -442,7 +440,7 @@ export function NbaShotMap({
           </div>
           <p className="mt-5 text-sm leading-relaxed text-muted">
             {mode === "density"
-              ? "Densidad: más intensidad indica más lanzamientos en esa celda; no expresa acierto ni dificultad."
+              ? "El tamaño de cada hexágono son los tiros desde ese sitio. El color compara su acierto con el que da el modelo; con pocos tiros se queda en gris."
               : mode === "outcome"
                 ? "Punto blanco: acierto. Aspa gris: fallo."
                 : "Un círculo más grande y oscuro representa mayor dificultad estimada y menor probabilidad de acierto. Los círculos vacíos y discontinuos no tienen estimación."}{" "}

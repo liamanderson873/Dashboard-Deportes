@@ -1,12 +1,7 @@
 import { vars } from "@/lib/css-vars";
 import { RollingFlaps } from "./kit";
 
-export type HeroPhotoName = "stadium" | "stand" | "grass" | "shots" | "goals" | "nba" | "tunnel";
 export type HeroCount = { value: string; label: string };
-
-export function HeroPhoto({ name }: { name: HeroPhotoName }) {
-  return <div aria-hidden="true" className="mk-hero-photo" style={{ backgroundImage: `url(/immersive/${name}.webp)` }} />;
-}
 
 /** The title rises word by word; without motion it is plain text. */
 export function HeroTitle({ text }: { text: string }) {

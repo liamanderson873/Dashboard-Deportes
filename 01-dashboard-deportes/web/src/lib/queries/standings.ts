@@ -149,6 +149,19 @@ export async function getSeasonsByCompetition(
   return out;
 }
 
+export type SeasonClub = { id: number; name: string; crest: string | null; tla: string | null };
+
+/** Clubs with matches in the season, by name. */
+export async function getSeasonClubs(sql: Sql, competition: CompetitionCode, season: number): Promise<SeasonClub[]> {
+  const rows = await sql<SeasonClub[]>`
+    SELECT DISTINCT t.id, COALESCE(t.short_name, t.name) AS name, t.crest, t.tla
+    FROM matches m JOIN teams t ON t.id IN (m.home_team_id, m.away_team_id)
+    WHERE m.competition = ${competition} AND m.season = ${season}
+      AND (m.stage IS NULL OR m.stage IN ('regular-season', 'league-phase'))
+    ORDER BY name, t.id`;
+  return [...rows];
+}
+
 /** Latest LaLiga season if any; otherwise the first league with matches. */
 export async function getDefaultView(
   sql: Sql,

@@ -1,0 +1,98 @@
+/* Whole tables and charts on one screen. The rows share the height that is left under the sticky header. */
+@media (min-width: 1024px) {
+  .standings-table .standings-row {
+    height: clamp(33px, calc((100dvh - 136px) / var(--rows) - 4px), 50px);
+    min-height: 0;
+    padding-block: 0;
+  }
+  .standings-table [role=rowgroup].flex { gap: 4px; }
+  .standings-table .standings-head { margin-bottom: 4px !important; padding-block: 6px !important; }
+  .standings-table .row-link-cell a { min-height: 0; }
+  .standings-table .peek { min-height: 0; }
+  .mk-heat td { height: clamp(22px, calc((100dvh - 400px) / var(--rows)), 32px); }
+  .mk-heat tbody th { font-size: 14px; line-height: 1; }
+  .mk-heat tbody th img, .mk-heat tbody th .team-logo { width: 19px !important; height: 19px !important; }
+  .mk-sim-turf { height: 96px; margin: 10px 0 14px; }
+  .mk-sim-ball { width: 60px; height: 60px; bottom: 12px; }
+  .mk-sim-line { bottom: 14px; }
+  .mk-what-if .mk-two-up { margin-top: 12px; }
+  .mk-what-if .mk-fixtures-pick li { min-height: clamp(40px, calc((100dvh - 330px) / 10), 52px); }
+  .mk-what-if .mk-fixtures-pick button { height: 36px; }
+
+  /* Long rankings scroll inside, under their own heading. */
+  .tabla:has(tbody tr:nth-child(13)) { max-height: calc(100dvh - 112px); overflow: auto; overscroll-behavior-y: auto; scrollbar-width: thin; }
+  .tabla:has(tbody tr:nth-child(13)) thead th { position: sticky; top: 0; z-index: 3; }
+}
+
+/* Statistics: the first ten as towers in their club's colour */
+.towers { position: relative; --high: clamp(210px, calc(100dvh - 440px), 420px); }
+.towers ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.towers li { min-width: 0; display: grid; grid-template-rows: var(--high) auto; gap: 6px; }
+.towers .rank-peek { position: relative; width: 100%; min-width: 0; height: 100%; margin: 0; display: flex; align-items: flex-end; }
+.towers i { position: relative; width: 100%; height: max(74px, calc(var(--v) * (var(--high) - 40px))); display: grid; justify-items: center; align-content: start; padding-top: 10px; background: linear-gradient(#ffffff2e, #0000 60%), var(--club, #145c39); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform-origin: bottom; animation: ficha-grow .6s cubic-bezier(.2, .8, .3, 1) backwards; overflow: visible; clip-path: none; }
+.towers b { position: absolute; bottom: 100%; font: italic 800 clamp(20px, 2vw, 30px)/1.25 var(--font-saira); font-stretch: 76%; color: #162d3a; font-variant-numeric: tabular-nums; }
+.towers .team-logo { background: #fff; border-radius: 50%; padding: 5px; }
+.towers li[data-selected=true] { background: none; }
+.towers li:not([data-selected=true]) i { opacity: .82; }
+.towers li:hover i, .towers li[data-selected=true] i { opacity: 1; box-shadow: 0 0 0 3px #162d3a; }
+.towers a.entity-link { display: grid; justify-items: center; font-size: 15px; font-weight: 650; font-stretch: 82%; line-height: 1.2; text-align: center; overflow-wrap: anywhere; min-height: 36px; }
+.towers a .num { color: #526774; font-weight: 500; }
+.towers-mean { position: absolute; inset-inline: 0; top: calc(var(--high) - var(--v) * (var(--high) - 40px)); border-top: 2px dashed #162d3a; pointer-events: none; }
+@media (max-width: 767px) {
+  .towers { overflow-x: auto; margin-inline: -8px; padding: 3px 8px; }
+  .towers ol { width: 780px; }
+  .towers-mean { width: 780px; }
+}
+
+/* Laboratorio: a bar of fifty pieces per team */
+.chances { min-width: 0; }
+.chances ol { display: grid; margin: 18px 0 0; padding: 0; list-style: none; }
+.chances li { display: grid; grid-template-columns: 34px minmax(0, 170px) minmax(0, 1fr); align-items: center; gap: 12px; border-bottom: 1px solid #e3e1ec; }
+.chances li a { font-weight: 650; text-underline-offset: 4px; }
+.chances li a:hover { text-decoration: underline; }
+.chances li button { display: grid; grid-template-columns: minmax(0, 1fr) 82px; align-items: center; gap: 12px; min-height: 54px; }
+.chances li i { height: 30px; background: linear-gradient(90deg, var(--line) calc(var(--v) * 100%), #e9e7f1 0); mask: repeating-linear-gradient(90deg, #000 0 calc(2% - 3px), #0000 calc(2% - 3px) 2%); transition: background .3s; }
+.chances li b { font: italic 800 27px/1 var(--font-saira); font-stretch: 76%; text-align: right; }
+.chances li:has(button[aria-pressed=true]) { background: #eee9fb; }
+.chances > p { margin-top: 10px; font-size: 14px; color: #5b5670; }
+.chances > div { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+.chances h3 { width: 100%; font-size: 15px; font-weight: 650; }
+.chances > div button { min-width: 46px; min-height: 46px; display: grid; place-items: center; border: 1px solid #d9d5e6; }
+.chances > div button:hover, .chances > div button[aria-pressed=true] { background: color-mix(in srgb, var(--league) 11%, #fff); border-color: var(--league); }
+@media (min-width: 1100px) {
+  .simulation-layout:has(.chances) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); align-items: start; gap: 26px; }
+  .simulation-layout:has(.chances) .studio-projection { grid-template-columns: 1fr; grid-column: 2; grid-row: 1; position: sticky; top: 90px; }
+  .simulation-layout > .chances { grid-column: 1; grid-row: 1; }
+}
+@media (max-width: 767px) {
+  .chances li { grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; padding-top: 8px; }
+  .chances li button { grid-column: 1 / -1; min-height: 44px; }
+  .chances li i { height: 22px; mask: repeating-linear-gradient(90deg, #000 0 calc(4% - 2px), #0000 calc(4% - 2px) 4%); }
+}
+
+/* NBA simulator: the title race */
+.title-race { margin: 16px 0 0; padding: 0; list-style: none; }
+.title-race li { display: grid; grid-template-columns: 44px minmax(0, 200px) minmax(0, 1fr) 92px; align-items: center; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #ffffff2b; }
+.title-race a { font: italic 800 22px/1.05 var(--font-saira); font-stretch: 78%; min-height: 32px; display: flex; align-items: center; }
+.title-race a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.title-race-bar { position: relative; height: 34px; background: #ffffff17; transform: skewX(-10deg); }
+.title-race-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); background: linear-gradient(#ffffff3b, #0000 55%), var(--line); transition: width .5s cubic-bezier(.2, .8, .3, 1); }
+.title-race-bar u { position: absolute; inset: -5px auto -5px calc(var(--from) * 100% - 2px); width: 4px; background: #fff; box-shadow: 0 0 0 1px #0008; }
+.title-race strong { font: italic 800 30px/1 var(--font-saira); font-stretch: 76%; text-align: right; }
+.title-race small { grid-column: 3 / -1; font-size: 14px; }
+.title-race small b { margin-right: 10px; }
+@media (max-width: 767px) {
+  .title-race li { grid-template-columns: 40px minmax(0, 1fr) 84px; }
+  .title-race-bar { grid-column: 1 / -1; grid-row: 2; }
+  .title-race small { grid-column: 1 / -1; }
+}
+
+/* NBA: recent form */
+.trend-read { display: flex; flex-wrap: wrap; gap: 10px 44px; margin-bottom: 18px; }
+.trend-read .score { font-size: 46px; line-height: 1; margin-top: 4px; }
+.trend-metric-plate:first-child .score { color: var(--accent); }
+
+/* The living ground of each section, over the flat colours of the page */
+.fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.shell > .fondo { max-width: none; margin: 0; padding: 0; }
+.fondo canvas { display: block; width: 100%; height: 100%; }

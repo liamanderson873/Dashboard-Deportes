@@ -96,7 +96,7 @@ export function NbaLineup({ data }: { data: NbaData }) {
     <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)]">
       <div>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="display text-2xl font-bold">
+          <h2 className="display text-2xl font-bold text-fg">
             Dos exteriores, dos aleros y un pívot
           </h2>
           <span className="mono ml-3 shrink-0 rounded-full bg-accent-soft px-3 py-1 text-sm text-accent">

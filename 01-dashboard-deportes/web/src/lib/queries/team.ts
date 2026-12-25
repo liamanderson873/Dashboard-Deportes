@@ -1,4 +1,5 @@
 import type { Sql } from "postgres";
+import { groundOf } from "@/lib/grounds";
 import { pointsForWin, type CompetitionCode } from "@/lib/competitions";
 import type { MatchRow } from "@/lib/matches";
 import { toMatchRow, type MatchSqlRow } from "@/lib/queries/matches";
@@ -50,14 +51,16 @@ export async function getTeamProfile(
     FROM teams
     WHERE id = ${teamId}`;
   if (!r) return null;
+  // The provider keeps old grounds and years; the reviewed list goes first.
+  const known = groundOf(r.id);
   return {
     id: r.id,
     name: r.name,
     shortName: r.short_name,
     tla: r.tla,
     crest: r.crest,
-    founded: r.founded,
-    venue: r.venue,
+    founded: known?.founded ?? r.founded,
+    venue: known?.name ?? r.venue,
     clubColors: r.club_colors,
     website: r.website,
     coach: r.coach,

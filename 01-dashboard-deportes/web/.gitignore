@@ -47,3 +47,6 @@ next-env.d.ts
 # Local browser QA evidence
 /artifacts/
 /demo-data/
+
+# vitest reports
+/.vitest/

@@ -71,19 +71,22 @@ export function SeasonStrip({ bars, label, mean, children }: { bars: Bar[]; labe
 }
 
 /** The same line for one player, with a choice of what the bars count. */
-export function PlayerStrip({ games, metrics, label }: {
+export function PlayerStrip({ games, metrics, label, chosen, onChoose }: {
   games: (StripGame & { values: Record<string, number | null> })[];
   metrics: readonly (readonly [string, string])[];
   label: string;
+  /** When something else on the page chooses too. */
+  chosen?: string;
+  onChoose?: (metric: string) => void;
 }) {
-  const [metric, setMetric] = useState(metrics[0][0]);
+  const [own, setOwn] = useState(metrics[0][0]), metric = chosen ?? own;
   const known = games.flatMap((g) => g.values[metric] ?? []);
   const mean = known.length ? known.reduce((sum, v) => sum + v, 0) / known.length : null;
   const text = (v: number) => v.toLocaleString("es-ES", { maximumFractionDigits: 2 });
   const name = metrics.find(([key]) => key === metric)![1];
   return (
     <>
-      <div className="mk ficha-strip-choice"><Segmented label="Qué cuentan las barras" value={metric} onChange={setMetric} options={metrics} /></div>
+      <div className="mk ficha-strip-choice"><Segmented label="Qué cuentan las barras" value={metric} onChange={onChoose ?? setOwn} options={metrics} /></div>
       <SeasonStrip
         label={`${label}: ${name.toLowerCase()}`}
         bars={games.map((g) => {

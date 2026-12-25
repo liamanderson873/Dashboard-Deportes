@@ -9,7 +9,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import type { ComponentProps } from "react";
 const Activity = dynamic(() => import("./FootballPlayerActivity").then(m => m.FootballPlayerActivity), {
-  loading: () => <p role="status">Cargando tiros y pases…</p>,
+  loading: () => <p role="status">Cargando los tiros…</p>,
 });
 
 function DeferredActivity(props: ComponentProps<typeof Activity>) {
@@ -26,10 +26,10 @@ function DeferredActivity(props: ComponentProps<typeof Activity>) {
   }, [visible]);
   return <div id="ficha-actividad" ref={section}>
     {visible ? <Activity {...props} /> :
-      <button className="studio-action mb-6" onClick={() => setVisible(true)}>Ver tiros y pases</button>}
+      <button className="studio-action mb-6" onClick={() => setVisible(true)}>Ver los tiros</button>}
   </div>;
 }
-import { ProfileNav } from "./ProfileNav";
+import { PageIndex } from "./PageIndex";
 import { useMemo, useState } from "react";
 import {
   aggregatePlayers,
@@ -51,11 +51,12 @@ import { nationalityLabel } from "@/lib/translate";
 import { control } from "./PlayerShared";
 import { PlayerStar } from "./PlayerFollow";
 import { Coverage } from "./TeamPlayerStats";
-import { LineChart } from "./LineChart";
 import { Radar, SERIES } from "./immersive/PlayerPlots";
 import { Segmented } from "./immersive/kit";
+import { Alike } from "./fichas/Alike";
 import { Folded } from "./fichas/Folded";
-import { MetricBoard } from "./fichas/MetricBoard";
+import { PlayerClimb } from "./fichas/PlayerClimb";
+import { PlayerSheet } from "./fichas/PlayerSheet";
 import { PlayerStrip } from "./fichas/SeasonStrip";
 import { FootballTeamLogo, footballCrestSrc } from "./TeamCrest";
 import { dayMonth, shirtName } from "@/lib/es-format";
@@ -170,31 +171,34 @@ export function PlayerProfile({
     const all = aggregatePlayers(data.players, data.appearances);
     return [all, period === "season" ? all : aggregatePlayers(data.players, data.appearances, period)];
   }, [data, period]);
+  // The board and the match by match tell the same statistic.
+  const [chosen, setChosen] = useState<Metric | null>(null);
   const row = rows.find((r) => r.player.id === id), whole = season.find((r) => r.player.id === id);
   if (!row || !whole) return null;
   const log = data.appearances
     .filter((a) => a.playerId === id && a.minutes !== null && a.minutes > 0)
     .sort((a, b) => b.date.localeCompare(a.date));
   const similar = data.peers?.[period] ?? similarPlayers(row, rows, period === "five" ? 90 : 180);
-  const points = [...log].reverse().reduce<{ x: number; y: number }[]>(
-    (acc, r) => [
-      ...acc,
-      {
-        x: acc.length + 1,
-        y:
-          (acc.at(-1)?.y ?? 0) +
-          (r.metrics.goals ?? 0) +
-          (r.metrics.assists ?? 0),
-      },
-    ],
-    [],
-  );
-  const total = points.at(-1)?.y ?? 0;
   const allGcaKnown = log.every(
     (a) => a.metrics.goals != null && a.metrics.assists != null,
   );
   const team = data.teams.find((t) => t.id === (log[0]?.teamId ?? row.player.teamIds[0])) ?? null;
   const keeper = row.player.position === "G";
+  const metric = chosen ?? (keeper ? "saves" : "goals"), usual: readonly (readonly [string, string])[] = keeper ? KEEPER_RECENT : RECENT;
+  const games = [...log].reverse().map((entry) => {
+    const game = data.matches.find((g) => g.id === entry.matchId);
+    const away = game?.homeId !== entry.teamId;
+    const rival = data.teams.find((t) => t.id === (away ? game?.homeId : game?.awayId));
+    return {
+      id: entry.matchId,
+      rival: (away ? game?.home : game?.away) ?? "Rival sin dato",
+      meta: `${away ? "Fuera" : "En casa"}, ${dayMonth(entry.date)}, ${entry.minutes} min`,
+      crest: rival ? footballCrestSrc(rival.localId) : null,
+      tla: null,
+      href: `${base}/partido/${entry.matchId}`,
+      values: entry.metrics as Record<string, number | null>,
+    };
+  });
   const cover: [string, string][] = [
     ["Minutos", fmt(whole.minutes, 0)],
     ["Partidos", String(whole.matches)],
@@ -204,14 +208,14 @@ export function PlayerProfile({
   ];
   return (
     <>
-      <ProfileNav
+      <PageIndex
         sections={[
           { label: "Estadísticas", href: "#ficha-estadisticas" },
           { label: "Partido a partido", href: "#ficha-forma" },
-          { label: "Tiros y pases", href: "#ficha-actividad" },
-          ...(points.length > 1 && allGcaKnown && !keeper
+          ...(log.length > 1 && allGcaKnown && !keeper
             ? [{ label: "Evolución", href: "#ficha-evolucion" }]
             : []),
+          { label: "Tiros", href: "#ficha-actividad" },
           { label: "Jugadores similares", href: "#ficha-similares" },
           { label: "Últimos partidos", href: "#ficha-partidos" },
         ]}
@@ -261,71 +265,38 @@ export function PlayerProfile({
             .map((id) => data.teams.find((t) => t.id === id)?.name)
             .join(" y ")}
         </p>
-        <MetricBoard row={row} mode={mode} ranks={data.ranks} />
+        <PlayerSheet row={row} club={team} field={data.field ?? []} mode={mode} recent={period === "five"} metric={metric} onMetric={setChosen} base={base} />
         <p className="mt-4 text-xs text-subtle">{pe.formula}</p>
       </section>
       {log.length > 0 && <section id="ficha-forma" className="mb-10">
         <div className="ficha-head"><h2 className="display">Partido a partido</h2></div>
         <PlayerStrip
           label={`Partidos de ${row.player.name}`}
-          metrics={keeper ? KEEPER_RECENT : RECENT}
-          games={[...log].reverse().map((entry) => {
-            const game = data.matches.find((g) => g.id === entry.matchId);
-            const away = game?.homeId !== entry.teamId;
-            const rival = data.teams.find((t) => t.id === (away ? game?.homeId : game?.awayId));
-            return {
-              id: entry.matchId,
-              rival: (away ? game?.home : game?.away) ?? "Rival sin dato",
-              meta: `${away ? "Fuera" : "En casa"}, ${dayMonth(entry.date)}, ${entry.minutes} min`,
-              crest: rival ? footballCrestSrc(rival.localId) : null,
-              tla: null,
-              href: `${base}/partido/${entry.matchId}`,
-              values: entry.metrics as Record<string, number | null>,
-            };
-          })}
+          chosen={metric} onChoose={(next) => setChosen(next as Metric)}
+          metrics={usual.some(([key]) => key === metric) ? usual : [...usual, [metric, pe.metrics[metric]]]}
+          games={games}
         />
       </section>}
-      {points.length > 1 && allGcaKnown && !keeper && (
+      {log.length > 1 && allGcaKnown && !keeper && (
         <section id="ficha-evolucion" className="mb-8">
-          <h2 className="display mb-3 text-2xl font-bold">{pe.evolution}</h2>
-          <LineChart series={[{ id: "player-contribution", label: "Total", highlight: true,
-            points: points.map((point, index) => ({ x: index + 1, y: point.y })) }]}
-            ariaLabel={`${pe.evolution}: ${total}`} xLabel="Partido" yLabel="Goles + asistencias" />
-          <p className="mt-2 text-xs text-subtle">
-            Acumulado de goles y asistencias de la temporada. Valores exactos en
-            el registro inferior.
-          </p>
+          <div className="ficha-head"><h2 className="display">{pe.evolution}</h2></div>
+          <PlayerClimb
+            name={row.player.name} color={(team && clubColor("football", { id: team.localId, name: team.name })) ?? "#8b929a"}
+            games={games.map((g) => ({ ...g, goals: g.values.goals ?? 0, assists: g.values.assists ?? 0, xg: g.values.xg ?? null, xa: g.values.xa ?? null }))}
+          />
         </section>
       )}
       <DeferredActivity
         activity={activity}
         name={row.player.name}
         base={base}
-        team={team}
+        faced={keeper}
       />
       <section id="ficha-similares" className="mb-8">
         <h2 className="display mb-3 text-2xl font-bold">{pe.similar}</h2>
         <p className="mb-3 text-sm text-muted">{pe.similarity}</p>
         {similar.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {similar.map((s) => (
-              <li
-                className="rounded-panel border border-border bg-card p-4"
-                key={s.row.player.id}
-              >
-                <Link
-                  className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
-                  href={`${base}/jugador/${s.row.player.id}`}
-                >
-                  {s.row.player.name}
-                </Link>
-                <p className="num text-sm">
-                  {fmt(s.score, 0)}/100 en{" "}
-                  {s.metrics.map((k) => pe.metrics[k]).join(", ")}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <Alike id={id} name={row.player.name} team={team} similar={similar} teams={data.teams} base={base} />
         ) : (
           <p className="p-4 text-muted">{pe.noSimilar}</p>
         )}

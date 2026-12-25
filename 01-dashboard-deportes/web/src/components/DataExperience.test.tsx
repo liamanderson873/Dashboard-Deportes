@@ -3,10 +3,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { fireEvent, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SectionNav } from "./SectionNav";
-import { navigationDestinations } from "@/lib/navigation";
+import { navigationGroups } from "@/lib/navigation";
 import { ScorersTable } from "./ScorersTable";
 import { StandingsTable } from "./StandingsTable";
-import { LineChart } from "./LineChart";
 import { NbaPlayers, NbaPlayersTable } from "./NbaPlayers";
 import type { NbaData } from "@/lib/nba";
 import type { StandingRow } from "@/lib/standings";
@@ -95,9 +94,7 @@ it.each(["jugadores", "seguimiento", "mi-once", "partidos"] as const)(
     ).toBe("/pl/2025/estadisticas");
     // Secondary tools live in the Explorar menu, which lists every destination.
     expect(
-      navigationDestinations("/pl/2025", false).find(
-        (d) => d.label === "Comparar jugadores",
-      )?.href,
+      navigationGroups("/pl/2025", false).flatMap((group) => group.items).find((d) => d.label === "Comparar jugadores")?.href,
     ).toBe("/pl/2025/jugadores?tab=comparar");
   },
 );
@@ -193,42 +190,6 @@ it("orders football teams by attack while retaining their league position", asyn
   const first = screen.getAllByRole("row")[1];
   expect(within(first).getByRole("link", { name: "Dos" })).toBeTruthy();
   expect(within(first).getAllByRole("cell")[0].textContent).toContain("2");
-});
-
-it("isolates a season in the evolution chart and restores it from the legend", async () => {
-  const user = userEvent.setup();
-  const { container } = render(
-    <LineChart
-      series={[
-        {
-          id: "a",
-          label: "2026/27",
-          highlight: true,
-          points: [
-            { x: 1, y: 3 },
-            { x: 2, y: 6 },
-          ],
-        },
-        {
-          id: "b",
-          label: "2025/26",
-          highlight: false,
-          points: [
-            { x: 1, y: 1 },
-            { x: 2, y: 4 },
-          ],
-        },
-      ]}
-      ariaLabel="Evolución"
-      xLabel="Partido"
-      yLabel="Puntos"
-    />,
-  );
-  await user.click(screen.getByRole("button", { name: /2025\/26/ }));
-  expect(container.querySelector('[data-series="b"]')).toBeNull();
-  expect(container.querySelector('[data-series="a"]')).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: /2025\/26/ }));
-  expect(container.querySelector('[data-series="b"]')).toBeTruthy();
 });
 
 it("shows the summary of a club after a click anywhere on its row except the name", () => {

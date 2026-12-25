@@ -3,14 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SeasonData } from "@/lib/queries/immersive";
 import type { SeasonOutlook } from "@/lib/season-outlook";
-import { pointsSeries, tableAfter } from "@/lib/season-table";
+import { seasonChase, tableAfter } from "@/lib/season-table";
 import type { StandingRow } from "@/lib/standings";
 import { StandingsTable } from "../StandingsTable";
-import { PointsChart } from "./charts";
+import { SeasonChase } from "../fichas/SeasonChase";
 import { Flaps, useMotionOn } from "./kit";
 import { FinishHistogram, useSeasonOdds } from "./SeasonOdds";
-
-const MAX_PINNED = 3;
 
 /** The league table with a time control: go back to any match of the season and watch it move. */
 export function SeasonTable({ slug, season, rows, caption, data, outlook, winPoints }: {
@@ -27,7 +25,6 @@ export function SeasonTable({ slug, season, rows, caption, data, outlook, winPoi
   const [k, setK] = useState(last);
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState(rows[0].teamId);
-  const [pinned, setPinned] = useState<number[]>([]);
   const odds = useSeasonOdds(outlook);
 
   useEffect(() => {
@@ -57,14 +54,11 @@ export function SeasonTable({ slug, season, rows, caption, data, outlook, winPoi
     const before = new Map(tableAfter(data.teams, data.results, k - 1, winPoints).map((r, i) => [r.id, i + 1]));
     return new Map(shown.map((r) => [r.teamId, (before.get(r.teamId) ?? r.position) - r.position]));
   }, [k, last, data, shown, winPoints]);
-  const series = useMemo(() => pointsSeries(data.teams, data.results, winPoints), [data, winPoints]);
-  const inChart = useMemo(() => [selected, ...pinned.filter((id) => id !== selected)].slice(0, MAX_PINNED), [selected, pinned]);
-  const togglePin = (id: number) =>
-    setPinned(pinned.includes(id) ? pinned.filter((p) => p !== id) : [...pinned, id].slice(1 - MAX_PINNED));
+  const chase = useMemo(() => seasonChase(data.teams, data.results, winPoints), [data, winPoints]);
 
   return (
     <>
-      <div id="temporada" className="mk scroll-mt-36">
+      <div id="clasificacion" className="mk">
         <div className="mk-panel mk-season-bar">
           <button type="button" className="mk-btn mk-btn-solid" onClick={() => { if (!playing && k >= last) setK(1); setPlaying(!playing); }}>
             {playing ? "Pausar" : "Ver la temporada"}
@@ -92,20 +86,17 @@ export function SeasonTable({ slug, season, rows, caption, data, outlook, winPoi
                   <FinishHistogram odds={odds} team={row.teamId} total={rows.length} />
                 </>
               )}
-              <button type="button" className="mk-btn" aria-pressed={pinned.includes(row.teamId)} onClick={() => togglePin(row.teamId)}>
-                {pinned.includes(row.teamId) ? "Quitar del gráfico" : "Fijar en el gráfico"}
-              </button>
+              <a className="mk-btn" href="#puntos">Ver su temporada en el gráfico</a>
             </div>
           ),
         }}
       />
-      <section className="mk mt-6">
-        <div className="mk-panel">
+      {last > 1 && (
+        <section id="puntos" className="mk mk-dark">
           <h2>Puntos, partido a partido</h2>
-          <p className="mk-note">Pulsa una línea para ver ese equipo. Con «Fijar en el gráfico» comparas hasta tres.</p>
-          <PointsChart teams={data.teams} series={series} pinned={inChart} onToggle={setSelected} height={400} />
-        </div>
-      </section>
+          <SeasonChase teams={chase} me={selected} onMe={setSelected} league={caption} start="points" />
+        </section>
+      )}
     </>
   );
 }

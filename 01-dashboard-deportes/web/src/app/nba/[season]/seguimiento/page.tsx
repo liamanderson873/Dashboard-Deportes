@@ -7,6 +7,6 @@ export default function Page({
   params: Promise<{ season: string }>;
 }) {
   return (
-    <NbaPage params={params} section="personal" title="Tu seguimiento NBA" />
+    <NbaPage params={params} section="seguimiento" title="Tu seguimiento NBA" />
   );
 }

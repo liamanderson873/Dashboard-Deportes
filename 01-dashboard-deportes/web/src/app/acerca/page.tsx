@@ -306,6 +306,12 @@ export default function AboutPage() {
             conservar su estado anterior hasta la siguiente importación. La
             ausencia de datos se muestra con —; no se inventan ceros ni tiros.
           </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            El estadio, la ciudad y el año de fundación de cada club se
+            revisaron en diciembre de 2026 con las páginas de la temporada de
+            Wikipedia y, cuando no coincidían, con la web del club. El aforo no
+            aparece porque las fuentes dan cifras distintas.
+          </p>
           <a
             className="mt-3 inline-flex min-h-11 items-center font-semibold text-accent"
             href={`${repo}/blob/main/docs/futbol/datos-de-jugadores.md`}

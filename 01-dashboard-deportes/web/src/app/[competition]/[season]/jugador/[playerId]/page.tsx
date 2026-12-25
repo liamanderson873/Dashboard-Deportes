@@ -2,6 +2,8 @@ import { forProfile } from "@/lib/player-payload";
 import { notFound } from "next/navigation";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { PlayerProfile } from "@/components/PlayerProfile";
+import { Backdrop } from "@/components/fondos/Backdrop";
+import { clothFor } from "@/lib/cloth";
 import { clubProfileVars } from "@/lib/club-colors";
 import { getSql } from "@/lib/db";
 import { loadLeagueContext } from "@/lib/league-context";
@@ -28,6 +30,7 @@ export default async function PlayerPage({
     route.competition.code,
     route.season,
     player.id,
+    player.position === "G",
   );
   const base = `/${context.competition.slug}/${context.season}`;
   // Club of the player's latest appearance, else the first squad membership.
@@ -38,8 +41,10 @@ export default async function PlayerPage({
     (t) => t.id === (latest?.teamId ?? player.teamIds[0]),
   );
   const theme = clubProfileVars("football", { id: team?.localId, name: team?.name });
+  const dye = clothFor({ id: team?.localId, name: team?.name });
   return (
     <div className="club-scope player-studio ficha ficha-jugador" style={theme}>
+      <Backdrop inside place="trama" one={dye.base} two={dye.thread === "#ffffff" ? dye.second : dye.thread} />
       <LeagueHeader
         context={context}
         section="jugadores"

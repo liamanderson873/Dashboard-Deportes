@@ -41,7 +41,7 @@ def stage(folder: Path):
         .decode("utf8")
         .split("\0")
     )
-    for item in [*filter(None, files), "demo-data/snapshot.tar.gz"]:
+    for item in [*filter(None, files), "demo-data/snapshot.tar.gz", "demo-data/season-history.json"]:
         source = web / item
         if not source.exists():
             continue

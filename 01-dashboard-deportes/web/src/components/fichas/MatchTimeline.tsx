@@ -21,7 +21,8 @@ export function MatchTimeline({ events, home, away, link }: {
             <div>
               <i aria-hidden="true" />
               <span>
-                <small>{NAMES[e.kind]}{e.home !== null && <span className="mk-hidden-text"> de {e.home ? home.name : away.name}</span>}</small>
+                {/* The icon already says card or change; only a goal is written out. */}
+                <small className={e.kind === "goal" ? undefined : "mk-hidden-text"}>{NAMES[e.kind]}{e.home !== null && <span className="mk-hidden-text"> de {e.home ? home.name : away.name}</span>}</small>
                 <strong>{link(e.playerId, e.player)}</strong>
                 {e.detail && <small>{e.detail}</small>}
               </span>
