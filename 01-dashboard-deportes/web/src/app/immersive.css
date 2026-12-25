@@ -1986,6 +1986,7 @@
   background: #8a5530 url("/immersive/parquet.jpg") 0 0 / 560px 560px;
 }
 .shell:has(> .nba-hero) {
+  color: var(--fg);
   --fg: #fff;
   --muted: #fff3e6;
   --subtle: #fff3e6;

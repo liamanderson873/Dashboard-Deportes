@@ -380,7 +380,7 @@ export function NbaScatter({
         </div>
       </div>
       {x === y && (
-        <p className="mb-4 rounded-control bg-accent-soft p-4 text-sm text-accent">
+        <p className="mb-4 rounded-control bg-card p-4 text-sm text-accent">
           Has elegido la misma estadística en ambos ejes. Cambia una para
           comparar dos dimensiones distintas.
         </p>

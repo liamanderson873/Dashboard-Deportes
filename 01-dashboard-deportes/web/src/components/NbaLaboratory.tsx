@@ -342,7 +342,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
           )}
           {result && (
             <>
-              <div className="mb-5 rounded-panel border border-border-strong bg-surface-2 p-4 text-sm leading-relaxed">
+              <div className="mb-5 rounded-panel border border-border-strong bg-card p-4 text-sm leading-relaxed">
                 <strong>
                   {result.runs.toLocaleString("es-ES")} simulaciones de 82
                   partidos por equipo.

@@ -109,7 +109,7 @@ export function ScatterRuleBuilder({
           {rules.map((r, i) => (
             <li
               key={i}
-              className="flex items-center gap-3 rounded-control border border-accent bg-accent-soft pl-3 text-sm text-accent"
+              className="flex items-center gap-3 rounded-control border border-accent bg-card pl-3 text-sm text-accent"
             >
               <span>
                 {scatterMetrics[r.metric].short}{" "}
