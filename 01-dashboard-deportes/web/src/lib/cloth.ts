@@ -33,6 +33,11 @@ export function clothFor(team: TeamKey): Cloth {
   };
 }
 
+/** Numbers that are neither white nor the colour of the thread. */
+const INK: Record<string, string> = { "81": "#f2b632" };
+/** What the name and the number are printed with on that cloth. */
+export const inkFor = (team: TeamKey) => INK[String(team.id)] ?? clothFor(team).thread;
+
 export type FigureKit = { shirt: string; trim: string; shorts: string; socks: string; stripes?: boolean; gloves?: boolean };
 /** Goalkeeper shirts: the one that stands out most from both teams is worn. */
 const KEEPERS = ["#f2d21b", "#28b463", "#ff7a1a", "#14181c"];

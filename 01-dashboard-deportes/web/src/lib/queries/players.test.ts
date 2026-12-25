@@ -10,8 +10,10 @@ import {
   getProviderTeamId,
   getMatchEnrichment,
   getPlayerActivity,
+  getPositionData,
   getShirtNumbers,
 } from "./players";
+import { ALIKE_METRICS } from "@/lib/player-analytics";
 const sql = testSql();
 beforeEach(async () => {
   await resetTestDatabase(sql);
@@ -104,4 +106,24 @@ describe("player event scope", () => {
     expect(rows.map((r) => [r.matchId, r.shots.map((s) => [s.playerId, s.home])])).toEqual([[501, [[2000, true]]], [500, [[2000, false]]]]);
     expect(rows[0].shooters).toEqual({ 2000: "Striker" });
   });
+});
+
+it("gathers everyone in the same position of the six leagues, each club with its league", async () => {
+  await sql`INSERT INTO bsd_teams(id,name) VALUES(100,'A'),(200,'B'),(300,'C'),(400,'D')`;
+  await sql`INSERT INTO bsd_team_map VALUES(1,100)`;
+  await sql`INSERT INTO bsd_players(id,name,position) VALUES(1,'Uno','F'),(2,'Dos','F'),(3,'Tres','M')`;
+  await sql`INSERT INTO bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status) VALUES
+    (500,'PD',2026,100,200,'2026-10-01','finished'),(501,'PL',2026,300,400,'2026-10-01','finished'),
+    (502,'PL',2025,300,400,'2025-10-01','finished'),(503,'PL',2026,300,400,'2026-10-08','upcoming')`;
+  const every = Object.fromEntries(["goals","goal_assist","total_shots","key_pass","total_tackle","interception","won_contest","duel_won","saves","total_pass"].map((k) => [k, 2]));
+  for (const [match, player, team] of [[500, 1, 100], [500, 3, 100], [501, 2, 300], [502, 2, 300], [503, 2, 300]])
+    await sql`INSERT INTO bsd_player_matches(match_id,player_id,team_id,minutes,metrics) VALUES(${match},${player},${team},90,${sql.json(every)})`;
+  const data = await getPositionData(sql, 2026, 1);
+  expect(data.players.map((p) => p.name).sort()).toEqual(["Dos", "Uno"]);
+  expect(data.appearances.map((a) => a.matchId).sort()).toEqual([500, 501]);
+  // Every statistic the comparison reads has to come in the query.
+  for (const metric of [...ALIKE_METRICS.field, ...ALIKE_METRICS.keeper]) expect(data.appearances[0].metrics[metric]).toBe(2);
+  expect(data.teams.find((t) => t.id === 100)).toEqual({ id: 100, name: "A", localId: 1, league: "pd" });
+  expect(data.teams.find((t) => t.id === 300)?.league).toBe("pl");
+  expect((await getPositionData(sql, 2026, 99)).players).toEqual([]);
 });

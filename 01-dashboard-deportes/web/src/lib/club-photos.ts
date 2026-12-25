@@ -8,6 +8,8 @@ export type ClubPhoto = {
   teamId: number;
   mode: ClubPhotoMode;
   season: number | null;
+  /** Players the caption names, for their own pages. */
+  players?: number[];
   src: string;
   width: number;
   height: number;
@@ -19,7 +21,6 @@ export type ClubPhoto = {
   position: string;
   mobilePosition?: string;
   qualityException?: string;
-  framing?: "group";
 };
 
 export const CLUB_PHOTOS: readonly ClubPhoto[] = [
@@ -41,7 +42,7 @@ export const CLUB_PHOTOS: readonly ClubPhoto[] = [
     position: "57% 40%", mobilePosition: "53% 35%",
   },
   {
-    id: "barca-actual-2026", teamId: 81, mode: "season", season: 2026,
+    id: "barca-actual-2026", teamId: 81, mode: "season", season: 2026, players: [747, 745],
     src: "/photos/clubs/barca-actual-2026.jpg", width: 7597, height: 5065,
     title: "Raphinha y Lamine celebran en Riazor", date: "29 de noviembre de 2026",
     author: "FC Barcelona, galería oficial",
@@ -65,7 +66,7 @@ export const CLUB_PHOTOS: readonly ClubPhoto[] = [
     position: "55% 30%", mobilePosition: "55% 30%",
   },
   {
-    id: "racing-pablo-2026", teamId: 5335, mode: "season", season: 2026,
+    id: "racing-pablo-2026", teamId: 5335, mode: "season", season: 2026, players: [1575],
     src: "/photos/clubs/racing-pablo-2026.webp", width: 2560, height: 1440,
     title: "Pablo García celebra ante el Levante", date: "27 de noviembre de 2026",
     author: "Real Racing Club, galería oficial",
@@ -78,7 +79,7 @@ export const CLUB_PHOTOS: readonly ClubPhoto[] = [
     title: "El Racing celebra la remontada ante el Levante", date: "27 de noviembre de 2026",
     author: "Real Racing Club, galería oficial",
     source: "https://www.realracingclub.es/noticias/remontada-tres-victorias-seguidas-y-20-puntos-1-3",
-    position: "50% 45%", mobilePosition: "52% 42%", framing: "group",
+    position: "50% 45%", mobilePosition: "52% 42%",
   },
   {
     id: "racing-duo", teamId: 5335, mode: "iconic", season: null,

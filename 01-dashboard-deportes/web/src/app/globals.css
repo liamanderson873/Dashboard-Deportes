@@ -1049,69 +1049,9 @@ body {
 .sport-hero .sport-scene { color:#ffffff; }
 .club-scope .stat-card { border-radius:0 2px 0 2px; }
 .stat-card::after { content:"";position:absolute;right:9px;top:-9px;width:4px;height:40px;transform:rotate(44deg);background:var(--club,var(--accent));opacity:.15;pointer-events:none; }
-.club-editorial { min-width:0;margin:24px 0 22px; }
-.club-editorial-stage { position:relative;isolation:isolate;display:flex;align-items:center;min-height:420px;overflow:hidden;padding:32px 22px;border-radius:0 2px 0 2px;background:linear-gradient(115deg,color-mix(in srgb,var(--club,#087443) 24%,#e6eee3),#f1f5ec); }
-.club-editorial-stage:not(.has-photo) { min-height:230px;background-image:repeating-linear-gradient(130deg,transparent 0 60px,#ffffff20 60px 62px),linear-gradient(115deg,color-mix(in srgb,var(--club,#087443) 22%,#e6eee3),#f1f5ec); }
-.club-editorial-photo { position:absolute;inset:0 0 0 auto;width:80%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 29%); }
-.club-editorial-photo img { object-fit:cover;object-position:var(--photo-position,50% 50%); }
-.club-editorial-copy { display:flex;align-items:center;gap:20px;max-width:57%; }
-.club-editorial-stage:not(.has-photo) .club-editorial-copy { max-width:100%; }
-.club-editorial-kicker { display:table;margin-bottom:10px;padding:7px 10px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:650; }
-.club-title-plate { display:table;max-width:100%;margin:0 0 12px;padding:12px 18px;border-left:6px solid var(--club,#087443);transform:skewX(-7deg);color:var(--accent);background:#fbfdf8;font-size:clamp(28px,3vw,44px);overflow-wrap:anywhere; }
-.club-title-plate > span { display:block;transform:skewX(7deg); }
-.club-subtitle-plate { display:table;padding:8px 11px;background:#fbfdf8;color:#294939;font-size:14px;line-height:1.55; }
-.club-photo-badge { display:table;margin-top:12px;padding:6px 10px;background:#fbfdf8;color:#294939;font-size:14px;border-radius:2px; }
-.club-editorial-tools { display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px;border-left:4px solid var(--club,#087443);background:#fbfdf8;color:#173a2c;--fg:#173a2c;--muted:#476253;--surface-2:#edf3ee;--border:#b7cdbf;--accent-soft:#d9e8dc; }
-.club-photo-preference { display:grid;gap:12px;min-width:0;max-width:100%; }
-.club-photo-switch { display:flex;flex-wrap:wrap;gap:6px; }
-.club-photo-switch button { min-height:44px;padding:8px 13px;border:1px solid #b7cdbf;border-radius:0 2px 0 2px;background:#ffffff;color:var(--accent);font-size:13px;font-weight:650; }
-.club-photo-switch button[aria-pressed=true] { background:var(--accent);color:var(--on-accent);border-color:var(--accent); }
-.club-photo-choice { display:grid;gap:5px;font-size:14px;font-weight:600; }
-.club-photo-choice select { width:100%;min-height:44px;max-width:400px;padding:8px;border:1px solid #b7cdbf;border-radius:2px;background:white;color:#173a2c; }
-.club-season-control { min-width:0;max-width:100%; }
-.club-photo-caption { flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;border-top:1px solid #d5e2d7;padding-top:12px;font-size:14px;line-height:1.65;color:#476253; }
-.club-photo-caption p span { display:block; }
-.club-photo-caption strong { color:#173a2c; }
-.club-photo-links { display:flex;flex-wrap:wrap;gap:4px 18px; }
-.club-photo-links a { display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px; }
-.club-photo-switch button:focus-visible,.club-photo-choice select:focus-visible { outline:3px solid #ad590e;outline-offset:3px; }
 @media (min-width:1280px) {
   .sport-primary-nav[data-sport="football"] > * { position:relative;z-index:1; }
   .sport-primary-nav li a { color:#f0f8f2; }
-}
-@media (max-width:750px) {
-  .club-editorial-copy { max-width:64%;gap:12px; }
-  .club-editorial-photo { width:100%;mask-image:linear-gradient(90deg,transparent,#000 37%); }
-}
-@media (max-width:639px) {
-  .club-editorial { margin-top:14px; }
-  .club-editorial-stage { min-height:550px;align-items:flex-end;padding:16px 12px; }
-  .club-editorial-stage:not(.has-photo) { min-height:210px; }
-  .club-editorial-photo { inset:0 0 auto;height:375px;width:100%;mask-image:linear-gradient(180deg,#000 72%,transparent); }
-  .club-editorial-photo img { object-position:var(--photo-mobile-position,50% 50%); }
-  .club-editorial-copy { max-width:100%;gap:12px; }
-  .club-title-plate { padding:10px 12px;font-size:28px; }
-  .club-editorial-copy .team-logo { width:54px!important;height:54px!important; }
-  .club-editorial-tools { padding:14px; }
-  .club-photo-caption { display:block; }
-  .club-photo-choice select { max-width:100%; }
-  .club-photo-caption .club-photo-links { margin-top:8px; }
-}
-@media (min-width:751px) {
-  .club-editorial-stage.has-photo { min-height:clamp(320px, 54vh, 480px); }
-  .club-editorial-photo { width:72%; }
-  .club-editorial-copy { max-width:52%; }
-  .club-title-plate { font-size:clamp(28px,2.5vw,40px); }
-}
-/* With room to spare, the photo's buttons, its credit and the season share one row. */
-@media (min-width:1100px) {
-  .club-editorial-tools { flex-wrap:nowrap;align-items:center;padding-block:10px; }
-  .club-photo-preference { flex:none; }
-  .club-photo-preference:has(select) { display:flex;align-items:center; }
-  .club-photo-choice { display:flex;align-items:center; }
-  .club-photo-caption { flex:1 1 0;min-width:0;border:0;padding:0;line-height:1.45; }
-  .club-photo-caption p { flex:1 1 240px; }
-  .club-season-control { order:1;flex:none; }
 }
 /* Chart treatments share the broadcast plates, not one geometry for all data. */
 .trend-chart,.ranking-chart { overflow:hidden;border:1px solid var(--border);border-radius:0 2px 0 2px;background:var(--card);color:var(--fg); }
@@ -1127,7 +1067,6 @@ body {
 .trend-chart-panel svg [role=button]:focus-visible { outline:2px solid var(--accent);outline-offset:3px; }
 .ranking-chart { --fg:#173a2c;--muted:#476253;--subtle:#476253;--border:#d5e2d7;--accent:#145c39; }
 .ranking-chart figcaption { padding-bottom:16px;border-bottom:1px solid var(--border); }
-.club-scope .club-editorial-stage { background:radial-gradient(ellipse at 92% 10%,color-mix(in srgb,var(--club-secondary,var(--club)) 25%,transparent),transparent 65%),linear-gradient(115deg,color-mix(in srgb,var(--club) 24%,#e6eee3),#f1f5ec); }
 .club-scope .nba-hero { background:linear-gradient(115deg,color-mix(in srgb,var(--club-secondary,var(--club,#4b392f)) 78%,#17191c),#302a30); }
 .trend-chart,.ranking-chart { scroll-margin-top:9rem; }
 
@@ -1159,16 +1098,6 @@ body {
   clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);
 }
 
-/* Panoramic group photographs keep more players visible than individual portraits. */
-.club-editorial-stage[data-framing="group"] { min-height:clamp(340px, 58vh, 540px);align-items:flex-start; }
-.club-editorial-stage[data-framing="group"] .club-editorial-photo { width:88%;mask-image:linear-gradient(90deg,transparent,#000 14%); }
-.club-editorial-stage[data-framing="group"] .club-editorial-copy { max-width:44%; }
-@media (max-width:639px) {
-  .club-editorial-stage[data-framing="group"] { min-height:500px;align-items:flex-end; }
-  .club-editorial-stage[data-framing="group"] .club-editorial-copy { max-width:100%; }
-  .club-editorial-stage[data-framing="group"] .club-editorial-photo { width:100%;height:280px;mask-image:linear-gradient(180deg,#000 80%,transparent); }
-  .club-editorial-stage[data-framing="group"] .club-editorial-photo img { object-fit:contain;object-position:center top; }
-}
 
 /* Segunda: distinguish playoff places without relying on colour alone. */
 

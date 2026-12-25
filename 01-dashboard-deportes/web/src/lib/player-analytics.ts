@@ -30,7 +30,8 @@ export const PLAYER_RATIOS: Partial<Record<Metric, readonly [Metric, Metric]>> =
 };
 export const isPlayerPercentage = (metric: Metric) => metric in PLAYER_RATIOS;
 export type Player = { id: number; name: string; position: string | null; birth: string | null; nationality: string | null; teamIds: number[] };
-export type PlayerTeam = { id: number; name: string; localId: number | null };
+/** `league` is the slug of the league it plays in, when players of several are together. */
+export type PlayerTeam = { id: number; name: string; localId: number | null; league?: string };
 export type Appearance = { matchId: number; playerId: number; teamId: number; date: string; minutes: number | null; metrics: Partial<Record<Metric, number | null>> };
 export type PlayerMatch = { id: number; homeId: number; awayId: number; home: string; away: string; date: string; status: string; homeGoals: number | null; awayGoals: number | null; imported: string | null };
 // Flat triples per metric preserve missing values, minutes and match coverage.
@@ -119,11 +120,16 @@ export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, 
 }
 /** One statistic of two alike players per 90 minutes, and where each one stands among those of the position, from 0 to 100. */
 export type Trait = { metric: Metric; own: number; peer: number; ownPlace: number; peerPlace: number };
+/** What decides whether two players are alike, by position. */
+export const ALIKE_METRICS = {
+  keeper: ['saves','passes','keyPasses','interceptions'],
+  field: ['goals','assists','shots','keyPasses','tackles','interceptions','dribbles','duelsWon'],
+} satisfies Record<string, Metric[]>;
 /** Standardized RMS distance, >=3 common metrics with >=75% minutes coverage. */
 export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinutes=180): {row: Aggregate; score: number; metrics: Metric[]; traits: Trait[]}[] {
   if (!target.player.position || target.minutes<minMinutes)return [];
   const pool=cohort.filter(r=>r.player.position===target.player.position && r.minutes>=minMinutes);
-  const keys: Metric[]=target.player.position==='G' ? ['saves','passes','keyPasses','interceptions'] : ['goals','assists','shots','keyPasses','tackles','interceptions','dribbles','duelsWon'];
+  const keys: Metric[]=ALIKE_METRICS[target.player.position==='G' ? 'keeper' : 'field'];
   const deviation = new Map<Metric,number>();
   for(const k of keys){const v=pool.filter(r=>r.coveredMinutes[k]>=r.minutes*.75).map(r=>metricValue(r,k,true)).filter((v):v is number=>v!==null);if(v.length<3)continue;const mean=v.reduce((s,x)=>s+x,0)/v.length;const sd=Math.sqrt(v.reduce((s,x)=>s+(x-mean)**2,0)/v.length);if(sd>0)deviation.set(k,sd);}
   return pool.filter(r=>r.player.id!==target.player.id).flatMap(row=>{

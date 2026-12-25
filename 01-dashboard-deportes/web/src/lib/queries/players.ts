@@ -3,6 +3,7 @@ import {
   type FootballActivity,
 } from "@/lib/football-events";
 import type { Sql } from "postgres";
+import { competitionByCode, type CompetitionCode } from "@/lib/competitions";
 import {
   normalizeMetrics,
   numberOrNull,
@@ -115,6 +116,41 @@ export async function getPlayerData(
         .filter((v): v is string => v !== null)
         .sort()
         .at(-1) ?? null,
+  };
+}
+/**
+ * Everyone who plays in the position of this player, in the six leagues.
+ * Only the statistics of `ALIKE_METRICS`: with all of them the answer would not fit in the memory of the demo.
+ */
+export async function getPositionData(sql: Sql, season: number, player: number): Promise<Pick<PlayerData, "players" | "teams" | "appearances">> {
+  const [schema] = await sql`SELECT to_regclass('public.bsd_player_matches') AS present`;
+  const [target] = schema?.present ? await sql`SELECT position FROM bsd_players WHERE id=${player}` : [];
+  if (!target?.position) return { players: [], teams: [], appearances: [] };
+  const [players, appearances, teams] = await Promise.all([
+    sql`SELECT id,name FROM bsd_players WHERE position=${target.position}`,
+    sql`SELECT pm.match_id,pm.player_id,pm.team_id,pm.minutes,m.utc_date,
+      pm.metrics->'goals' AS goals, pm.metrics->'goal_assist' AS goal_assist, pm.metrics->'total_shots' AS total_shots,
+      pm.metrics->'key_pass' AS key_pass, pm.metrics->'total_tackle' AS total_tackle, pm.metrics->'interception' AS interception,
+      pm.metrics->'won_contest' AS won_contest, pm.metrics->'duel_won' AS duel_won, pm.metrics->'saves' AS saves, pm.metrics->'total_pass' AS total_pass
+    FROM bsd_player_matches pm JOIN bsd_matches m ON m.id=pm.match_id JOIN bsd_players p ON p.id=pm.player_id
+    WHERE p.position=${target.position} AND m.season=${season} AND (m.stage IS NULL OR m.stage IN ('regular-season','league-phase'))
+      AND m.status='finished' AND m.utc_date<=now() AND pm.minutes>0`,
+    sql`SELECT DISTINCT t.id,t.name,mp.local_team_id,m.competition FROM bsd_matches m
+    JOIN bsd_teams t ON t.id IN (m.home_team_id,m.away_team_id) LEFT JOIN bsd_team_map mp ON mp.provider_team_id=t.id WHERE m.season=${season}`,
+  ]);
+  const seen = new Set(appearances.map((r) => Number(r.player_id)));
+  return {
+    players: players.filter((r) => seen.has(Number(r.id))).map((r) => ({
+      id: Number(r.id), name: String(r.name), position: String(target.position), birth: null, nationality: null, teamIds: [],
+    })),
+    teams: teams.map((r) => ({
+      id: Number(r.id), name: String(r.name), localId: r.local_team_id == null ? null : Number(r.local_team_id),
+      league: competitionByCode(r.competition as CompetitionCode).slug,
+    })),
+    appearances: appearances.map((r) => ({
+      matchId: Number(r.match_id), playerId: Number(r.player_id), teamId: Number(r.team_id),
+      date: iso(r.utc_date), minutes: numberOrNull(r.minutes), metrics: normalizeMetrics(r),
+    })),
   };
 }
 export type MatchEnrichment = {

@@ -36,3 +36,8 @@ it("covers every current club with a season photo and a historical alternative",
     expect(clubPhotoOptions(team.teamId, 2026, "iconic").length, `${team.competition} ${team.teamId} iconic`).toBeGreaterThan(0);
   }
 });
+
+it("knows who appears in a photo, and only for photos of the season", () => {
+  expect(CLUB_PHOTOS.filter((photo) => photo.players?.includes(745)).map((photo) => photo.id)).toEqual(["barca-actual-2026"]);
+  for (const photo of CLUB_PHOTOS.filter((p) => p.players)) expect(photo.mode, photo.id).toBe("season");
+});

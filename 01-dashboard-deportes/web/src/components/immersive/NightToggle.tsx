@@ -10,9 +10,9 @@ const watch = (done: () => void) => {
   return () => window.removeEventListener(CHANGE, done);
 };
 
-/** Day or night ground. The new light opens as a circle from the button. */
+/** Night ground, as the page opens, or day. The new light opens as a circle from the button. */
 export function NightToggle() {
-  const night = useSyncExternalStore(watch, () => "night" in document.documentElement.dataset, () => false);
+  const night = useSyncExternalStore(watch, () => "night" in document.documentElement.dataset, () => true);
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     const root = document.documentElement;
     const box = event.currentTarget.getBoundingClientRect();

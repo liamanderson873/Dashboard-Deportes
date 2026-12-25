@@ -124,7 +124,7 @@ export function NbaLineup({ data }: { data: NbaData }) {
                 key={index}
                 aria-label={`${names[index]}: ${p?.name ?? "Plaza libre"}`}
                 aria-pressed={slot === index}
-                className={`absolute flex min-h-24 w-[27%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-control p-2 text-xs font-semibold ${slot === index ? "bg-card ring-2 ring-accent" : "bg-card/85 hover:bg-card"}`}
+                className={`absolute flex min-h-24 w-[27%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-control bg-card p-2 text-xs font-semibold ${slot === index ? "ring-2 ring-accent" : ""}`}
                 style={{
                   left: `${coords[index][0]}%`,
                   top: `${coords[index][1]}%`,

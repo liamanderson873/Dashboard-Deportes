@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { clothFor, kitsFor } from "./cloth";
+import teams from "./club-photo-teams.json";
+import { clothFor, inkFor, kitsFor } from "./cloth";
 import { contrastRatio } from "./club-colors";
 
 it("weaves both colours for the clubs that play in stripes", () => {
@@ -32,4 +33,14 @@ it("dresses both teams and a goalkeeper nobody mistakes for a team mate", () => 
   // The shot provider only gives names.
   expect(kitsFor({ name: "FC Barcelona" }, { name: "Real Madrid" }).rival.shirt).toBe("#ffffff");
   expect(kitsFor(null, null).shooter.shirt).toMatch(/^#[\da-f]{6}$/);
+});
+
+it("prints every club's numbers in a colour that stands out from both stripes", () => {
+  expect(inkFor({ id: 81 })).toBe("#f2b632");
+  expect(inkFor({ id: 94 })).toBe("#fbe10f");
+  expect(inkFor({ id: 64 })).toBe("#ffffff");
+  for (const { teamId: id } of teams) {
+    const { base, second } = clothFor({ id });
+    for (const dye of [base, second]) expect(contrastRatio(inkFor({ id }), dye), `${id} on ${dye}`).toBeGreaterThanOrEqual(3);
+  }
 });

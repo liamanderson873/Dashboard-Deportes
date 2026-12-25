@@ -13,6 +13,7 @@ import type { RoomPlayer } from "@/lib/squad-room";
 import type { UpcomingForecast } from "@/lib/upcoming";
 import { PicksWheel } from "../immersive/PicksWheel";
 import { ShotLens } from "../immersive/ShotLens";
+import { AlikeSection } from "./Alike";
 import { GoalClock } from "./GoalClock";
 import { PlayerSheet } from "./PlayerSheet";
 import { RoundStage } from "./RoundStage";
@@ -150,4 +151,30 @@ it("la plantilla abre con quien más juega y se ordena por lo que se pulse", asy
   expect(within(card()).getByText("Todavía no ha jugado en la liga.")).toBeTruthy();
   await user.selectOptions(screen.getByLabelText("Destacar"), "España");
   expect(screen.getByRole("button", { name: /^Bea Gil/ }).hasAttribute("data-away")).toBe(true);
+});
+
+it("los jugadores similares se buscan en la liga o en todas, y cada uno abre su ficha en su liga", async () => {
+  const user = userEvent.setup();
+  const peer = (id: number, name: string, team: number) => ({
+    row: { player: { id, name, position: "F", birth: null, nationality: null, teamIds: [team] }, teamIds: [team] },
+    score: 80, metrics: [], traits: [{ metric: "goals", own: 1, peer: 1, ownPlace: 50, peerPlace: 50 }],
+  }) as unknown as Parameters<typeof AlikeSection>[0]["similar"][number];
+  answer({ peers: { season: [peer(9, "Eva Sanz", 30)], five: [] }, teams: [{ id: 30, name: "Club inglés", localId: null, league: "pl" }] });
+  render(<AlikeSection id={1} name="Ana Ruiz" team={null} period="season" base="/pd/2026" similar={[peer(2, "Bea Gil", 20)]} teams={[{ id: 20, name: "Club vecino", localId: null }]} />);
+  expect(screen.getByRole("link", { name: "Abrir la ficha de Gil" }).getAttribute("href")).toBe("/pd/2026/jugador/2");
+  expect(fetch).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Todas las ligas" }));
+  expect((await screen.findByRole("link", { name: "Abrir la ficha de Sanz" })).getAttribute("href")).toBe("/pl/2026/jugador/9");
+  expect(fetch).toHaveBeenCalledWith("/api/similares/2026/1", expect.anything());
+  expect(screen.getByText(/Premier League/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Comparar todo" }).getAttribute("href")).toBe("/pd/2026/jugadores?tab=comparar&a=1&b=9&lb=pl");
+});
+
+it("avisa si no llegan los jugadores de las otras ligas", async () => {
+  const user = userEvent.setup();
+  answer({}, false);
+  render(<AlikeSection id={1} name="Ana Ruiz" team={null} period="season" base="/pd/2026" similar={[]} teams={[]} />);
+  expect(screen.getByText(/No hay una muestra suficiente/)).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Todas las ligas" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/no han llegado/i);
 });

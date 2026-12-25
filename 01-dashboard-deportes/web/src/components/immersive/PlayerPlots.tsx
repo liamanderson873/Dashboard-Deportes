@@ -97,7 +97,7 @@ export function Radar({ rows, cohort = [], ranks, color }: { rows: Aggregate[]; 
       </g>
       {rows.map((row, j) => (
         <m.path
-          key={row.player.id}
+          key={`${j}-${row.player.id}`}
           fill={color ?? SERIES[j]}
           fillOpacity={rows.length > 1 ? 0.13 : 0.22}
           stroke={color ?? SERIES[j]}

@@ -12,6 +12,15 @@ export function shirtName(name: string) {
   const last = parts.at(-1)!;
   return /^(j[uú]nior|jr\.?)$/i.test(last) ? parts[0] : last;
 }
+const PARTICLE = /^(van|von|de|der|den|di|da|do|dos|del|della|el|al|le|la|ter|ten|mac|san|ben)$/i;
+/** The whole surname, as printed on the back of the shirt: "van Dijk", "Ruiz de Galarreta". */
+export function fullSurname(name: string) {
+  const parts = name.trim().split(/\s+/), short = shirtName(name);
+  let from = parts.lastIndexOf(short);
+  while (from > 1 && PARTICLE.test(parts[from - 1])) from--;
+  if (from > 1 && /^de$/i.test(parts[from])) from--;
+  return from > 0 ? parts.slice(from).join(" ") : short;
+}
 export const matchDay = (iso: string) =>
   new Date(iso).toLocaleString("es-ES", {
     weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid",

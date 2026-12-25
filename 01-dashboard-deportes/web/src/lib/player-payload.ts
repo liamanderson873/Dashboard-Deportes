@@ -26,21 +26,33 @@ export function forExplorer(data: PlayerData, includeFive = true, keepMatches = 
   return { ...data, summaries, coverage: coverageOf(data), appearances: [], matches: keepMatches ? data.matches : [] };
 }
 
+/** The most alike players over the season and over the last five matches. */
+function peersOf(cohort: PlayerData["players"], appearances: PlayerData["appearances"], id: number, season = aggregatePlayers(cohort, appearances)) {
+  const find = (rows: Aggregate[], minutes: number) => {
+    const target = rows.find(r => r.player.id === id);
+    return target ? similarPlayers(target, rows, minutes) : [];
+  };
+  return { season: find(season, 180), five: find(aggregatePlayers(cohort, appearances, "five"), 90) };
+}
+
+/** The most alike players of every league, with the clubs they play for. */
+export function alikeEverywhere(data: Pick<PlayerData, "players" | "appearances" | "teams">, id: number) {
+  const peers = peersOf(data.players, data.appearances, id);
+  const clubs = new Set([...peers.season, ...peers.five].map(p => p.row.teamIds[0]));
+  return { peers, teams: data.teams.filter(t => clubs.has(t.id)) };
+}
+export type AlikeEverywhere = ReturnType<typeof alikeEverywhere>;
+
 export function forProfile(data: PlayerData, id: number): PlayerData {
   const players = data.players.filter(p => p.id === id);
   const cohort = data.players.filter(p => p.position === players[0]?.position);
   const season = aggregatePlayers(cohort, data.appearances);
   const own = season.find(r => r.player.id === id);
-  const peers = (period: "five" | "season") => {
-    const rows = period === "season" ? season : aggregatePlayers(cohort, data.appearances, period);
-    const target = rows.find(r => r.player.id === id);
-    return target ? similarPlayers(target, rows, period === "five" ? 90 : 180) : [];
-  };
   const appearances = data.appearances.filter(a => a.playerId === id);
   const games = new Set(appearances.map(a => a.matchId));
   return { ...data, coverage: coverageOf(data), players, appearances,
     matches: data.matches.filter(m => games.has(m.id)),
-    peers: { season: peers("season"), five: peers("five") },
+    peers: peersOf(cohort, data.appearances, id, season),
     field: sheetField(season, data.teams),
     ranks: own && Object.fromEntries(metricKeys.map(k => [k, percentile(own, season, k, RANK_MINUTES)])) as PlayerData["ranks"] };
 }

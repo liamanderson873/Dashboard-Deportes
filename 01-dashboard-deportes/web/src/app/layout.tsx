@@ -36,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="es"
       className={saira.variable}
+      data-night=""
       suppressHydrationWarning
     >
       <body>

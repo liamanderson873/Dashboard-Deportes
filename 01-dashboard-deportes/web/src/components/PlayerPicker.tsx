@@ -12,6 +12,7 @@ export function PlayerPicker({
   value,
   onChange,
   formatPosition = positionLabel,
+  disabled,
 }: {
   label: string;
   players: Player[];
@@ -19,13 +20,14 @@ export function PlayerPicker({
   value: string;
   onChange: (id: string) => void;
   formatPosition?: (position: string | null) => string;
+  disabled?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const selected = players.find((player) => String(player.id) === value);
-  const matches = searchPlayers(players, query);
+  const matches = searchPlayers(players, query, teams);
   const visible = matches.slice(0, 30);
   const highlighted = Math.min(active, visible.length - 1);
   useEffect(() => {
@@ -77,6 +79,7 @@ export function PlayerPicker({
           type="text"
           role="combobox"
           autoComplete="off"
+          disabled={disabled}
           className="min-h-11 min-w-0 flex-1 rounded-control bg-transparent px-3 py-2 text-base text-fg sm:text-sm"
           placeholder={pe.searchByName}
           value={open ? query : (selected?.name ?? "")}

@@ -58,6 +58,82 @@
 .shell > .club-scope > .ficha-cloth { grid-column: full; position: absolute; inset: 0; z-index: -1; max-width: none; margin: 0; padding: 0; pointer-events: none; }
 .ficha-cloth canvas { position: sticky; top: 0; display: block; width: 100%; height: 100vh; }
 
+/* Top of a club or player page: the photo, or the shirt, melts into the ground of the page. */
+.shell > .club-scope > .club-hero { grid-column: full; position: relative; isolation: isolate; display: grid; grid-template-columns: subgrid; align-content: end; row-gap: 28px; min-height: min(80vh, 780px); max-width: none; margin: 0 0 8px; padding: 40px 0 26px; color: #fff; }
+.shell > .club-scope > .club-hero:not([data-photo], [data-player]) { min-height: 320px; }
+.club-hero > :is(.club-hero-copy, .club-hero-tools) { grid-column: content; min-width: 0; }
+.club-hero > :is(.club-hero-photo, .club-hero-shirt) { grid-column: full; position: absolute; inset: 0; z-index: -1; }
+.club-hero-photo { mask-image: linear-gradient(#000 56%, transparent 97%); }
+.club-hero-photo img { object-fit: cover; object-position: var(--at, 50% 50%); }
+.club-hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(76deg, #0a0d12e0 2%, #0a0d128c 32%, transparent 60%), linear-gradient(#0a0d1259, transparent 20%, transparent 45%, #0a0d1299); }
+.club-hero[data-photo=side] > .club-hero-photo { left: 40%; mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(#000 60%, transparent 97%); mask-composite: intersect; }
+.club-hero[data-photo=side] > .club-hero-photo::after { background: linear-gradient(transparent 50%, #0a0d1299); }
+.club-hero-shirt { mask-image: linear-gradient(#000 62%, transparent 98%); }
+.club-hero-shirt canvas { display: block; width: 100%; height: 100%; }
+.club-hero-copy { container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 26px; }
+.club-hero-copy .team-logo { border: 0; box-shadow: none; background: none; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 8px 18px #000a); }
+.club-hero h1 { font-size: clamp(44px, calc(74cqi / var(--n) / .420), 132px); line-height: .860; letter-spacing: -.010em; text-shadow: 0 4px 28px #000a; text-wrap: balance; }
+.club-hero h1 small { display: block; font-size: .440em; line-height: 1.050; font-weight: 700; }
+.club-hero-copy p { margin: 12px 0 0; font-size: 19px; font-weight: 600; text-shadow: 0 1px 10px #000; }
+.club-hero[data-player] h1 { font-size: clamp(44px, calc(46cqi / var(--n) / .440), 128px); }
+.club-hero-tools { display: flex; align-items: end; gap: 14px; }
+.club-hero-season { margin-left: auto; min-width: 0; }
+.club-hero-caption { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 20px; font-size: 15px; line-height: 1.400; text-shadow: 0 1px 8px #000; }
+.club-hero-caption p { margin: 0; }
+.club-hero-caption strong, .club-hero-caption span { display: block; }
+.club-hero-caption a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.club-hero-thumbs { display: flex; gap: 10px; }
+.club-hero-thumbs button { position: relative; isolation: isolate; width: 168px; height: 94px; overflow: hidden; outline: 2px solid #ffffff73; }
+.club-hero-thumbs button img { z-index: -1; object-fit: cover; }
+.club-hero-thumbs button span { position: absolute; inset: auto 0 0; padding: 22px 10px 7px; text-align: left; font-size: 14px; font-weight: 700; color: #fff; background: linear-gradient(transparent, #000d); }
+.club-hero-thumbs button:hover { outline-color: #fff; }
+.club-hero-thumbs button[aria-pressed=true] { outline: 4px solid var(--gold); }
+.club-hero-thumbs button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+@media (max-width: 1099px) {
+  .club-hero-tools { flex-wrap: wrap; justify-content: space-between; }
+  .club-hero-caption { flex-basis: 100%; }
+}
+@media (max-width: 639px) {
+  /* On a phone the photo goes above and the name stands on its lower edge. */
+  .shell > .club-scope > .club-hero { min-height: 0; row-gap: 18px; padding: 0 0 20px; --tall: clamp(300px, 52svh, 460px); }
+  .shell > .club-scope > .club-hero:is([data-photo], [data-player]) { padding-top: calc(var(--tall) - 96px); }
+  .shell > .club-scope > .club-hero:not([data-photo], [data-player]) { min-height: 0; padding-top: 28px; }
+  .club-hero > :is(.club-hero-photo, .club-hero-shirt), .club-hero[data-photo=side] > .club-hero-photo { inset: 0 0 auto; height: var(--tall); mask-image: linear-gradient(#000 60%, transparent); mask-composite: add; }
+  .club-hero-photo img { object-position: var(--at-phone, 50% 50%); }
+  .club-hero-photo::after, .club-hero[data-photo=side] > .club-hero-photo::after { background: linear-gradient(#0a0d1240, transparent 25%, transparent 50%, #0a0d12b3); }
+  .club-hero-copy { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .club-hero-copy .team-logo { width: 72px !important; height: 72px !important; }
+  .club-hero h1, .club-hero[data-player] h1 { font-size: clamp(40px, calc(96cqi / var(--n) / .440), 84px); }
+  .club-hero-copy p { margin-top: 10px; font-size: 17px; }
+  .club-hero-thumbs { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .club-hero-thumbs button { width: auto; height: 88px; }
+  .club-hero-season { margin-left: 0; }
+}
+
+/* Players: the filters, how many are left, and the two sides of a comparison. */
+@media (min-width: 768px) { .player-filters { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); } }
+.player-found { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 18px; }
+.player-found p { margin: 0; font-size: 17px; color: var(--muted); }
+.player-found b { font-size: 1.5em; }
+.player-found > .mk { margin-left: auto; }
+.compare-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px; }
+.compare-sides > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; align-items: end; padding: 18px 20px; border: 1px solid var(--border); color: var(--fg); }
+.compare-sides label:has(select) { display: flex; align-items: center; gap: 10px; }
+.compare-sides [role=status]:not(.absolute *), .compare-sides [role=alert] { grid-column: 1 / -1; margin: 0; font-size: 15px; }
+.compare-head { display: flex; align-items: center; gap: 12px; }
+.compare-head small { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; }
+@media (max-width: 1099px) { .compare-sides > div { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 639px) {
+  .compare-sides { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .compare-sides > div { padding: 14px; }
+  .compare-head { flex-direction: column; align-items: start; gap: 6px; }
+  .compare-table { table-layout: fixed; }
+  .compare-table thead th:first-child { width: 34%; }
+  .compare-table :is(th, td) { padding-inline: 8px; white-space: normal; overflow-wrap: break-word; }
+  .compare-table .compare-head * { white-space: normal; }
+  .player-found > .mk { margin-left: 0; }
+}
+
 /* Headings */
 .ficha .ficha-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; margin-bottom: 16px; }
 .ficha .ficha-head > p { font-size: 15px; color: var(--muted); }
@@ -225,6 +301,10 @@
 .ficha-balance-plot button:focus-visible { outline: 2px solid #ffd35a; outline-offset: 5px; }
 @media (max-width: 700px) { .ficha-xg-goal em { font-size: 15px; } .ficha-balance-corner { display: none; } .ficha-balance .ficha-chase-read { grid-template-columns: 1fr; } }
 /* Players alike */
+.ficha-alike-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; }
+.ficha-alike-scope p { margin: 0; font-size: 15px; }
+[aria-busy=true] > .ficha-alike { opacity: .45; transition: opacity .2s; }
+.ficha-alike-orbit .league-logo { position: absolute; left: 2px; top: -6px; }
 .ficha-alike { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px clamp(20px, 3vw, 48px); align-items: center; }
 .ficha-alike-orbit { position: relative; aspect-ratio: 1; width: 100%; max-width: 560px; margin-inline: auto; }
 .ficha-alike-orbit > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -266,6 +346,7 @@
 @media (max-width: 700px) {
   .ficha-alike-orbit > :is(button, span) { width: 84px; }
   .ficha-alike-orbit .ficha-shirt { width: 46px; }
+  .ficha-alike-orbit .league-logo { left: -6px; }
   .ficha-alike-orbit .ficha-alike-him .ficha-shirt { width: 60px; }
   .ficha-alike-orbit b { font-size: 17px; }
   .ficha-alike-plot li { grid-template-columns: 96px minmax(0, 1fr) 40px 40px; column-gap: 8px; font-size: 14px; }
@@ -394,15 +475,11 @@ g:has(> .nba-hex[data-near]) .nba-hex:not([data-near]) { opacity: .45; }
 
 /* Player: sticker, profile and figures */
 .ficha-cromo { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.300fr); gap: 26px; margin: 10px 0 44px; }
-.ficha-card { position: relative; isolation: isolate; overflow: hidden; min-height: 470px; padding: 22px 24px; border: 12px solid #fff; box-shadow: 0 14px 30px #0003; display: flex; flex-direction: column; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--club, #145c39) 80%, #0b0f0d), color-mix(in srgb, var(--club-secondary, var(--club, #145c39)) 45%, #0b0f0d)); }
-.ficha-card::before { content: ""; position: absolute; inset: 0; z-index: -2; background: repeating-linear-gradient(115deg, #ffffff14 0 34px, transparent 34px 68px); }
-.ficha-card-crest { position: absolute; z-index: -1; right: 6%; top: 50%; translate: 0 -62%; }
-.ficha-card-crest .team-logo { background: none; }
-.ficha-card > p { font-size: 17px; font-weight: 600; display: grid; text-shadow: 0 1px 6px #000a; }
-.ficha-card > strong { margin-top: auto; font: italic 800 clamp(58px, 6.500vw, 108px)/.860 var(--font-saira); font-stretch: 72%; text-shadow: 0 3px 16px #0009; overflow-wrap: anywhere; }
-.ficha .ficha-card dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 16px; margin: 20px 0 0; padding-top: 14px; border-top: 2px solid #ffffff8c; }
-.ficha .ficha-card dt { color: #fff; font-size: 14px; }
-.ficha .ficha-card dd { font-size: clamp(28px, 2.800vw, 42px); }
+.ficha-card { padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; color: #fff; background: repeating-linear-gradient(115deg, #ffffff0f 0 34px, transparent 34px 68px), linear-gradient(160deg, color-mix(in srgb, var(--club, #145c39) 80%, #0b0f0d), color-mix(in srgb, var(--club-secondary, var(--club, #145c39)) 45%, #0b0f0d)); }
+.ficha .ficha-card dl { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 0; }
+.ficha .ficha-card dl > div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 6px; padding: 16px 0; border-top: 2px solid #ffffff59; }
+.ficha .ficha-card dt { color: #fff; font-size: 16px; }
+.ficha .ficha-card dd { font-size: clamp(52px, 5.500vw, 92px); line-height: .860; }
 .ficha-style { display: grid; align-content: start; gap: 12px; }
 .ficha-style .mk-radar { width: 100%; max-height: 390px; }
 
@@ -523,9 +600,7 @@ g:has(> .nba-hex[data-near]) .nba-hex:not([data-near]) { opacity: .45; }
   .ficha-mirror-label { order: 0; grid-column: 1 / -1; }
   .ficha-mirror li strong { white-space: normal; }
   .ficha-mirror li:has(a) i { display: none; }
-  .ficha-card { min-height: 420px; padding: 16px; }
-  .ficha .ficha-card dl { gap: 6px 10px; }
-  .ficha-card-crest { right: 2%; }
+  .ficha-card { padding: 16px; }
   /* The pitch stands up: home at the top, away at the bottom. */
   .ficha-lineups { aspect-ratio: auto; height: 860px; max-height: none; background: repeating-linear-gradient(0deg, #2a7043 0 8.330%, #2f7a49 8.330% 16.660%); }
   .ficha-lineups > svg { width: 836px; height: calc(100vw - 56px); inset: 50% auto auto 50%; translate: -50% -50%; rotate: 90deg; }

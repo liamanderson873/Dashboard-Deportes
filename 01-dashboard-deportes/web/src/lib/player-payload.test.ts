@@ -1,6 +1,6 @@
 import { expect, it, test } from "vitest";
 import { aggregatePlayers, playerRows, similarPlayers, type PlayerData } from "./player-analytics";
-import { forExplorer, forProfile } from "./player-payload";
+import { alikeEverywhere, forExplorer, forProfile } from "./player-payload";
 
 const data: PlayerData = {
   ready: true, imported: null, teams: [], matches: [],
@@ -39,4 +39,21 @@ it("ranks a profile against players of the same position without sending them", 
   expect(profile.ranks?.goals).toEqual({ value: 100, size: 3 });
   expect(profile.ranks?.shots).toBeNull();
   expect(profile.players).toHaveLength(1);
+});
+
+it("finds alike players in other leagues and sends only their clubs", () => {
+  const person = (id: number, team: number) => ({ id, name: `P${id}`, position: "F", birth: null, nationality: null, teamIds: [team] });
+  const pace: Record<number, number> = { 1: 1, 2: 1, 3: 4, 4: 9 };
+  const found = alikeEverywhere({
+    players: [person(1, 10), person(2, 20), person(3, 10), person(4, 30)],
+    teams: [[10, "pd"], [20, "pl"], [30, "sa"], [40, "bl1"]].map(([id, league]) => ({ id: Number(id), name: `C${id}`, localId: null, league: String(league) })),
+    appearances: [1, 2, 3, 4].flatMap((p) => [1, 2, 3].map((m) => ({
+      matchId: p * 10 + m, playerId: p, teamId: [0, 10, 20, 10, 30][p], date: "2026-10-10", minutes: 90,
+      metrics: { goals: pace[p], shots: pace[p] * 2, assists: pace[p] },
+    }))),
+  }, 1);
+  expect(found.peers.season[0].row.player.id).toBe(2);
+  expect(found.peers.season[0].score).toBe(100);
+  expect(found.peers.season.map((s) => s.row.player.id)).not.toContain(1);
+  expect(found.teams.map((t) => t.league).sort()).toEqual(["pd", "pl", "sa"]);
 });

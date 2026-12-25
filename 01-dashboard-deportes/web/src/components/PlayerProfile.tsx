@@ -33,7 +33,6 @@ import { PageIndex } from "./PageIndex";
 import { useMemo, useState } from "react";
 import {
   aggregatePlayers,
-  ageAt,
   metricKeys,
   metricValue,
   percentile,
@@ -46,20 +45,19 @@ import {
   type PlayerData,
 } from "@/lib/player-analytics";
 import { playerMetrics } from "@/lib/statistics";
-import { pe, fmt, positionLabel } from "@/lib/players-es";
-import { nationalityLabel } from "@/lib/translate";
+import { pe, fmt } from "@/lib/players-es";
 import { control } from "./PlayerShared";
 import { PlayerStar } from "./PlayerFollow";
 import { Coverage } from "./TeamPlayerStats";
 import { Radar, SERIES } from "./immersive/PlayerPlots";
 import { Segmented } from "./immersive/kit";
-import { Alike } from "./fichas/Alike";
+import { AlikeSection } from "./fichas/Alike";
 import { Folded } from "./fichas/Folded";
 import { PlayerClimb } from "./fichas/PlayerClimb";
 import { PlayerSheet } from "./fichas/PlayerSheet";
 import { PlayerStrip } from "./fichas/SeasonStrip";
 import { FootballTeamLogo, footballCrestSrc } from "./TeamCrest";
-import { dayMonth, shirtName } from "@/lib/es-format";
+import { dayMonth } from "@/lib/es-format";
 
 export function Comparison({
   one,
@@ -67,15 +65,17 @@ export function Comparison({
   per90,
   cohort,
   minimum,
-  base,
+  sides,
 }: {
   one: Aggregate;
   two: Aggregate;
   per90: boolean | MetricMode;
   cohort: Aggregate[];
   minimum: number;
-  base?: string;
+  /** Where each one plays. */
+  sides: { base: string; league: string; club: { localId: number | null; name: string } }[];
 }) {
+  const leagues = [...new Set(sides.map((side) => side.league))];
   const [group, setGroup] = useState("all");
   const groups: Record<string, Metric[]> = Object.fromEntries([...new Set(playerMetrics.map(m=>m.category))].map(category=>[category,playerMetrics.filter(m=>m.category===category).map(m=>m.key as Metric)]));
   const shown = groups[group] ?? metricKeys;
@@ -87,14 +87,14 @@ export function Comparison({
           <div className="mk-panel mk-versus">
             <h2>Cómo juega cada uno</h2>
             <p className="mk-legend">
-              {profiles.map((r, i) => <span key={r.player.id}><i style={{ background: SERIES[i] }} />{r.player.name}</span>)}
+              {profiles.map((r, i) => <span key={i}><i style={{ background: SERIES[i] }} />{r.player.name}</span>)}
             </p>
             <Radar rows={profiles} cohort={cohort} />
             <p className="mk-note">De 0 a 100, a cuántos de cada cien jugadores de su posición supera cada uno por 90 minutos.</p>
           </div>
         </section>
       )}
-      <label className="mb-4 flex max-w-xs flex-col gap-2 text-sm">
+      <label className="mb-4 flex max-w-xs flex-col gap-2 text-sm text-muted">
         Métricas de la comparación
         <select
           className={control}
@@ -106,13 +106,22 @@ export function Comparison({
         </select>
       </label>
       <div className="tabla overflow-x-auto rounded-panel border border-border bg-card">
-        <table className="w-full text-left text-sm">
+        <table className="compare-table w-full text-left text-sm">
           <caption className="sr-only">{pe.tabs.comparar}</caption>
           <thead>
             <tr className="bg-surface-2">
               <th className="p-3">Estadística</th>
-              <th className="p-3">{base?<Link className="entity-link" href={`${base}/jugador/${one.player.id}`}>{one.player.name}</Link>:one.player.name}</th>
-              <th className="p-3">{base?<Link className="entity-link" href={`${base}/jugador/${two.player.id}`}>{two.player.name}</Link>:two.player.name}</th>
+              {[one, two].map(({ player }, i) => (
+                <th key={i} className="p-3">
+                  <span className="compare-head">
+                    <FootballTeamLogo id={sides[i].club.localId} name={sides[i].club.name} size={40} />
+                    <span>
+                      <Link className="entity-link" href={`${sides[i].base}/jugador/${player.id}`}>{player.name}</Link>
+                      <small>{sides[i].club.name}, {sides[i].league}</small>
+                    </span>
+                  </span>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -126,10 +135,10 @@ export function Comparison({
                 <th scope="row" className="p-3">
                   {pe.metrics[k]}
                 </th>
-                {[one, two].map((r) => {
+                {[one, two].map((r, i) => {
                   const pc = percentile(r, cohort, k, minimum);
                   return (
-                    <td key={r.player.id} className="num p-3">
+                    <td key={i} className="num p-3">
                       <strong>{fmt(metricValue(r, k, per90))}{isPlayerPercentage(k)?" %":""}</strong>
                       <span className="mt-1 block text-xs text-subtle">
                         {r.coveredMatches[k]}/{r.matches} {pe.observed}
@@ -143,7 +152,7 @@ export function Comparison({
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-subtle">{pe.percentile}</p>
+      <p className="mt-3 text-xs text-subtle">{leagues.length > 1 && `${pe.acrossLeagues(leagues.join(" y "))} `}{pe.percentile}</p>
     </>
   );
 }
@@ -156,13 +165,11 @@ export function PlayerProfile({
   data,
   id,
   base,
-  today,
   activity = [],
 }: {
   data: PlayerData;
   id: number;
   base: string;
-  today: string;
   activity?: FootballActivity[];
 }) {
   const [period, setPeriod] = useState<"season" | "five">("season"),
@@ -231,12 +238,7 @@ export function PlayerProfile({
       />
       <div className="mk ficha-cromo">
         <article className="ficha-card">
-          <span className="ficha-card-crest"><FootballTeamLogo id={team?.localId ?? null} name={team?.name ?? "Sin equipo"} size={210} /></span>
-          <p>
-            {positionLabel(row.player.position)}, {fmt(ageAt(row.player.birth, today), 0)} años
-            <span>{nationalityLabel(row.player.nationality) ?? pe.missing}</span>
-          </p>
-          <strong aria-hidden="true">{shirtName(row.player.name)}</strong>
+          <h2>Su temporada</h2>
           <dl>{cover.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         </article>
         <section className="mk-panel ficha-style">
@@ -295,11 +297,7 @@ export function PlayerProfile({
       <section id="ficha-similares" className="mb-8">
         <h2 className="display mb-3 text-2xl font-bold">{pe.similar}</h2>
         <p className="mb-3 text-sm text-muted">{pe.similarity}</p>
-        {similar.length ? (
-          <Alike id={id} name={row.player.name} team={team} similar={similar} teams={data.teams} base={base} />
-        ) : (
-          <p className="p-4 text-muted">{pe.noSimilar}</p>
-        )}
+        <AlikeSection id={id} name={row.player.name} team={team} similar={similar} teams={data.teams} base={base} period={period} />
       </section>
       <h2 id="ficha-partidos" className="display mb-3 text-2xl font-bold">
         {pe.recent}
