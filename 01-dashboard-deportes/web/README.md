@@ -16,7 +16,7 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
 
 ## Rutas
 
-- `/` redirige a la temporada más reciente de LaLiga (o de la primera liga con datos).
+- `/`: portada en 3D con el recorrido por la temporada y los enlaces a cada competición.
 - `/{liga}/{año}`, por ejemplo `/pl/2026`: clasificación. Ligas: `pd`, `sd` (Segunda División), `pl`, `sa`, `bl1`, `fl1`.
 - `/{liga}/{año}/resultados/{jornada}`: resultados por jornada (sin jornada, abre la última jugada).
 - `/{liga}/{año}/estadisticas`: explorador de estadísticas de jugadores y equipos, con métricas y medidas según cobertura. `/goleadores` conserva el acceso de compatibilidad a esta sección.
