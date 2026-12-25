@@ -34,7 +34,7 @@ La portada es un recorrido en 3D que avanza al bajar: enseña un tiro real, los 
 | **Partidos** | Rellenar la quiniela y comparar tus signos con el modelo, ver todos los partidos de una jornada a la vez y entrar en uno, y consultar quién ha ganado a quién. Cada encuentro tiene alineaciones, eventos, estadísticas y tiros cuando el proveedor los ofrece. |
 | **Estadísticas** | Pasar una lupa por el campo para saber cuántos tiros entran desde cada sitio, cruzar dos estadísticas, ver en qué minuto caen los goles y consultar los rankings de jugadores y equipos. |
 | **Equipos** | Ver su racha, cómo juega, el rendimiento en casa y fuera, la plantilla como un vestuario y la comparación con sus temporadas anteriores. También hay un comparador de dos equipos con sus enfrentamientos directos. |
-| **Jugadores** | Situar a un jugador frente a los de su posición, repetir sus tiros en 3D, encontrar jugadores parecidos, comparar a dos y hojear el álbum de cromos o el mapa de procedencias. |
+| **Jugadores** | Situar a un jugador frente a los de su posición, repetir sus tiros en 3D, encontrar jugadores parecidos en su liga o en todas, comparar a dos aunque jueguen en ligas distintas, y hojear el álbum de cromos por club, país o posición o el mapa de procedencias. |
 | **Laboratorio** | Consultar los pronósticos, simular lo que queda de liga, fijar resultados en «¿Y si pasa esto?» y revisar cuánto acierta cada modelo. |
 | **Mi espacio** | Guardar equipos y jugadores favoritos y montar un once por posiciones. |
 
@@ -73,7 +73,7 @@ El archivo recopilado, verificado el 4 de diciembre de 2026, contiene **288 comb
 
 ## Una interfaz con identidad deportiva
 
-El fútbol se lee sobre césped y la NBA sobre madera y cuero. Cada liga lleva su logotipo y su color en la navegación, y la ficha de un club o de un jugador toma los colores del equipo en el fondo, los botones y los gráficos. Todas las páginas largas tienen un índice propio, «En esta página», y hay modo de día y de noche.
+El fútbol se lee sobre césped y la NBA sobre madera y cuero. Cada liga lleva su logotipo y su color en la navegación, y la ficha de un club o de un jugador toma los colores del equipo en el fondo, los botones y los gráficos. Todas las páginas largas tienen un índice propio, «En esta página», y la web se abre en modo oscuro, con uno claro a un botón.
 
 | Ficha de club | Plantilla |
 |---|---|

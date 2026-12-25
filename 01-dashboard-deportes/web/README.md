@@ -24,7 +24,8 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
 - `/{liga}/{año}/equipo/{id}`: ficha del equipo (datos del club, resumen, evolución de puntos por
   temporada, estadísticas por partido, plantilla de esa temporada y partidos).
 - `/{liga}/{año}/comparar?a={id}&b={id}`: comparador de dos equipos y enfrentamientos directos.
-- `/{liga}/{año}/jugadores`: explorador y comparación individual. `?tab=comparar` abre el comparador y conserva sus filtros en la URL.
+- `/{liga}/{año}/jugadores`: explorador y comparación individual. El listado y el álbum se filtran por equipo, país, posición, edad y minutos. `?tab=comparar` abre el comparador y conserva sus filtros en la URL; `la` y `lb` indican la liga de cada jugador cuando no es la de la página.
+- `/api/jugadores/{liga}/{año}`: jugadores de una liga con sus estadísticas. El comparador la pide al elegir a alguien de otra liga.
 - `/{liga}/{año}/jugador/{id}`: ficha de jugador del proveedor Bzzoiro, con mapa de tiros y gráfico de pases intentados/completados y precisión. Filtros de últimos 5/10 partidos, temporada y encuentro.
 - `/{liga}/{año}/partidos`: calendario, próximos encuentros primero y resultados recientes.
 - `/{liga}/{año}/partido/{id}`: detalle de partido con comparación de equipos (partido completo o cada mitad), eventos, alineaciones y mapa de tiros por equipo/jugador. Acceso desde resultados, calendario y fichas de equipos.
@@ -49,7 +50,7 @@ El panel de modelos publica evaluación temporal, calibración y supuestos. Las 
 
 ## Identidades visuales y logos
 
-Fútbol combina verde profundo y superficies claras; NBA utiliza azul noche, cobre y fondos cálidos. Los tokens semánticos cambian con el deporte renderizado, sin esperar a JavaScript. Las cabeceras muestran trazados decorativos de campo o cancha y las dos paletas tienen comprobaciones de contraste.
+La web se abre en modo oscuro; el botón de la barra superior pasa al claro y la elección se guarda en el navegador. Fútbol combina verde profundo y superficies claras; NBA utiliza azul noche, cobre y fondos cálidos. Los tokens semánticos cambian con el deporte renderizado, sin esperar a JavaScript. Las cabeceras muestran trazados decorativos de campo o cancha y las dos paletas tienen comprobaciones de contraste.
 
 `TeamCrest` sirve los escudos de fútbol almacenados en `public/logos/`; `NbaTeamLogo` utiliza los 30 logos NBA locales. `team-logos.json` conserva procedencia y SHA-256. Los recursos mantienen proporciones, colores y espacio reservado; un fallo de carga presenta la abreviatura. Consulta los [criterios visuales](../../docs/diseno/sistema-visual.md).
 
