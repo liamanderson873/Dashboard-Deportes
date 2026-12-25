@@ -7,9 +7,11 @@ import {
   distanceMetres,
   GOAL_HALF_WIDTH,
   shotPath,
+  shotStart,
   type Point3,
   type Trajectory,
 } from "@/lib/shot-geometry";
+import type { FootballShot } from "@/lib/football-events";
 import { pe } from "@/lib/players-es";
 import { shotOutcome, type MappedShot } from "./FootballShotMap";
 import { shotXg, xgPercent, xgSourceLabel, type FootballXgSource } from "@/lib/football-xg";
@@ -221,37 +223,41 @@ function Figure({ cam, at, keeper }: { cam: Camera; at: Point3; keeper: boolean 
   );
 }
 
-export function ShotReplay({
-  shot,
-  rival,
-  venue,
-  onClose,
-  focusTitle = true,
-  xgSource = "provider",
-}: {
-  shot: MappedShot;
-  rival: string | null;
-  venue: "Casa" | "Fuera" | null;
-  onClose: () => void;
-  // Falso cuando se elige desde el selector: el foco se queda en él para seguir navegando.
-  focusTitle?: boolean;
-  xgSource?: FootballXgSource;
-}) {
-  const { start, end, trajectory, cam, scene } = useMemo(() => {
+/** A shot off the post is described by its result, not by its geometry. */
+const trajectoryOf = (shot: FootballShot) => {
+  const { trajectory } = shotPath(shot);
+  return shot.outcome === "post" ? "Al palo" : trajectory ? TRAJECTORIES[trajectory] : pe.missing;
+};
+
+/** What is known about one shot, ready to be listed. */
+export function shotDetails(shot: FootballShot, xgSource: FootballXgSource, rival: string | null, venue: "Casa" | "Fuera" | null) {
+  const trajectoryText = trajectoryOf(shot);
+  const sit = shot.situation ? (SITUATIONS[shot.situation] ?? OTHER_SITUATION) : pe.missing;
+  const body = shot.body ? (pe.bodyParts[shot.body] ?? shot.body) : pe.missing;
+  const rows: [string, string][] = [
+    ["Resultado", shotOutcome(shot)],
+    ["Minuto", `${shot.minute}′`],
+    ...(rival
+      ? [["Rival", venue ? `${rival}, ${venue === "Casa" ? "en casa" : "fuera"}` : rival] as [string, string]]
+      : []),
+    ["Situación", sit],
+    ["Parte del cuerpo", body],
+    ["Distancia", `${metres.format(distanceMetres(shotStart(shot)))} m`],
+    [xgSourceLabel(xgSource), xgPercent(shotXg(shot, xgSource))],
+    ["Trayectoria", trajectoryText],
+  ];
+  return { rows, trajectoryText };
+}
+
+/** The shot seen from behind the shooter. It flies once; a new `key` plays it again. */
+export function ShotView({ shot }: { shot: FootballShot }) {
+  const { start, end, cam, scene } = useMemo(() => {
     const path = shotPath(shot);
     const cam = shooterCamera(path.start, W, H);
     return { ...path, end: path.end ?? path.start, cam, scene: buildScene(cam, path.start, path.end ?? path.start) };
   }, [shot]);
-  // Con movimiento reducido el tiro se dibuja ya terminado y no hay nada que repetir.
   const [animated] = useState(canAnimate);
   const [t, setT] = useState(() => (animated ? 0 : 1));
-  const [run, setRun] = useState(0);
-  const title = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (focusTitle) title.current?.focus();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- solo al abrir
-
   useEffect(() => {
     if (!animated) return;
     let id = 0;
@@ -264,7 +270,7 @@ export function ShotReplay({
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [run, animated]);
+  }, [animated]);
 
   const samples = 48;
   const trail: Point3[] = [];
@@ -274,29 +280,93 @@ export function ShotReplay({
   const ballXY = cam.project(ball);
   const shadowXY = cam.project({ ...ball, z: 0 });
   const r = Math.min(14, Math.max(3.5, screenSize(cam, ball, 0.22) / 2));
-  // Misma codificación que el mapa: gol blanco, a puerta amarillo, fuera o
+  // Misma codificación que el mapa: gol dorado, a puerta blanco, fuera o
   // bloqueado blanco discontinuo y algo transparente.
   const goal = shot.ownGoal || shot.outcome === "goal";
   const onTarget = !goal && (shot.outcome === "save" || shot.outcome === "post");
   const off = !goal && !onTarget;
-  const colour = onTarget ? "#ffd35a" : "#ffffff";
-  // Un tiro al palo se describe por su resultado, no por la clasificación geométrica.
-  const trajectoryText =
-    shot.outcome === "post" ? "Al palo" : trajectory ? TRAJECTORIES[trajectory] : pe.missing;
-  const sit = shot.situation ? (SITUATIONS[shot.situation] ?? OTHER_SITUATION) : pe.missing;
-  const body = shot.body ? (pe.bodyParts[shot.body] ?? shot.body) : pe.missing;
-  const rows: [string, string][] = [
-    ["Resultado", shotOutcome(shot)],
-    ["Minuto", `${shot.minute}′`],
-    ...(rival
-      ? [["Rival", venue ? `${rival}, ${venue === "Casa" ? "en casa" : "fuera"}` : rival] as [string, string]]
-      : []),
-    ["Situación", sit],
-    ["Parte del cuerpo", body],
-    ["Distancia", `${metres.format(distanceMetres(start))} m`],
-    [xgSourceLabel(xgSource), xgPercent(shotXg(shot, xgSource))],
-    ["Trayectoria", trajectoryText],
-  ];
+  const colour = goal ? "#ffd35a" : "#ffffff";
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`Vista del tiro desde la posición del jugador: ${trajectoryOf(shot).toLowerCase()}`}
+      className="block h-auto w-full rounded-control"
+    >
+      <rect width={W} height={H} fill="#17191c" />
+      <g transform={scene.view || undefined}>
+      <rect y={scene.horizon} width={W} height={H - scene.horizon} fill="#2f7439" />
+      {scene.stripes.map((d) => (
+        <path key={d} d={d} fill="#347c40" />
+      ))}
+      {scene.standBack && <path d={scene.standBack} fill="#17191c" />}
+      {scene.stands.map((d) => (
+        <path key={d} d={d} fill="#202328" />
+      ))}
+      <path d={scene.lines} stroke={CHALK} strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" strokeLinejoin="round" />
+      {scene.spot && <path d={scene.spot} fill={CHALK} />}
+      {scene.netBack && <path d={scene.netBack} fill="#ffffff" fillOpacity=".06" />}
+      <path d={scene.net} stroke="#ffffff" strokeOpacity=".35" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
+      <path
+        d={scene.frame}
+        stroke="#ffffff"
+        strokeWidth={scene.frameWidth}
+        fill="none"
+        strokeLinejoin="round"
+      />
+      {shot.block && <Figure cam={cam} at={blockPoint(shot.block)} keeper={shot.outcome === "save"} />}
+      {shadowXY && (
+        <ellipse cx={shadowXY[0]} cy={shadowXY[1]} rx={r} ry={r * 0.35} fill="#000000" fillOpacity=".3" />
+      )}
+      <path
+        d={polyline(cam, trail)}
+        data-trail={off ? "off" : "on"}
+        stroke={colour}
+        strokeOpacity={off ? 0.75 : undefined}
+        strokeDasharray={off ? "8 6" : undefined}
+        strokeWidth="3"
+        vectorEffect="non-scaling-stroke"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {ballXY && (
+        <circle data-ball="" cx={ballXY[0]} cy={ballXY[1]} r={r} fill="#ffffff" stroke="#111214" strokeWidth="1" />
+      )}
+      </g>
+    </svg>
+  );
+}
+
+export function ShotReplay({
+  shot,
+  rival,
+  venue,
+  onClose,
+  focusTitle = true,
+  xgSource = "provider",
+  onRecreate,
+}: {
+  shot: MappedShot;
+  /** Opens the shot played by figures. */
+  onRecreate?: () => void;
+  rival: string | null;
+  venue: "Casa" | "Fuera" | null;
+  onClose: () => void;
+  // Falso cuando se elige desde el selector: el foco se queda en él para seguir navegando.
+  focusTitle?: boolean;
+  xgSource?: FootballXgSource;
+}) {
+  // Con movimiento reducido el tiro se dibuja ya terminado y no hay nada que repetir.
+  const [animated] = useState(canAnimate);
+  const [run, setRun] = useState(0);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (focusTitle) title.current?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- solo al abrir
+
+  const { rows } = shotDetails(shot, xgSource, rival, venue);
   const titleId = `replay-${shot.matchId}-${shot.key}`;
   return (
     <section
@@ -325,54 +395,7 @@ export function ShotReplay({
           Cerrar
         </button>
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`Vista del tiro desde la posición del jugador: ${trajectoryText.toLowerCase()}`}
-        className="block h-auto w-full rounded-control"
-      >
-        <rect width={W} height={H} fill="#17191c" />
-        <g transform={scene.view || undefined}>
-        <rect y={scene.horizon} width={W} height={H - scene.horizon} fill="#2f7439" />
-        {scene.stripes.map((d) => (
-          <path key={d} d={d} fill="#347c40" />
-        ))}
-        {scene.standBack && <path d={scene.standBack} fill="#17191c" />}
-        {scene.stands.map((d) => (
-          <path key={d} d={d} fill="#202328" />
-        ))}
-        <path d={scene.lines} stroke={CHALK} strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" strokeLinejoin="round" />
-        {scene.spot && <path d={scene.spot} fill={CHALK} />}
-        {scene.netBack && <path d={scene.netBack} fill="#ffffff" fillOpacity=".06" />}
-        <path d={scene.net} stroke="#ffffff" strokeOpacity=".35" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-        <path
-          d={scene.frame}
-          stroke="#ffffff"
-          strokeWidth={scene.frameWidth}
-          fill="none"
-          strokeLinejoin="round"
-        />
-        {shot.block && <Figure cam={cam} at={blockPoint(shot.block)} keeper={shot.outcome === "save"} />}
-        {shadowXY && (
-          <ellipse cx={shadowXY[0]} cy={shadowXY[1]} rx={r} ry={r * 0.35} fill="#000000" fillOpacity=".3" />
-        )}
-        <path
-          d={polyline(cam, trail)}
-          data-trail={off ? "off" : "on"}
-          stroke={colour}
-          strokeOpacity={off ? 0.75 : undefined}
-          strokeDasharray={off ? "8 6" : undefined}
-          strokeWidth="3"
-          vectorEffect="non-scaling-stroke"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {ballXY && (
-          <circle data-ball="" cx={ballXY[0]} cy={ballXY[1]} r={r} fill="#ffffff" stroke="#111214" strokeWidth="1" />
-        )}
-        </g>
-      </svg>
+      <ShotView key={run} shot={shot} />
       <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
@@ -388,6 +411,11 @@ export function ShotReplay({
           onClick={() => setRun((n) => n + 1)}
         >
           Repetir tiro
+        </button>
+      )}
+      {onRecreate && (
+        <button type="button" className="ml-2 mt-3 min-h-11 rounded-control border border-border-strong px-4 text-sm font-semibold" onClick={onRecreate}>
+          Recrear el remate
         </button>
       )}
     </section>

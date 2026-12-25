@@ -101,7 +101,7 @@ export function ScatterChart({
               x={sx(v)}
               y={height - bottom + 23}
               textAnchor="middle"
-              fontSize="12"
+              fontSize="14"
               fill="var(--muted)"
               className="num"
             >
@@ -120,7 +120,7 @@ export function ScatterChart({
               x={left - 10}
               y={sy(v) + 4}
               textAnchor="end"
-              fontSize="12"
+              fontSize="14"
               fill="var(--muted)"
               className="num"
             >
@@ -147,14 +147,14 @@ export function ScatterChart({
             strokeDasharray="6 5"
           />
         )}
-        <text x={left} y="15" fontSize="12" fontWeight="600" fill="var(--fg)">
+        <text x={left} y="15" fontSize="14" fontWeight="600" fill="var(--fg)">
           {scatterMetrics[y].short} ({scatterMetrics[y].unit})
         </text>
         <text
           x={left + pw / 2}
           y={height - 10}
           textAnchor="middle"
-          fontSize="12"
+          fontSize="14"
           fontWeight="600"
           fill="var(--fg)"
         >
@@ -197,7 +197,7 @@ export function ScatterChart({
           pointerEvents="none"
         />
         <rect x={Math.min(width-right-180,Math.max(left,sx(activePoint.x)-90))} y={Math.max(top,sy(activePoint.y)-43)} width="180" height="28" rx="4" fill="var(--fg)" />
-        <text x={Math.min(width-right-90,Math.max(left+90,sx(activePoint.x)))} y={Math.max(top,sy(activePoint.y)-43)+19} textAnchor="middle" fontSize="12" fontWeight="650" fill="var(--bg)">{activePoint.player.name.length > 25 ? activePoint.player.name.slice(0,24)+"…" : activePoint.player.name}</text>
+        <text x={Math.min(width-right-90,Math.max(left+90,sx(activePoint.x)))} y={Math.max(top,sy(activePoint.y)-43)+19} textAnchor="middle" fontSize="14" fontWeight="650" fill="var(--bg)">{activePoint.player.name.length > 25 ? activePoint.player.name.slice(0,24)+"…" : activePoint.player.name}</text>
         </g>
       )}
     </svg>

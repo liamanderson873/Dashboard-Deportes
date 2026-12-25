@@ -1,4 +1,5 @@
-import type { Metric } from './player-analytics';
+import { ageAt, type Metric } from './player-analytics';
+import { nationalityLabel } from './translate';
 export const pe = {
   title:'Jugadores y scouting', subtitle:'Explora el rendimiento, compara perfiles y construye tu once.',
   tabs:{explorar:'Explorar',comparar:'Comparar jugadores',partidos:'Centro de partidos',favoritos:'Seguimiento',once:'Mi once'},
@@ -12,12 +13,14 @@ export const pe = {
   formula:'Por partido = total / actuaciones jugadas con dato. Por 90 = total × 90 / minutos de esas actuaciones. Los porcentajes se ponderan por intentos y no cambian al alternar la medida. Se excluye el banquillo sin minutos; la cobertura refleja presencia del campo, no verificación de cada cero.',
   smallSample:'Has permitido muestras pequeñas: una actuación breve puede encabezar el ranking por 90. Los percentiles mantienen un mínimo de 180 minutos (90 en últimos cinco).',
   similarity:'Similitud por distancia entre métricas por 90 estandarizadas. Misma posición, mínimo de minutos y al menos tres métricas comunes con un 75 % de cobertura. Es afinidad estadística, no calidad.',
-  percentile:'Percentiles de métricas por 90 y porcentajes ponderados entre jugadores de la misma posición y liga, dentro del equipo y periodo seleccionados si hay filtro. Se exigen al menos 180 minutos de temporada (90 en últimos cinco) y un 75 % de cobertura por métrica. P100 indica el valor más alto, no mayor calidad.',
-  search:'Buscar jugador',team:'Equipo',position:'Posición',all:'Todos',minMinutes:'Mínimo de minutos',maxAge:'Edad máxima',order:'Ordenar por',minutes:'Minutos',appearances:'Partidos',player:'Jugador',age:'Edad',period:'Periodo',season:'Temporada',five:'Últimos 5 partidos',mode:'Mostrar',totals:'Totales',per90:'Por 90',perGame:'Por partido',reset:'Restablecer filtros',
+  similarAll:'Se compara con quienes juegan en su puesto en las seis ligas. No se corrige la diferencia de nivel entre ellas.',
+  acrossLeagues:(leagues:string)=>`Los dos se miden con quienes juegan en su puesto en ${leagues}. No se corrige la diferencia de nivel entre ligas.`,
+  percentile:'Percentiles de métricas por 90 y porcentajes ponderados entre jugadores de la misma posición en el periodo elegido. Se exigen al menos 180 minutos de temporada (90 en últimos cinco) y un 75 % de cobertura por métrica. P100 indica el valor más alto, no mayor calidad.',
+  search:'Buscar jugador',team:'Equipo',position:'Posición',all:'Todos',minMinutes:'Mínimo de minutos',maxAge:'Edad máxima',order:'Ordenar por',minutes:'Minutos',appearances:'Partidos',player:'Jugador',age:'Edad',period:'Periodo',season:'Temporada',five:'Últimos 5 partidos',mode:'Mostrar',totals:'Totales',per90:'Por 90',perGame:'Por partido',reset:'Quitar filtros',
   star:'Seguir',unstar:'Dejar de seguir',favorites:'Jugadores seguidos',favoriteTeams:'Equipos seguidos',noFavorites:'Aún no sigues jugadores. Usa «Seguir» en el explorador o en una ficha.',noTeams:'Aún no sigues equipos. Añádelos desde el selector de seguimiento.',
   compareA:'Primer jugador',compareB:'Segundo jugador',choose:'Selecciona un jugador',samePlayer:'Elige dos jugadores distintos.',compareHint:'Selecciona dos jugadores para comparar su rendimiento.',
-  searchByName:'Escribe el nombre del jugador…',clearPlayer:'Quitar jugador',noPlayerMatches:'No se encontraron jugadores. Prueba otro nombre.',
-  searchCount:(total:number,shown:number)=>`${total} coincidencias${total>shown?`, ${shown} sugerencias; escribe para afinar`:''}`,
+  searchByName:'Nombre del jugador o de su equipo…',clearPlayer:'Quitar jugador',noPlayerMatches:'No se encontraron jugadores. Prueba otro nombre o equipo.',
+  searchCount:(total:number,shown:number)=>`${total} ${total===1?'coincidencia':'coincidencias'}${total>shown?`, ${shown} sugerencias; escribe para afinar`:''}`,
   upcomingMatches:'Próximos',recentResults:'Resultados',wholeSeason:'Toda la temporada',matchView:'Vista de partidos',nextMatch:'Siguiente partido',liveMatch:'En juego',postponedMatch:'Aplazado',cancelledMatch:'Cancelado',moreMatches:'Ver más partidos',
   nearestFirst:'Primero el siguiente encuentro por disputarse.',newestFirst:'Resultados desde el más reciente.',oldestFirst:'Calendario del primer partido al último.',noUpcoming:'No hay próximos partidos en los datos disponibles. Puedes consultar los resultados o toda la temporada.',
   recent:'Registro de partidos',evolution:'Evolución de goles y asistencias',similar:'Jugadores similares',noSimilar:'No hay una muestra suficiente para calcular similitudes fiables con estos filtros.',
@@ -26,5 +29,11 @@ export const pe = {
   formation:'Formación 4-3-3',pickSlot:'Elige un jugador para cada plaza. Solo se admiten jugadores de la posición correspondiente y no se pueden repetir.',emptySlot:'Plaza libre',clearEleven:'Vaciar mi once',remove:'Quitar',savedLocal:'Se guarda solo en este navegador. No requiere cuenta.',storageError:'El navegador no permite guardar cambios. Puedes utilizar esta sesión, pero no se conservarán al cerrar.',
   updated:'Última importación',sample:'muestra',observed:'partidos con dato',noMatches:'No hay partidos importados para esta temporada.',notPlayed:'Pendiente',
 };
+const ROLES: Record<string, string> = { G: 'Portero', D: 'Defensa', M: 'Centrocampista', F: 'Delantero' };
+/** Role, age and country in one line, without what is not known. */
+export function playerLine(player: { position: string | null; birth: string | null; nationality: string | null }, today: string): string {
+  const age = ageAt(player.birth, today);
+  return [ROLES[player.position ?? ''], age === null ? null : `${age} años`, nationalityLabel(player.nationality)].filter(Boolean).join(', ');
+}
 export function positionLabel(position: string | null): string { return pe.positions[position as keyof typeof pe.positions] ?? 'Sin posición'; }
 export function fmt(value:number|null|undefined,digits=2):string{return value==null?pe.missing:new Intl.NumberFormat('es-ES',{maximumFractionDigits:digits}).format(value);}

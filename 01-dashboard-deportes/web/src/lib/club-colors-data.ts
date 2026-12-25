@@ -131,6 +131,23 @@ const football: Record<number, ClubEntry> = {
   548: ["#e32219", "Monaco", "AS Monaco"],
   576: ["#0b6bbf", "Strasbourg", "RC Strasbourg"],
   1045: ["#1d4fa3", "Paris FC"],
+  // Segunda: ids of the shot provider, which is the only source for these clubs
+  1000001261: ["#c8152d", "Granada", "Granada CF"],
+  1000001264: ["#d3102a", "Almería", "UD Almería"],
+  1000001265: ["#00854a", "Córdoba", "Córdoba CF"],
+  1000001267: ["#e2001a", "Sporting Gijón", "Real Sporting", "Sporting de Gijón"],
+  1000001270: ["#f7d417", "Cádiz", "Cádiz CF"],
+  1000001388: ["#1c4fa1", "CD Tenerife", "Tenerife"],
+  1000001395: ["#b5121b", "Albacete Balompié", "Albacete"],
+  1000001397: ["#1d6fb8", "Eibar", "SD Eibar"],
+  1000001398: ["#f0b51c", "CD Castellón", "Castellón"],
+  1000001401: ["#8d979f", "Burgos Club de Fútbol", "Burgos", "Burgos CF"],
+  1000001403: ["#c3203b", "CD Eldense", "Eldense"],
+  1000001458: ["#e03127", "AD Ceuta", "Ceuta"],
+  1000001460: ["#1b2fb0", "FC Andorra", "Andorra"],
+  1000001467: ["#2a63b5", "CE Sabadell", "Sabadell"],
+  1000001829: ["#0067b1", "Real Sociedad B"],
+  1000003883: ["#8ac3ee", "Celta Fortuna"],
 };
 
 const nba: Record<number, ClubEntry> = {

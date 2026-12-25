@@ -6,7 +6,7 @@ Catálogo revisado para los 96 clubes de fútbol de la temporada 2026-27. Actual
 
 Se priorizan originales nítidos de partido o celebración de al menos 1920 píxeles de ancho. Las excepciones de resolución nativa están documentadas y se revisan al tamaño real de la cabecera; no se amplían artificialmente. Se excluyen collages, presentaciones, entrenamientos e imágenes de otro club o temporada.
 
-Las fotografías históricas conservan la fecha del momento retratado; cuando no se acredita un día concreto se indica el periodo o la condición de archivo. El selector de temporada no convierte una fotografía histórica en actual. Los encuadres de escritorio y móvil se guardan por imagen.
+Las fotografías históricas conservan la fecha del momento retratado; cuando no se acredita un día concreto se indica el periodo o la condición de archivo. El selector de temporada no convierte una fotografía histórica en actual. Los encuadres de escritorio y móvil se guardan por imagen. El campo `players` indica qué jugadores de la plantilla aparecen en la foto: su ficha la usa como cabecera, y las demás muestran la camiseta del club con su nombre y su dorsal.
 
 ## Fuentes y licencias
 

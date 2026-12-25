@@ -1,4 +1,5 @@
 import type { Sql } from "postgres";
+import { groundOf } from "@/lib/grounds";
 import { pointsForWin, type CompetitionCode } from "@/lib/competitions";
 import type { MatchRow } from "@/lib/matches";
 import { toMatchRow, type MatchSqlRow } from "@/lib/queries/matches";
@@ -50,14 +51,16 @@ export async function getTeamProfile(
     FROM teams
     WHERE id = ${teamId}`;
   if (!r) return null;
+  // The provider keeps old grounds and years; the reviewed list goes first.
+  const known = groundOf(r.id);
   return {
     id: r.id,
     name: r.name,
     shortName: r.short_name,
     tla: r.tla,
     crest: r.crest,
-    founded: r.founded,
-    venue: r.venue,
+    founded: known?.founded ?? r.founded,
+    venue: known?.name ?? r.venue,
     clubColors: r.club_colors,
     website: r.website,
     coach: r.coach,
@@ -281,4 +284,18 @@ export async function getBsdAdvancedStats(sql:Sql,competition:CompetitionCode,se
   return {matchesWithStats:rows.length,matchesWithXg:rows.filter(r=>r.origin==="provider"&&r.metrics.xg!=null).length,
     xgFor:mean("xg","origin"),xgAgainst:mean("xga","againstOrigin"),shots:mean("shots"),shotsOnTarget:mean("target"),
     corners:mean("corners"),fouls:mean("fouls"),yellow:mean("yellow"),red:mean("red")};
+}
+
+export type TeamLineup = { formation: string; players: { id: number; name: string; position: string | null }[] };
+
+/** Confirmed starting elevens of a provider team in league matches, as the provider orders them: goalkeeper first, then each line from right to left. */
+export async function getTeamLineups(sql: Sql, competition: CompetitionCode, season: number, providerTeamId: number): Promise<TeamLineup[]> {
+  const rows = await sql<{ side: Partial<TeamLineup> | null }[]>`
+    SELECT lineups->'lineups'->(CASE WHEN home_team_id = ${providerTeamId} THEN 'home' ELSE 'away' END) AS side
+    FROM bsd_matches
+    WHERE competition = ${competition} AND season = ${season} AND status = 'finished'
+      AND ${providerTeamId} IN (home_team_id, away_team_id) AND lineups->>'lineup_status' = 'confirmed'
+    ORDER BY utc_date`;
+  return rows.flatMap(({ side }) => (side?.formation && Array.isArray(side.players)
+    ? [{ formation: side.formation, players: side.players.map((p) => ({ id: Number(p.id), name: String(p.name), position: p.position ?? null })) }] : []));
 }

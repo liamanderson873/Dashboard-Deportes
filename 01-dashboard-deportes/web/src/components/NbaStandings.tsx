@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { type NbaData, nbaFormat, nbaValue } from "@/lib/nba";
+import { vars } from "@/lib/css-vars";
 import { clubColor, clubVars } from "@/lib/club-colors";
 import { NbaTeamLogo } from "./TeamCrest";
 import { Badge, button } from "./NbaShared";
@@ -105,7 +106,7 @@ export function NbaStandings({ data }: { data: NbaData }) {
           </span>
         </span>
       </div>
-      <div className="data-table-shell standings-table rounded-panel">
+      <div className="data-table-shell standings-table rounded-panel" style={vars({ "--rows": rows.length })}>
         <div role="table" aria-label={`Clasificación NBA, conferencia ${conference}`}>
           <div role="rowgroup">
             <div role="row" className="nba-standings-grid standings-head">
@@ -113,7 +114,7 @@ export function NbaStandings({ data }: { data: NbaData }) {
                 <div
                   key={text}
                   role="columnheader"
-                  className={`text-[0.75rem] font-semibold text-muted ${align} ${show}`}
+                  className={`text-xs font-semibold text-muted ${align} ${show}`}
                 >
                   {title ? (
                     <abbr title={title} className="no-underline">

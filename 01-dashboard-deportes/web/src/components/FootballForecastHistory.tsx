@@ -1,7 +1,7 @@
 "use client";
 
 import { MATCH_TIME_ZONE } from "@/lib/matches";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { historyScore, type FootballHistoryRow } from "@/lib/model-evidence";
 const fmt = (n: number, digits = 2) =>

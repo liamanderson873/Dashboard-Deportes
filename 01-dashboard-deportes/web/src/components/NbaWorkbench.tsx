@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { useRef, useState } from "react";
 import { type NbaData } from "@/lib/nba";
@@ -99,7 +99,7 @@ export function NbaLineup({ data }: { data: NbaData }) {
           <h2 className="display text-2xl font-bold">
             Dos exteriores, dos aleros y un pívot
           </h2>
-          <span className="mono ml-3 shrink-0 rounded-full bg-accent-soft px-3 py-1 text-sm text-accent">
+          <span className="mono ml-3 shrink-0 rounded-full bg-card px-3 py-1 text-sm text-accent">
             {state.five.filter(Boolean).length}/5
           </span>
         </div>
@@ -124,7 +124,7 @@ export function NbaLineup({ data }: { data: NbaData }) {
                 key={index}
                 aria-label={`${names[index]}: ${p?.name ?? "Plaza libre"}`}
                 aria-pressed={slot === index}
-                className={`absolute flex min-h-24 w-[27%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-control p-2 text-xs font-semibold ${slot === index ? "bg-card ring-2 ring-accent" : "bg-card/85 hover:bg-card"}`}
+                className={`absolute flex min-h-24 w-[27%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-control bg-card p-2 text-xs font-semibold ${slot === index ? "ring-2 ring-accent" : ""}`}
                 style={{
                   left: `${coords[index][0]}%`,
                   top: `${coords[index][1]}%`,

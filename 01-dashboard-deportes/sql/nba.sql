@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS nba_shots (
   probability double precision CHECK(probability BETWEEN 0 AND 1), PRIMARY KEY(season,id)
 );
 CREATE INDEX IF NOT EXISTS nba_shots_player_idx ON nba_shots(season,player_id);
+CREATE INDEX IF NOT EXISTS nba_shots_team_idx ON nba_shots(season,team_id);
+CREATE INDEX IF NOT EXISTS nba_shots_game_idx ON nba_shots(season,game_id);
 CREATE TABLE IF NOT EXISTS nba_sources (
   season integer NOT NULL, dataset text NOT NULL, metadata jsonb NOT NULL, PRIMARY KEY(season,dataset)
 );

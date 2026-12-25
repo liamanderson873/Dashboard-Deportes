@@ -1,32 +1,6 @@
 # Marcador por dentro
 
-Guía revisada el 9 de diciembre de 2026 a partir del código local. Empieza por las secciones 1 a 3; usa el resto como consulta. No necesitas memorizar los nombres de los archivos.
-
-## Cómo presentar Marcador en una entrevista
-
-Empieza por lo que resuelve el proyecto. Después explica cómo está construido, según el detalle que te pidan. Estos párrafos son una propuesta de presentación: adáptalos a tu forma de hablar y a lo que puedas explicar con seguridad.
-
-### Presentación del proyecto
-
-«Marcador es una aplicación web para analizar fútbol y NBA. Permite consultar estadísticas de equipos y jugadores, comparar su rendimiento y explorar predicciones y simulaciones.
-
-La aplicación está construida con Next.js y React, usando TypeScript. Next.js organiza las páginas y la lógica de servidor: consulta PostgreSQL y entrega los datos a la interfaz. Node.js ejecuta esa parte del servidor, mientras que las interacciones visuales se ejecutan en el navegador.
-
-Por separado, utilizamos Python para recopilar y preparar los datos y entrenar modelos con scikit-learn. Tenemos modelos para estimar resultados, cantidades como goles o remates y probabilidades de acierto de tiros. Después utilizamos esas probabilidades para simular competiciones.
-
-La demo está publicada en Vercel y utiliza PostgreSQL alojado en Neon. También incluye pruebas automáticas y evaluaciones de los modelos con datos separados del entrenamiento».
-
-### Si te preguntan qué destacarías
-
-«Destacaría haber conectado el proceso completo: obtener datos, prepararlos, entrenar modelos, evaluar sus resultados y presentarlos en una aplicación interactiva. También aprendí que publicar código y actualizar los datos son procesos diferentes».
-
-### Si te preguntan por el uso de IA
-
-«He utilizado asistentes de IA para desarrollar y revisar partes del proyecto. Mi participación ha incluido definir funcionalidades, tomar decisiones y revisar los resultados. Estoy profundizando en la arquitectura y los modelos para comprender y justificar cada parte».
-
-### Cómo practicarlo
-
-Lee en voz alta el primer párrafo de la presentación. Después añade la arquitectura o los modelos según lo que te pregunten. Si todavía no dominas un detalle, explica lo que sabes y señala qué estás aprendiendo.
+Guía revisada el 23 de diciembre de 2026 a partir del código local. Empieza por las secciones 1 a 3; usa el resto como consulta. No necesitas memorizar los nombres de los archivos.
 
 ## 1. Qué es cada herramienta
 
@@ -44,7 +18,8 @@ Lee en voz alta el primer párrafo de la presentación. Después añade la arqui
 | CSS / Tailwind CSS | Herramientas de estilos | Colores, fondos, distribución y adaptación a móvil. |
 | Docker | Herramienta que ejecuta servicios en contenedores | Tener PostgreSQL local sin instalar su servidor directamente en Windows. |
 | Git / GitHub | Control de versiones / alojamiento del repositorio | Guardar cambios del código y colaborar. |
-| Vercel / Neon | Alojamiento de la aplicación / PostgreSQL en internet | Publicar Next.js y servir los datos de la demo. |
+| Vercel | Alojamiento de aplicaciones web | Publicar Next.js junto con los datos de la demo. |
+| PGlite | PostgreSQL empaquetado como biblioteca | Leer en la demo una copia de la temporada sin contratar un servidor de base de datos. |
 
 **Stack** significa el conjunto de tecnologías usadas. No es otra herramienta. Aquí hay un stack de datos (Python, pandas, scikit-learn y PostgreSQL) y otro de aplicación web (Next.js, React, TypeScript y CSS).
 
@@ -54,12 +29,12 @@ Un resultado nuevo no aparece por arte de magia al actualizar el navegador: prim
 
 1. **La fuente publica datos.** football-data.org aporta información básica; los CSV de football-data.co.uk aportan histórico; Bzzoiro añade estadísticas detalladas según cobertura. NBA usa archivos públicos de SportsDataverse.
 2. **Python descarga y prepara.** Convierte fechas, relaciona identificadores y trata valores ausentes. Guarda los resultados en PostgreSQL. Repetir una carga actualiza registros sin tener que duplicarlos.
-3. **La actualización puede publicar en Neon.** Los actualizadores de la raíz importan y entrenan; al terminar correctamente sincronizan el deporte seleccionado con la demo, salvo que se desactive esa opción. Abrir la web no equivale a actualizar sus datos.
-4. **Next.js consulta PostgreSQL desde el servidor.** La página obtiene los datos y se los pasa a componentes de React. Las claves de los proveedores no se envían al navegador.
+3. **La demo se publica aparte.** Los actualizadores de la raíz solo cambian la base local. `publicar-demo.cmd` exporta la temporada a una copia PGlite, la sube a Vercel con la web y comprueba el resultado antes de sustituir la versión anterior. Abrir la web no actualiza sus datos.
+4. **Next.js consulta los datos desde el servidor.** En local lee PostgreSQL; en la demo, la copia PGlite, con las mismas consultas SQL. La página obtiene los datos y se los pasa a componentes de React. Las claves de los proveedores no se envían al navegador.
 5. **React presenta los datos y responde a acciones.** Ordenar una tabla puede hacerse con datos ya cargados. Otras acciones, como recalcular un escenario NBA, piden un resultado al servidor.
 
 ```text
-FUENTES → Python → PostgreSQL local → sincronización → PostgreSQL en Neon
+FUENTES → Python → PostgreSQL local → publicar-demo.cmd → copia PGlite
                          ↓                                  ↓
                  Next.js en local                   Next.js en Vercel
                          ↓                                  ↓
@@ -76,15 +51,16 @@ Las rutas de esta guía parten de la raíz: `C:/Users/flany/OneDrive/Desktop/Por
 Portfolio-Practicas/
   README.md                         Presentación pública
   iniciar-marcador.cmd               Arranque local; no importa datos nuevos
-  actualizar-futbol.cmd              Actualiza fútbol, modelos y demo
-  actualizar-nba.cmd                 Actualiza NBA, modelos y demo
+  actualizar-futbol.cmd              Actualiza fútbol y sus modelos en local
+  actualizar-nba.cmd                 Actualiza NBA y sus modelos en local
   actualizar-resultados.cmd          Actualiza marcadores sin reentrenar modelos
+  publicar-demo.cmd                  Publica en Vercel la web y los datos locales
   01-dashboard-deportes/             Aplicación y procesamiento de datos
     src/sports_dashboard/            Código Python
       football/                     Modelos y simulación de fútbol
       nba/                          Ingesta, modelos y simulación NBA
     sql/                            Estructura de tablas PostgreSQL
-    scripts/                        Arranque y sincronización
+    scripts/                        Arranque, exportación y publicación
     tests/                          Pruebas Python
     data/                           Correspondencias y datos generados
     docs/                           Detalle técnico, fotos y capturas
@@ -135,9 +111,9 @@ No hace falta una ruta `/api` para cada lectura: una página de servidor puede c
 
 En la cabecera del laboratorio aparece «Datos y seguimiento de predicciones». Este es el recorrido real de esa mejora:
 
-1. **Los datos se preparan aparte.** `actualizar-resultados.cmd` pide a Python que importe calendarios y marcadores de las seis ligas y los sincronice con Neon. Mantiene los modelos y los pronósticos anteriores. No importa nuevas estadísticas detalladas de jugadores ni tiros.
+1. **Los datos se preparan aparte.** `actualizar-resultados.cmd` pide a Python que importe calendarios y marcadores de las seis ligas en la base local. Mantiene los modelos y los pronósticos anteriores. No importa nuevas estadísticas detalladas de jugadores ni tiros.
 2. **La consulta cuenta lo que hay.** `getFootballForecastStatus`, en `src/lib/queries/football-models.ts` dentro de web, lee la última consulta de calendario y clasifica las primeras predicciones prepartido: con resultado evaluable, con fecha futura, en espera de resultado o excluidas por cambios que impiden compararlas con seguridad.
-3. **La página pide esos datos.** `src/app/[competition]/[season]/modelos/page.tsx` ejecuta esa función en el servidor. Node.js ejecuta la aplicación Next.js; la biblioteca `postgres` comunica nuestro código con PostgreSQL.
+3. **La página pide esos datos.** `src/app/[competition]/[season]/modelos/page.tsx` ejecuta esa función en el servidor. Node.js ejecuta la aplicación Next.js; la biblioteca `postgres` compone la consulta, que responde PostgreSQL en local y la copia PGlite en la demo.
 4. **El componente los presenta.** La página entrega los datos a `src/components/FootballDataStatus.tsx`. Este componente React describe los textos y contadores; no descarga datos ni entrena modelos.
 5. **Tú recibes la página.** Al abrir o recargar el laboratorio ves la información calculada. El historial permite filtrar los encuentros y calcular métricas sobre los resultados importados. Una hora de inicio ya pasada no demuestra por sí sola que un partido haya terminado.
 
@@ -231,7 +207,7 @@ PostgreSQL guarda tablas relacionadas por identificadores. Hay tablas básicas d
 
 El entrenamiento se coordina en `01-dashboard-deportes/src/sports_dashboard/football/train.py`. Sus resultados locales se guardan por defecto en `01-dashboard-deportes/data/external/football-models/`: `.joblib` con modelos ajustados y JSON con informes. Publicar guarda informes en PostgreSQL para la web.
 
-Para los mapas, `export_shots.py` exporta parámetros a `01-dashboard-deportes/web/src/lib/football-xg-model.json`. `football-xg.ts` reproduce el cálculo del modelo ya ajustado. **Aquí sí se calcula una probabilidad en la aplicación, pero no se entrena al visitar el mapa.** El JSON exportado se publica con el código: actualizar Neon por sí solo no despliega ese archivo.
+Para los mapas, `export_shots.py` exporta parámetros a `01-dashboard-deportes/web/src/lib/football-xg-model.json`. `football-xg.ts` reproduce el cálculo del modelo ya ajustado. **Aquí sí se calcula una probabilidad en la aplicación, pero no se entrena al visitar el mapa.** El JSON exportado forma parte del código de la web y se publica con ella.
 
 ### NBA: dentro de src/sports_dashboard/nba/
 
@@ -286,24 +262,26 @@ El año de la ruta indica el inicio de temporada. Los identificadores deben corr
 | NBA | `/nba/2026`, `/nba/2026/jugadores`, `/nba/2026/modelos` | Clasificación, explorador, comparaciones y laboratorio. |
 | Espacio personal | `/pd/2026/seguimiento`, `/pd/2026/mi-once`, `/nba/2026/quinteto` | Favoritos y alineaciones. |
 | Presentación | `/acerca` | Caso de estudio, arquitectura, resultados y vídeo. |
+| Estado de los datos | `/estado` | Fechas de importación, cobertura y modelos por competición. |
 
 Las ligas de fútbol se definen en `01-dashboard-deportes/web/src/lib/competitions.ts`: `pd`, `sd`, `pl`, `sa`, `bl1` y `fl1`. Disponer de una temporada histórica no garantiza estadísticas detalladas ni un informe predictivo para esa temporada.
 
 ## 10. Qué cambia en local y qué cambia en internet
 
-**Hay dos vías distintas: publicar código y publicar datos.** La actualización de la demo depende de cuál hayas cambiado.
+**Actualizar los datos, guardar el código y publicar la demo son tres acciones separadas.** Ninguna provoca las otras.
 
 | Acción | Qué cambia | Qué no implica |
 |---|---|---|
 | Guardar un componente con el servidor de desarrollo abierto | La vista local puede refrescarse. | No publica en Vercel. |
-| Subir código a la rama conectada de GitHub | Activa el despliegue configurado de Vercel. | No descarga resultados deportivos nuevos. |
+| Subir código a GitHub | Guarda el código y ejecuta las pruebas automáticas. | No publica la demo: los despliegues por Git están desactivados en `web/vercel.json`. |
 | Ejecutar `iniciar-marcador.cmd` | Arranca el entorno local. | No importa automáticamente datos nuevos. |
-| Completar un actualizador de fútbol o NBA | Importa, entrena y sincroniza los datos seleccionados con Neon, salvo opción de omitir sincronización. | No sube a GitHub los archivos de código generados o modificados. |
-| Actualizar una foto o el modelo xG exportado | Cambia un recurso que se publica con el código. | No basta con sincronizar tablas. |
+| Completar un actualizador de fútbol o NBA | Importa datos y, según la opción, entrena los modelos en local. | No cambia la demo ni sube a GitHub los archivos generados. |
+| Ejecutar `publicar-demo.cmd` | Publica la web local y los datos de la temporada en Vercel. | No descarga datos nuevos ni guarda el código en GitHub. |
+| Actualizar una foto o el modelo xG exportado | Cambia un archivo de la web. | No llega a la demo hasta la siguiente publicación. |
 
-`01-dashboard-deportes/scripts/marcador.ps1` coordina el proceso local. `01-dashboard-deportes/scripts/sync_demo.py` copia tablas permitidas y conserva el historial sin sobrescribir emisiones previas. `demo_database.py` está relacionado con preparar la copia de demo; no debe confundirse con el sincronizador habitual.
+`01-dashboard-deportes/scripts/marcador.ps1` coordina el proceso local. `export_demo.py`, en la misma carpeta, crea la copia de la temporada y `publish_snapshot.py` la publica. `sync_demo.py` y `demo_database.py` pertenecen a la alternativa con una base externa en Neon, que hoy no sirve la demo. El detalle está en [Publicación de Marcador](../01-dashboard-deportes/docs/demo-sin-neon.md).
 
-**Vercel aloja frontend y lógica de servidor de Next.js. Neon aloja PostgreSQL.** Neon no sustituye al código backend. Python importa y entrena fuera de las visitas; Vercel ejecuta consultas y rutas de la aplicación. La demo no se actualiza continuamente por el simple hecho de estar publicada.
+**Vercel aloja la interfaz, el código de servidor y la copia de datos.** Python importa y entrena en tu ordenador, fuera de las visitas. La demo muestra los datos que había al publicarla; la página `/estado` indica sus fechas.
 
 Las conexiones y claves se configuran mediante variables de entorno. `.env.example` describe la configuración sin contener claves reales. `.env` y `.env.local` son privados; no hay que copiar sus valores a esta guía ni a GitHub.
 
@@ -321,7 +299,7 @@ GitHub Actions ejecuta Ruff y pytest para Python; ESLint, TypeScript, Vitest y c
 
 Los planes antiguos cuentan qué se propuso en una fecha. **No son una lista fiable de pendientes actuales.** Para conocer el comportamiento actual, mira el código y sus pruebas; para entenderlo, esta guía y la documentación temática. El [índice](README.md) distingue esos destinos.
 
-## 12. Por dónde empezar a leer y cómo explicarlo
+## 12. Por dónde empezar a leer
 
 Sigue un recorrido completo y pequeño. Los tres primeros archivos son relativos a `01-dashboard-deportes/web/`.
 
@@ -331,6 +309,4 @@ Sigue un recorrido completo y pequeño. Los tres primeros archivos son relativos
 4. Abre `01-dashboard-deportes/src/sports_dashboard/football/train.py`. Es otro proceso: prepara el informe que más tarde leerá esa página.
 5. Vuelve al laboratorio visible y relaciona una cifra con su componente, su consulta y su informe. Ese recorrido conecta interfaz, servidor, base de datos y entrenamiento.
 
-**Una explicación breve:** «Marcador es una aplicación de análisis de fútbol y NBA. Python recopila datos y entrena modelos; PostgreSQL guarda los datos y los informes. Next.js utiliza React para la interfaz y código de servidor para consultar la base y calcular escenarios. La demo se aloja en Vercel y usa PostgreSQL en Neon. Publicamos evaluaciones separadas del entrenamiento y un historial de predicciones previas a los partidos».
-
-Para preparar la presentación, consulta [el caso de estudio para CV](presentacion-marcador.md). Para profundizar en una parte, vuelve al [índice de documentación](README.md).
+Para profundizar en una parte, vuelve al [índice de documentación](README.md).

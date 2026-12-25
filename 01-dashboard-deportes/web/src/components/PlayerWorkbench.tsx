@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  aggregatePlayers,
+  playerRows,
   ageAt,
   metricKeys,
   metricValue,
@@ -11,16 +11,18 @@ import {
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe } from "@/lib/players-es";
+import { nationalityLabel } from "@/lib/translate";
 import { togglePersonal } from "@/lib/personal-state";
 import { FootballTeamLogo } from "./TeamCrest";
-import { PlayerPicker } from "./PlayerPicker";
 import { searchPlayers } from "@/lib/player-browsing";
 import { LineupPitch } from "./LineupPitch";
 import { MatchCards } from "./UpcomingMatchCards";
 import { Empty, Field, button, control, usePersonal } from "./PlayerShared";
 import { Coverage } from "./TeamPlayerStats";
 import { PlayerTable } from "./PlayerTable";
-import { Comparison } from "./PlayerProfile";
+import { PlayerAlbum } from "./immersive/PlayerAlbum";
+import { FollowedAlbum, PickScore, type ScoredMatch } from "./immersive/Personal";
+import { Segmented } from "./immersive/kit";
 
 export { PlayerStar, TeamFollow } from "./PlayerFollow";
 export { TeamPlayerStats, Coverage } from "./TeamPlayerStats";
@@ -33,7 +35,9 @@ export function PlayerWorkbench({
   now,
   initial = {},
   surface = "players",
+  forecasts = [],
 }: {
+  forecasts?: ScoredMatch[];
   data: PlayerData;
   base: string;
   today: string;
@@ -41,17 +45,10 @@ export function PlayerWorkbench({
   initial?: Record<string, string>;
   surface?: "players" | "following" | "lineup";
 }) {
-  const [tab, setTab] = useState(
-    surface === "following"
-      ? "favoritos"
-      : surface === "lineup"
-        ? "once"
-        : initial.tab === "comparar"
-          ? "comparar"
-          : "explorar",
-  );
+  const tab = surface === "following" ? "favoritos" : surface === "lineup" ? "once" : "explorar";
   const [query, setQuery] = useState(initial.q ?? ""),
     [team, setTeam] = useState(initial.team ?? ""),
+    [country, setCountry] = useState(initial.pais ?? ""),
     [position, setPosition] = useState(initial.pos ?? "");
   const [minimum, setMinimum] = useState(initial.min ?? "180"),
     [maxAge, setMaxAge] = useState(initial.age ?? ""),
@@ -66,34 +63,35 @@ export function PlayerWorkbench({
       initial.period === "five" ? "five" : "season",
     ),
     [mode, setMode] = useState<MetricMode>(initial.mode === "90" ? "90" : initial.mode === "game" ? "game" : "total");
+  const [view, setView] = useState<"list" | "album">(initial.vista === "album" ? "album" : "list");
   const per90 = mode === "90";
-  const [a, setA] = useState(initial.a ?? ""),
-    [b, setB] = useState(initial.b ?? "");
   const { state, update, failed } = usePersonal();
   const min = Math.max(0, Number(minimum) || 0);
   const rows = useMemo(
     () =>
-      aggregatePlayers(
-        data.players,
-        data.appearances,
+      playerRows(
+        data,
         period,
         Number(team) || undefined,
       ),
     [data, period, team],
   );
-  const filtered = rows
-    .filter(
-      (r) =>
-        searchPlayers([r.player], query).length > 0 &&
-        (!position || r.player.position === position) &&
-        (!team ||
-          r.player.teamIds.includes(Number(team)) ||
-          r.teamIds.includes(Number(team))) &&
-        r.minutes >= min &&
-        (!maxAge ||
-          (ageAt(r.player.birth, today) !== null &&
-            ageAt(r.player.birth, today)! <= Number(maxAge))),
-    )
+  // Each filter on its own, so that country and position can offer only what the others leave.
+  const filters: Record<string, (r: (typeof rows)[number]) => boolean> = {
+    query: (r) => searchPlayers([r.player], query).length > 0,
+    team: (r) => !team || r.player.teamIds.includes(Number(team)) || r.teamIds.includes(Number(team)),
+    country: (r) => !country || r.player.nationality === country,
+    position: (r) => !position || r.player.position === position,
+    minutes: (r) => r.minutes >= min,
+    age: (r) => !maxAge || (ageAt(r.player.birth, today) ?? Infinity) <= Number(maxAge),
+  };
+  const passing = (except?: string) => rows.filter((r) => Object.entries(filters).every(([name, passes]) => name === except || passes(r)));
+  const countries = new Map<string, number>(), positions = new Map<string, number>();
+  if (country) countries.set(country, 0);
+  for (const { player } of passing("country")) if (player.nationality) countries.set(player.nationality, (countries.get(player.nationality) ?? 0) + 1);
+  for (const { player } of passing("position")) if (player.position) positions.set(player.position, (positions.get(player.position) ?? 0) + 1);
+  const narrowed = Boolean(query || team || country || position || maxAge || period === "five" || minimum !== "180");
+  const filtered = passing()
     .sort((a, b) => {
       const av = sort === "minutes" ? a.minutes : metricValue(a, sort, mode),
         bv = sort === "minutes" ? b.minutes : metricValue(b, sort, mode);
@@ -109,17 +107,16 @@ export function PlayerWorkbench({
     if (surface !== "players") return;
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries({
-      tab,
       q: query,
       team,
+      pais: country,
       pos: position,
       min: minimum,
       age: maxAge,
       sort,
       period,
       mode,
-      a,
-      b,
+      vista: view === "album" ? "album" : "",
     })) {
       if (v) p.set(k, v);
     }
@@ -130,80 +127,38 @@ export function PlayerWorkbench({
     );
   }, [
     base,
-    tab,
     query,
     team,
+    country,
     position,
     minimum,
     maxAge,
     sort,
     period,
     mode,
-    a,
-    b,
+    view,
     surface,
   ]);
   const star = (id: number) => update((s) => togglePersonal(s, "players", id));
-  const one = rows.find((r) => r.player.id === Number(a)),
-    two = rows.find((r) => r.player.id === Number(b));
   return (
     <>
       <Coverage data={data} />
-      {surface === "players" && (
-        <nav aria-label={pe.title} className="scroll-row mb-6 flex gap-2">
-          {Object.entries(pe.tabs)
-            .filter(([id]) => id === "explorar" || id === "comparar")
-            .map(([id, label]) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={tab === id}
-                onClick={() => setTab(id)}
-                className={`${button} shrink-0 ${tab === id ? "!border-accent !bg-accent-soft !text-accent" : ""}`}
-              >
-                {label}
-              </button>
-            ))}
-        </nav>
-      )}
       {failed && (
         <p role="status" className="mb-4 text-loss">
           {pe.storageError}
         </p>
       )}
-      {tab === "comparar" && (
+      {!data.players.length && tab === "explorar" && <Empty />}
+      {tab === "explorar" && (
         <>
-          <div className="statistics-controls">
-            <Field label={pe.period}>
-              <select
-                className={control}
-                value={period}
-                onChange={(e) => setPeriod(e.target.value as "season" | "five")}
-              >
-                <option value="season">{pe.season}</option>
-                <option value="five">{pe.five}</option>
-              </select>
-            </Field>
-            <Field label={pe.mode}>
-              <select
-                className={control}
-                value={mode}
-                onChange={(e) => setMode(e.target.value as MetricMode)}
-              >
-                <option value="total">{pe.totals}</option>
-                <option value="game">{pe.perGame}</option>
-                <option value="90">{pe.per90}</option>
-              </select>
-            </Field>
-            <Field label={pe.minMinutes}>
+          {/* Same filter pattern as Estadísticas: the essentials stay visible, the rest folds away. */}
+          <div className="statistics-controls player-filters">
+            <Field label={pe.search}>
               <input
                 className={control}
-                type="number"
-                min="0"
-                max="10000"
-                step="30"
-                value={minimum}
-                onChange={(e) => setMinimum(e.target.value)}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
               />
             </Field>
             <Field label={pe.team}>
@@ -220,34 +175,29 @@ export function PlayerWorkbench({
                 ))}
               </select>
             </Field>
-          </div>
-          <p className="mb-5 max-w-4xl text-xs leading-relaxed text-subtle">
-            {pe.formula}
-          </p>
-          {per90 && min < (period === "five" ? 90 : 180) && (
-            <p role="status" className="mb-4 text-sm text-loss">
-              {pe.smallSample}
-            </p>
-          )}
-        </>
-      )}
-      {!data.players.length &&
-      tab !== "once" &&
-      tab !== "favoritos" &&
-      tab !== "partidos" ? (
-        <Empty />
-      ) : null}
-      {tab === "explorar" && (
-        <>
-          {/* Same filter pattern as Estadísticas: the essentials stay visible, the rest folds away. */}
-          <div className="statistics-controls">
-            <Field label={pe.search}>
-              <input
+            <Field label="País">
+              <select
                 className={control}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+              >
+                <option value="">{pe.all}</option>
+                {[...countries].map(([id, n]) => ({ id, n, name: nationalityLabel(id)! })).sort((x, y) => x.name.localeCompare(y.name, "es")).map(({ id, n, name }) => (
+                  <option key={id} value={id}>{name} ({n})</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={pe.position}>
+              <select
+                className={control}
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+              >
+                <option value="">{pe.all}</option>
+                {Object.entries(pe.positions).map(([id, name]) => (
+                  <option key={id} value={id}>{name} ({positions.get(id) ?? 0})</option>
+                ))}
+              </select>
             </Field>
             <Field label={pe.order}>
               <select
@@ -274,24 +224,10 @@ export function PlayerWorkbench({
                 <option value="90">{pe.per90}</option>
               </select>
             </Field>
-            <Field label={pe.team}>
-              <select
-                className={control}
-                value={team}
-                onChange={(e) => setTeam(e.target.value)}
-              >
-                <option value="">{pe.all}</option>
-                {data.teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
             <details
               className="statistics-more"
               open={Boolean(
-                position || maxAge || period === "five" || minimum !== "180",
+                maxAge || period === "five" || minimum !== "180",
               )}
             >
               <summary>Más filtros</summary>
@@ -319,20 +255,6 @@ export function PlayerWorkbench({
                     onChange={(e) => setMinimum(e.target.value)}
                   />
                 </Field>
-                <Field label={pe.position}>
-                  <select
-                    className={control}
-                    value={position}
-                    onChange={(e) => setPosition(e.target.value)}
-                  >
-                    <option value="">{pe.all}</option>
-                    {Object.entries(pe.positions).map(([id, name]) => (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
                 <Field label={pe.maxAge}>
                   <input
                     className={control}
@@ -343,21 +265,6 @@ export function PlayerWorkbench({
                     onChange={(e) => setMaxAge(e.target.value)}
                   />
                 </Field>
-                <button
-                  className={button}
-                  onClick={() => {
-                    setQuery("");
-                    setTeam("");
-                    setPosition("");
-                    setMinimum("180");
-                    setMaxAge("");
-                    setSort("goals");
-                    setPeriod("season");
-                    setMode("total");
-                  }}
-                >
-                  {pe.reset}
-                </button>
               </div>
             </details>
           </div>
@@ -369,59 +276,68 @@ export function PlayerWorkbench({
               {pe.smallSample}
             </p>
           )}
-          <p role="status" className="mb-3 text-sm text-muted">
-            {filtered.length} jugadores de {data.players.length} en el catálogo.{" "}
-            {pe.age}: {today}.
-          </p>
-          <PlayerTable
-            rows={filtered}
-            base={base}
-            teams={data.teams}
-            per90={mode}
-            extraMetric={sort === "minutes" ? undefined : sort}
-            sort={sort}
-            starred={state.players}
-            onStar={star}
-          />
-        </>
-      )}
-      {tab === "comparar" && (
-        <>
-          <div className="mb-5 grid gap-4 md:grid-cols-2">
-            <PlayerPicker
-              label={pe.compareA}
-              players={data.players}
-              teams={data.teams}
-              value={a}
-              onChange={setA}
-            />
-            <PlayerPicker
-              label={pe.compareB}
-              players={data.players}
-              teams={data.teams}
-              value={b}
-              onChange={setB}
-            />
+          <div className="player-found">
+            <p role="status">
+              <b>{filtered.length}</b> {filtered.length === 1 ? "jugador" : "jugadores"} de {data.players.length}{min > 0 && `, con ${min} minutos o más`}
+            </p>
+            {narrowed && (
+              <button
+                type="button"
+                className={button}
+                onClick={() => {
+                  setQuery("");
+                  setTeam("");
+                  setCountry("");
+                  setPosition("");
+                  setMinimum("180");
+                  setMaxAge("");
+                  setPeriod("season");
+                }}
+              >
+                {pe.reset}
+              </button>
+            )}
+            <div className="mk">
+              <Segmented label="Cómo verlos" value={view} onChange={setView} options={[["list", "Lista"], ["album", "Álbum"]]} />
+            </div>
           </div>
-          {!one || !two ? (
-            <p className="p-5 text-muted">{pe.compareHint}</p>
-          ) : a === b ? (
-            <p role="status">{pe.samePlayer}</p>
-          ) : (
-            <Comparison
-              base={base}
-              one={one}
-              two={two}
-              per90={mode}
+          {view === "album" ? (
+            <PlayerAlbum
+              key={`${query}|${team}|${country}|${position}|${sort}|${mode}|${period}`}
+              rows={filtered}
               cohort={rows}
-              minimum={Math.max(min, period === "five" ? 90 : 180)}
+              teams={data.teams}
+              base={base}
+              starred={state.players}
+              onStar={star}
+            />
+          ) : (
+            <PlayerTable
+              rows={filtered}
+              base={base}
+              teams={data.teams}
+              per90={mode}
+              extraMetric={sort === "minutes" ? undefined : sort}
+              sort={sort}
+              onSort={setSort}
+              starred={state.players}
+              onStar={star}
             />
           )}
         </>
       )}
       {tab === "favoritos" && (
         <>
-          <h2 className="display mb-3 text-2xl font-bold">
+          <FollowedAlbum
+            rows={rows.filter((r) => state.players.includes(r.player.id))}
+            cohort={rows}
+            teams={data.teams}
+            base={base}
+            starred={state.players}
+            onStar={star}
+          />
+          <PickScore matches={forecasts} base={base} />
+          <h2 className="display mb-3 text-2xl font-bold text-fg">
             {pe.favoriteTeams}
           </h2>
           <p className="mb-4 text-sm text-muted">
@@ -454,12 +370,12 @@ export function PlayerWorkbench({
               ))}
             </div>
           </details>
-          <h2 className="display mb-3 text-2xl font-bold">{pe.favorites}</h2>
+          <h2 className="display mb-3 text-2xl font-bold text-fg">{pe.favorites}</h2>
           <p className="mb-3 text-sm text-subtle">
             {pe.savedLocal} Se muestran los jugadores de esta liga.
           </p>
           {state.players.length === 0 ? (
-            <p className="p-4">{pe.noFavorites}</p>
+            <p className="p-4 text-fg">{pe.noFavorites}</p>
           ) : (
             <PlayerTable
               rows={rows.filter((r) => state.players.includes(r.player.id))}

@@ -1,9 +1,9 @@
 @echo off
-rem Doble clic: descarga datos nuevos de la NBA (SportsDataverse) y reentrena sus modelos.
+rem Doble clic: descarga datos nuevos de la NBA (SportsDataverse) y solo reentrena si hay cambios.
 rem No usa claves ni gasta cuota de API, pero el entrenamiento tarda varios minutos. No abre la web.
-echo Esto descargara datos nuevos de la NBA y volvera a entrenar los modelos.
+echo Esto comprobara los datos de la NBA. Solo se reentrena si hay cambios o faltan modelos.
 echo No gasta cuota de API, pero tarda varios minutos.
-echo Al terminar correctamente, tambien publicara los datos en la demo de Neon.
+echo Actualizacion local. La demo se publica por separado.
 choice /c SN /m "Continuar"
 if errorlevel 2 (
   echo Cancelado. No se ha descargado nada.

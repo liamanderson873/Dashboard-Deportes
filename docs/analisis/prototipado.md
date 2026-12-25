@@ -88,8 +88,8 @@ Las siguientes capturas existentes ayudan a relacionar las maquetas con el produ
 
 | Fútbol | NBA |
 |---|---|
-| ![Clasificación implementada](../../01-dashboard-deportes/docs/img/marcador-liga.png) | ![Mapa de jugadores NBA implementado](../../01-dashboard-deportes/docs/img/marcador-nba-mapa.png) |
-| ![Estadísticas implementadas](../../01-dashboard-deportes/docs/img/marcador-estadisticas.png) | ![Laboratorio NBA implementado](../../01-dashboard-deportes/docs/img/marcador-nba-laboratorio.png) |
+| ![Clasificación implementada](../../01-dashboard-deportes/docs/img/marcador-liga.webp) | ![Mapa de jugadores NBA implementado](../../01-dashboard-deportes/docs/img/marcador-nba-mapa.webp) |
+| ![Estadísticas implementadas](../../01-dashboard-deportes/docs/img/marcador-estadisticas.webp) | ![Laboratorio NBA implementado](../../01-dashboard-deportes/docs/img/marcador-nba-laboratorio.webp) |
 
 La [maqueta histórica de clasificación](../diseno/maquetas/clasificacion.html) se conserva como referencia anterior. La [demo pública](https://marcador-xi.vercel.app) permite explorar la versión desplegada; las maquetas documentales no requieren cuentas ni bases de datos.
 

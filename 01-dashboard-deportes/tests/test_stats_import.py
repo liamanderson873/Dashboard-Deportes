@@ -1,4 +1,5 @@
 import io
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -10,6 +11,7 @@ from sports_dashboard.db import init_schema
 from sports_dashboard.stats_import import (
     AliasFileError,
     UnmappedTeamError,
+    fill_from_bsd,
     import_stats,
     load_aliases,
     main,
@@ -107,6 +109,21 @@ def test_import_stats_upserts_and_is_idempotent(league):
     with league.connect() as conn:
         xg = conn.execute(text("SELECT home_xg FROM match_stats WHERE match_id = 3")).scalar()
     assert xg is None
+
+
+@pytest.mark.parametrize("status, stage", [("CANCELLED", "regular-season"), ("FINISHED", "playoff")])
+def test_import_stats_choose_the_played_league_match_of_a_repeated_pairing(league, status, stage):
+    with league.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO matches (id, competition, season, utc_date, status, home_team_id, away_team_id, stage) "
+                "SELECT 1000000000 + id, competition, season, utc_date, :status, home_team_id, away_team_id, :stage "
+                "FROM matches"
+            ),
+            {"status": status, "stage": stage},
+        )
+    import_stats(league, SAMPLE, "PD", 2024, {})
+    assert [row[0] for row in _stats_rows(league)] == [1, 2, 3]
 
 
 def test_import_stats_counts_matches_missing_from_the_database_as_unmatched(league):
@@ -263,3 +280,91 @@ def test_main_reports_a_malformed_csv_file(engine, tmp_path, monkeypatch, capsys
     code, err = _run_main(engine, tmp_path, monkeypatch, capsys, "alias,team_id\n", csv)
     assert code == 1
     assert "SP1.csv" in err and "Traceback" not in err
+
+
+def _bsd_side(shots, xg=1.4):
+    return {"total_shots": shots, "shots_on_target": 5, "corner_kicks": 6, "fouls": 11, "yellow_cards": 2,
+            "red_cards": 0, "expected_goals": xg}
+
+
+def _add_bsd_match(engine, match_id, home, away, competition="PD", status="finished"):
+    """The BSD twin of a seeded match; home and away are its team statistics, or None."""
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO bsd_teams (id, name) VALUES (11, 'A'), (12, 'B'), (13, 'C') ON CONFLICT DO NOTHING"))
+        conn.execute(text("INSERT INTO bsd_team_map VALUES (1, 11), (2, 12), (3, 13) ON CONFLICT DO NOTHING"))
+        conn.execute(
+            text(
+                "INSERT INTO bsd_matches (id, competition, season, home_team_id, away_team_id, utc_date, status, stats) "
+                "SELECT 500 + id, :competition, season, 10 + home_team_id, 10 + away_team_id, utc_date, :status, "
+                "CAST(:stats AS jsonb) FROM matches WHERE id = :id "
+                "ON CONFLICT (id) DO UPDATE SET stats = EXCLUDED.stats"
+            ),
+            {"id": match_id, "competition": competition, "status": status,
+             "stats": json.dumps({"stats": {"home": home, "away": away}} if home else {})},
+        )
+
+
+def _stats(engine, match_id):
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT * FROM match_stats WHERE match_id = :id"), {"id": match_id}).mappings().first()
+    return row and dict(row)
+
+
+def test_fill_from_bsd_copies_every_team_statistic(league):
+    away = {"total_shots": 7, "shots_on_target": 1, "corner_kicks": 2, "fouls": 9, "yellow_cards": 4, "red_cards": 1,
+            "expected_goals": 0.35}
+    _add_bsd_match(league, 1, _bsd_side(15), away)
+    assert fill_from_bsd(league, 2024)["PD"] == (1, 2)
+    row = {key: value if isinstance(value, str) or value is None else float(value) for key, value in _stats(league, 1).items()}
+    assert row == {
+        "match_id": 1, "source": "bsd", "referee": None, "home_xg": 1.4, "away_xg": 0.35,
+        "home_shots": 15, "away_shots": 7, "home_shots_on_target": 5, "away_shots_on_target": 1,
+        "home_corners": 6, "away_corners": 2, "home_fouls": 11, "away_fouls": 9,
+        "home_yellow": 2, "away_yellow": 4, "home_red": 0, "away_red": 1,
+    }
+
+
+def test_fill_from_bsd_keeps_csv_rows_and_refreshes_its_own(league):
+    with league.begin() as conn:
+        conn.execute(text("INSERT INTO match_stats (match_id, home_shots) VALUES (1, 14)"))
+    for shots in (20, 21):  # BSD corrects a match during the following two days
+        _add_bsd_match(league, 1, _bsd_side(shots), _bsd_side(3))
+        _add_bsd_match(league, 2, _bsd_side(shots), _bsd_side(3))
+        assert fill_from_bsd(league, 2024)["PD"] == (1, 1)
+    assert (_stats(league, 1)["home_shots"], _stats(league, 1)["source"]) == (14, "csv")
+    assert (_stats(league, 2)["home_shots"], _stats(league, 2)["source"]) == (21, "bsd")
+
+
+def test_csv_statistics_replace_those_of_bsd(league):
+    _add_bsd_match(league, 1, _bsd_side(20), _bsd_side(3))
+    fill_from_bsd(league, 2024)
+    import_stats(league, SAMPLE, "PD", 2024, {})
+    assert (_stats(league, 1)["home_shots"], _stats(league, 1)["source"]) == (14, "csv")
+
+
+@pytest.mark.parametrize("match", [
+    {"home": None, "away": None},
+    {"home": _bsd_side(None), "away": _bsd_side(None)},
+    {"home": _bsd_side(9), "away": _bsd_side(9), "status": "cancelled"},
+    {"home": _bsd_side(9), "away": _bsd_side(9), "competition": "SD"},
+])
+def test_fill_from_bsd_reports_played_matches_without_statistics(league, match):
+    _add_bsd_match(league, 1, **match)
+    assert fill_from_bsd(league, 2024)["PD"] == (0, 3)
+    assert _stats_rows(league) == []
+
+
+def test_fill_from_bsd_leaves_segunda_to_the_web(league):
+    with league.begin() as conn:
+        conn.execute(text("UPDATE matches SET competition = 'SD'"))
+    _add_bsd_match(league, 1, _bsd_side(9), _bsd_side(9), competition="SD")
+    assert set(fill_from_bsd(league, 2024).values()) == {(0, 0)}
+    assert _stats_rows(league) == []
+
+
+def test_main_fills_from_bsd_without_any_csv_file(league, tmp_path, monkeypatch, capsys):
+    _add_bsd_match(league, 1, _bsd_side(15), _bsd_side(7))
+    monkeypatch.setenv("DATABASE_URL", league.url.render_as_string(hide_password=False))
+    assert main(["--from-bsd", "2024", "--folder", str(tmp_path)]) == 0
+    assert "PD 2024: 1 filled from BSD, 2 played without statistics" in capsys.readouterr().out
+    assert _stats(league, 1)["home_shots"] == 15

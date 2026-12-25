@@ -3,7 +3,6 @@ import type { MatchRow, TeamRef } from "@/lib/matches";
 import {
   ageOn,
   parseTeamId,
-  pointsProgression,
   positionGroup,
   splitRecord,
   toTeamMatches,
@@ -70,16 +69,6 @@ describe("toTeamMatches", () => {
       goalsAgainst: null,
       result: null,
     });
-  });
-});
-
-describe("pointsProgression", () => {
-  test("test_points_progression_is_cumulative_and_skips_unplayed", () => {
-    const tm = toTeamMatches([matches[0]!, matches[2]!, matches[3]!], 1);
-    expect(pointsProgression(tm)).toEqual([
-      { points: 3, cumulative: 3 },
-      { points: 3, cumulative: 6 },
-    ]);
   });
 });
 

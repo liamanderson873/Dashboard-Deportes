@@ -21,7 +21,7 @@ type TableRow = {
   points: number;
 };
 
-type FormRow = { team_id: number; result: Result };
+type FormRow = { opponent:number; gf:number; ga:number; team_id: number; result: Result };
 
 export async function getStandings(
   sql: Sql,
@@ -71,21 +71,21 @@ export async function getStandings(
 
   const formRows = await sql<FormRow[]>`
     WITH sides AS (
-      SELECT id, utc_date, home_team_id AS team_id, home_goals AS gf, away_goals AS ga
+      SELECT id, utc_date, home_team_id AS team_id, away_team_id AS opponent, home_goals AS gf, away_goals AS ga
       FROM matches
       WHERE competition = ${competition} AND season = ${season}
         AND status = ANY(${statuses})
         AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
         AND home_goals IS NOT NULL AND away_goals IS NOT NULL
       UNION ALL
-      SELECT id, utc_date, away_team_id, away_goals, home_goals
+      SELECT id, utc_date, away_team_id, home_team_id, away_goals, home_goals
       FROM matches
       WHERE competition = ${competition} AND season = ${season}
         AND status = ANY(${statuses})
         AND (stage IS NULL OR stage IN ('regular-season', 'league-phase'))
         AND home_goals IS NOT NULL AND away_goals IS NOT NULL
     ), ranked AS (
-      SELECT team_id,
+      SELECT team_id, opponent, gf, ga,
              CASE WHEN gf > ga THEN 'W' WHEN gf = ga THEN 'D' ELSE 'L' END AS result,
              row_number() OVER (
                PARTITION BY team_id ORDER BY utc_date DESC, id DESC
@@ -93,7 +93,7 @@ export async function getStandings(
              utc_date, id
       FROM sides
     )
-    SELECT team_id, result
+    SELECT team_id, result, opponent, gf, ga
     FROM ranked
     WHERE rn <= 5
     ORDER BY team_id, utc_date ASC, id ASC`;
@@ -120,6 +120,7 @@ export async function getStandings(
     goalsAgainst: r.goals_against,
     goalDifference: r.goal_difference,
     points: r.points,
+    recent: formRows.filter(f => f.team_id === r.team_id).reverse().map(({opponent,gf,ga}) => ({opponent,gf,ga})),
     form: formByTeam.get(r.team_id) ?? [],
   }));
 }
@@ -146,6 +147,19 @@ export async function getSeasonsByCompetition(
   const out: Partial<Record<CompetitionCode, number[]>> = {};
   for (const r of rows) (out[r.competition] ??= []).push(r.season);
   return out;
+}
+
+export type SeasonClub = { id: number; name: string; crest: string | null; tla: string | null };
+
+/** Clubs with matches in the season, by name. */
+export async function getSeasonClubs(sql: Sql, competition: CompetitionCode, season: number): Promise<SeasonClub[]> {
+  const rows = await sql<SeasonClub[]>`
+    SELECT DISTINCT t.id, COALESCE(t.short_name, t.name) AS name, t.crest, t.tla
+    FROM matches m JOIN teams t ON t.id IN (m.home_team_id, m.away_team_id)
+    WHERE m.competition = ${competition} AND m.season = ${season}
+      AND (m.stage IS NULL OR m.stage IN ('regular-season', 'league-phase'))
+    ORDER BY name, t.id`;
+  return [...rows];
 }
 
 /** Latest LaLiga season if any; otherwise the first league with matches. */

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { clubColor, matchStripeVars } from "@/lib/club-colors";
 import { es } from "@/lib/es";
 import {

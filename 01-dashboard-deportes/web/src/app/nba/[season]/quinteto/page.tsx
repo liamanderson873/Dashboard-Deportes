@@ -9,7 +9,7 @@ export default function Page({
   return (
     <NbaPage
       params={params}
-      section="personal"
+      section="seguimiento"
       title="Mi quinteto ideal"
       lineup
     />

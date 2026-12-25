@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import postgres, { type Sql } from "postgres";
+import postgres, { type Options, type Sql } from "postgres";
 
 const SCHEMA_PATH = fileURLToPath(
   new URL("../../../sql/schema.sql", import.meta.url),
@@ -8,11 +8,11 @@ const SCHEMA_PATH = fileURLToPath(
 const TEST_DATABASE_NAME = "sports_test";
 
 /** Connection to the throwaway test database (never the real one). */
-export function testSql(): Sql {
+export function testSql(options: Pick<Options<Record<string, never>>, "debug"> = {}): Sql {
   const url =
     process.env.TEST_DATABASE_URL ??
     "postgresql://sports:sports@127.0.0.1:5433/sports_test";
-  return postgres(url, { max: 2, onnotice: () => {} });
+  return postgres(url, { max: 2, onnotice: () => {}, ...options });
 }
 
 /** Drops every table and recreates the schema from the Python project's SQL file. */

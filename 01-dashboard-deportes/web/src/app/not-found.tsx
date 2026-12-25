@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ACTION_PRIMARY, EmptyState } from "@/components/EmptyState";
 import { SiteBand } from "@/components/SiteBand";
 import { es } from "@/lib/es";

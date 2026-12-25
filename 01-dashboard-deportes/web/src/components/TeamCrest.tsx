@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { nbaLogoSrc } from "@/lib/nba-logo";
 import logos from "@/lib/team-logos.json";
 
 type Logo = { src: string; source: string };
 const football = logos.football as Record<string, Logo>;
-const nba = logos.nba as Record<string, Logo>;
 const localFootball = new Map(
   Object.values(football).map((logo) => [logo.source, logo.src]),
 );
@@ -61,11 +61,17 @@ export function NbaTeamLogo({
 }) {
   return (
     <TeamCrest
-      crest={id ? (nba[String(id)]?.src ?? null) : null}
+      crest={id ? nbaLogoSrc(id) : null}
       tla={abbreviation}
       size={size}
     />
   );
+}
+
+/** Address of a crest for places that need a plain image, such as a chart. */
+export function footballCrestSrc(id: number | null): string | null {
+  if (!id) return null;
+  return football[String(id)]?.src ?? (id >= 1_000_000_000 ? `/escudos/${id - 1_000_000_000}` : null);
 }
 
 export function FootballTeamLogo({
@@ -79,7 +85,7 @@ export function FootballTeamLogo({
 }) {
   return (
     <TeamCrest
-      crest={id ? (football[String(id)]?.src ?? (id >= 1_000_000_000 ? `https://sports.bzzoiro.com/img/team/${id - 1_000_000_000}/` : null)) : null}
+      crest={footballCrestSrc(id)}
       tla={name
         .split(/\s+/)
         .map((s) => s[0])

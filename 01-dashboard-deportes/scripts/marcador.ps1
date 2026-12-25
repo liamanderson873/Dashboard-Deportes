@@ -9,7 +9,7 @@
     1. Docker Desktop y PostgreSQL (docker compose).
     2. Solo con -ActualizarDatos: fútbol (football-data.org y Bzzoiro).
     3. Solo con -ActualizarDatos: NBA y entrenamiento de sus modelos.
-    4. Sincronización con Neon tras importación completa (salvo -SinSincronizarDemo).
+    4. Sincronización opcional con Neon tras importación completa (-PublicarNeon).
     5. Web Next.js en una ventana aparte, y el navegador (salvo con -SinWeb).
   Si la web ya está en marcha, la reutiliza y solo abre el navegador.
   En la raíz del repositorio: iniciar-marcador.cmd arranca todo; actualizar-futbol.cmd y
@@ -31,12 +31,16 @@ param(
   [switch]$SinNba,
   [switch]$SinWeb,
   [switch]$SinSincronizarDemo,
+  [switch]$PublicarNeon,
+  [ValidateSet("Completo","Datos","Simular","Entrenar")]
+  [string]$Modo = "Completo",
   [switch]$SoloResultados
 )
 
 # Docker and Python write progress to stderr; in Windows PowerShell 5.1 "Stop" would turn that into
 # errors. Each external command is checked through its exit code instead.
 $ErrorActionPreference = "Continue"
+$env:PYTHONIOENCODING = "utf-8"
 $proyecto = Split-Path -Parent $PSScriptRoot          # 01-dashboard-deportes
 $web = Join-Path $proyecto "web"
 $python = Join-Path $proyecto ".venv\Scripts\python.exe"
@@ -48,6 +52,13 @@ function Aviso([string]$texto) { Write-Host "    $texto" -ForegroundColor Yellow
 function Fallo([string]$texto) { Write-Host "`nERROR: $texto" -ForegroundColor Red; exit 1 }
 
 # A small football refresh: fixtures/results only, without squads, detail or training.
+if ($Modo -eq "Simular") {
+  if ($SinFutbol) { Fallo "La simulación NBA está en el laboratorio web." }
+  $SinNba = $true
+}
+if ($Modo -ne "Completo") { $ActualizarDatos = $true }
+if ($SoloResultados -and $Modo -ne "Completo") { Fallo "Elige -SoloResultados o -Modo." }
+if ($Modo -eq "Datos" -and -not $SinNba) { Fallo "Para actualizar solo datos de fútbol, usa -Modo Datos -SinNba. NBA requiere modelos coherentes." }
 if ($SoloResultados) {
   if ($SinFutbol) { Fallo "-SoloResultados no puede combinarse con -SinFutbol." }
   $ActualizarDatos = $true
@@ -109,12 +120,6 @@ try { docker compose up -d --wait; $codigo = $LASTEXITCODE } finally { Pop-Locat
 if ($codigo -ne 0) { Fallo "No se pudo arrancar PostgreSQL con docker compose." }
 Ok "PostgreSQL en marcha (127.0.0.1:5433)."
 
-# Verify Neon before spending provider quota. Credentials stay in the private .env.
-if ($ActualizarDatos -and -not $SinSincronizarDemo) {
-  if (-not $SinFutbol) { Python "Conexión de publicación de fútbol" @("scripts/sync_demo.py", "--sport", "football", "--season", "$Season", "--check") }
-  if (-not $SinNba) { Python "Conexión de publicación de NBA" @("scripts/sync_demo.py", "--sport", "nba", "--season", "$Season", "--check") }
-}
-
 # --- 2 y 3. Datos -------------------------------------------------------------
 if (-not $ActualizarDatos) {
   Paso "2/4 y 3/4 Datos: sin actualizar (no se llama a ninguna API)"
@@ -123,32 +128,45 @@ if (-not $ActualizarDatos) {
     Paso "2/4 Fútbol: omitido (-SinFutbol)"
   } else {
     Paso "2/4 Fútbol, temporada $Season"
-    if ($SoloResultados) {
+    if ($Modo -eq "Simular") {
+      Python "Simular con las tasas guardadas" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--resimulate", "--publish")
+    } elseif ($Modo -eq "Entrenar") {
+      Python "Reentrenar fútbol con datos locales" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--publish")
+    } elseif ($SoloResultados) {
       Python "Calendario y resultados de las seis ligas, sin reentrenar" @("-m", "sports_dashboard.football_history", "--competitions", "PD", "SD", "PL", "SA", "BL1", "FL1", "--years", "$Season", "--fixtures-only", "--refresh", "--budget", "100")
     } else {
     Python "Partidos, equipos y goleadores" @("-m", "sports_dashboard.ingest", "--competitions", "PD,PL,SA,BL1,FL1", "--seasons", "$Season")
     Python "Jugadores, alineaciones y tiros (Bzzoiro)" @("-m", "sports_dashboard.bsd", "--competitions", "PD", "SD", "PL", "SA", "BL1", "FL1", "--season", "$Season") -ParcialEsAviso
     Python "Calendario y clasificación de Segunda" @("-m", "sports_dashboard.football_history", "--competitions", "SD", "--years", "$Season", "--fixtures-only", "--refresh", "--budget", "100")
     Python "Correspondencias de equipos" @("-m", "sports_dashboard.bsd", "--mapping-file", "data/bsd_team_map.json") -ParcialEsAviso
-    Python "Modelos de fútbol y simulación" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--publish")
+    Python "Estadísticas por partido de los equipos" @("-m", "sports_dashboard.stats_import", "--from-bsd", "$Season")
+    if ($Modo -ne "Datos") {
+      Python "Modelos de fútbol y simulación" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--publish")
+    }
     }
   }
   if ($SinNba) {
     Paso "3/4 NBA: omitida (-SinNba)"
   } else {
     Paso "3/4 NBA, temporada $Season"
-    Python "Partidos, jugadores y tiros" @("-m", "sports_dashboard.nba.ingest", "--season", "$Season", "--history", "10")
-    Python "Entrenamiento de los modelos (varios minutos)" @("-m", "sports_dashboard.nba.train", "--season", "$Season", "--history", "10", "--shot-history", "3", "--runs", "10000")
+
+    $argumentosNba = @("-m", "sports_dashboard.nba.refresh", "--season", "$Season")
+    if ($Modo -eq "Entrenar") { $argumentosNba += "--force" }
+    Python "NBA: validar fuentes y actualizar datos y modelos si procede" $argumentosNba
   }
 }
 
 # Publish only after every selected import/training step succeeded.
-if ($ActualizarDatos -and -not $SinSincronizarDemo) {
+if ($ActualizarDatos -and $PublicarNeon -and -not $SinSincronizarDemo) {
   if ($avisos.Count) { Fallo "La importación terminó con avisos: Neon NO se ha sincronizado. Reintenta la actualización antes de publicar." }
   Paso "Publicar datos validados en Neon"
   if (-not $SinFutbol) { Python "Sincronización de fútbol con Neon" @("scripts/sync_demo.py", "--sport", "football", "--season", "$Season") }
   if (-not $SinNba) { Python "Sincronización de NBA y modelos con Neon" @("scripts/sync_demo.py", "--sport", "nba", "--season", "$Season") }
   Ok "La demo consulta los datos publicados al recargar; no necesita otro despliegue."
+}
+
+if ($ActualizarDatos -and (-not $PublicarNeon -or $SinSincronizarDemo)) {
+  Ok "Datos locales guardados. La demo pública se publica por separado."
 }
 
 # --- 4. Web -------------------------------------------------------------------

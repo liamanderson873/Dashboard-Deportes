@@ -1,4 +1,6 @@
 /** Normalized BSD data. IDs in this module never refer to football-data.org. */
+import type { SheetPlayer } from "./player-sheet";
+
 export const METRICS = {
   goals: "goals", assists: "goal_assist", shots: "total_shots",
   shotsOnTarget: "shots_on_target", passes: "total_pass", keyPasses: "key_pass",
@@ -28,10 +30,23 @@ export const PLAYER_RATIOS: Partial<Record<Metric, readonly [Metric, Metric]>> =
 };
 export const isPlayerPercentage = (metric: Metric) => metric in PLAYER_RATIOS;
 export type Player = { id: number; name: string; position: string | null; birth: string | null; nationality: string | null; teamIds: number[] };
-export type PlayerTeam = { id: number; name: string; localId: number | null };
+/** `league` is the slug of the league it plays in, when players of several are together. */
+export type PlayerTeam = { id: number; name: string; localId: number | null; league?: string };
 export type Appearance = { matchId: number; playerId: number; teamId: number; date: string; minutes: number | null; metrics: Partial<Record<Metric, number | null>> };
 export type PlayerMatch = { id: number; homeId: number; awayId: number; home: string; away: string; date: string; status: string; homeGoals: number | null; awayGoals: number | null; imported: string | null };
-export type PlayerData = { ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };
+// Flat triples per metric preserve missing values, minutes and match coverage.
+type Summary = [minutes: number, matches: number, teams: number[], values: (number | null)[]];
+export type PlayerData = {
+  coverage?: { finished: number; covered: number };
+  summaries?: Partial<Record<"season" | "five", Record<string, Summary>>>;
+  peers?: Record<"season" | "five", ReturnType<typeof similarPlayers>>;
+  /** Place of a profile among the players of its position, per 90 minutes of the season. */
+  ranks?: Record<Metric, Rank>;
+  /** Shirt number of each player, where it is known. */
+  numbers?: Record<number, number>;
+  /** Who a profile is measured against. */
+  field?: SheetPlayer[];
+  ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };
 export type Aggregate = { player: Player; minutes: number; matches: number; teamIds: number[]; totals: Record<Metric, number | null>; coveredMinutes: Record<Metric, number>; coveredMatches: Record<Metric, number> };
 export const metricKeys = Object.keys(METRICS) as Metric[];
 export function numberOrNull(v: unknown): number | null {
@@ -41,6 +56,8 @@ export function numberOrNull(v: unknown): number | null {
 }
 export function normalizeMetrics(raw: Record<string, unknown>): Appearance["metrics"] {
   const metrics = Object.fromEntries(metricKeys.map(k => [k, numberOrNull(raw[METRICS[k]])])) as Appearance["metrics"];
+  // The provider leaves xG out of the matches without a shot. Taken as unknown, those minutes would not count and the xG per 90 would swell.
+  if (raw[METRICS.xg] == null && metrics.shots === 0) metrics.xg = 0;
   for (const [key, components] of Object.entries(PLAYER_RATIOS)) {
     const [done, attempts] = components.map(k => metrics[k]);
     metrics[key as Metric] = done != null && attempts != null && attempts > 0 && done <= attempts ? 100 * done / attempts : null;
@@ -48,9 +65,16 @@ export function normalizeMetrics(raw: Record<string, unknown>): Appearance["metr
   return metrics;
 }
 export function aggregatePlayers(players: Player[], appearances: Appearance[], window: "season" | "five" = "season", teamId?: number): Aggregate[] {
+  const byPlayer = new Map<number, Appearance[]>();
+  for (const a of appearances) {
+    if ((teamId && a.teamId !== teamId) || !a.minutes || a.minutes < 0) continue;
+    const group = byPlayer.get(a.playerId);
+    if (group) group.push(a);
+    else byPlayer.set(a.playerId, [a]);
+  }
   return players.map(player => {
     const seen = new Set<number>();
-    let rows = appearances.filter(a => a.playerId === player.id && (!teamId || a.teamId === teamId) && a.minutes !== null && a.minutes > 0)
+    let rows = (byPlayer.get(player.id) ?? [])
       .sort((a,b) => b.date.localeCompare(a.date) || b.matchId-a.matchId)
       .filter(a => { if (seen.has(a.matchId)) return false; seen.add(a.matchId); return true; });
     if (window === "five") rows = rows.slice(0,5);
@@ -83,8 +107,11 @@ export function ageAt(birth: string | null, on: string): number | null {
   const age=oy-y-(om<m || (om===m && od<d) ? 1 : 0);
   return Number.isFinite(age) && age>=0 && age<100 ? age : null;
 }
+/** Minutes a player needs before being ranked against others. */
+export const RANK_MINUTES = 450;
+export type Rank = { value: number; size: number } | null;
 /** Midrank percentiles within a same-position eligible cohort; a singleton has no rank. */
-export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, minMinutes=180): {value: number; size: number} | null {
+export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, minMinutes=180): Rank {
   const pool=cohort.filter(r=>r.player.position===row.player.position && r.minutes>=minMinutes && r.coveredMinutes[metric]>=r.minutes*0.75);
   const value=metricValue(row,metric,true);
   if (!row.player.position || value===null || row.minutes<minMinutes || row.coveredMinutes[metric]<row.minutes*0.75 || pool.length<2) return null;
@@ -93,11 +120,18 @@ export function percentile(row: Aggregate, cohort: Aggregate[], metric: Metric, 
   const below=values.filter(v=>v<value).length, equal=values.filter(v=>v===value).length;
   return {value:100*(below+(equal-1)/2)/(values.length-1),size:values.length};
 }
+/** One statistic of two alike players per 90 minutes, and where each one stands among those of the position, from 0 to 100. */
+export type Trait = { metric: Metric; own: number; peer: number; ownPlace: number; peerPlace: number };
+/** What decides whether two players are alike, by position. */
+export const ALIKE_METRICS = {
+  keeper: ['saves','passes','keyPasses','interceptions'],
+  field: ['goals','assists','shots','keyPasses','tackles','interceptions','dribbles','duelsWon'],
+} satisfies Record<string, Metric[]>;
 /** Standardized RMS distance, >=3 common metrics with >=75% minutes coverage. */
-export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinutes=180): {row: Aggregate; score: number; metrics: Metric[]}[] {
+export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinutes=180): {row: Aggregate; score: number; metrics: Metric[]; traits: Trait[]}[] {
   if (!target.player.position || target.minutes<minMinutes)return [];
   const pool=cohort.filter(r=>r.player.position===target.player.position && r.minutes>=minMinutes);
-  const keys: Metric[]=target.player.position==='G' ? ['saves','passes','keyPasses','interceptions'] : ['goals','assists','shots','keyPasses','tackles','interceptions','dribbles','duelsWon'];
+  const keys: Metric[]=ALIKE_METRICS[target.player.position==='G' ? 'keeper' : 'field'];
   const deviation = new Map<Metric,number>();
   for(const k of keys){const v=pool.filter(r=>r.coveredMinutes[k]>=r.minutes*.75).map(r=>metricValue(r,k,true)).filter((v):v is number=>v!==null);if(v.length<3)continue;const mean=v.reduce((s,x)=>s+x,0)/v.length;const sd=Math.sqrt(v.reduce((s,x)=>s+(x-mean)**2,0)/v.length);if(sd>0)deviation.set(k,sd);}
   return pool.filter(r=>r.player.id!==target.player.id).flatMap(row=>{
@@ -105,5 +139,35 @@ export function similarPlayers(target: Aggregate, cohort: Aggregate[], minMinute
     if(metrics.length<3)return [];
     const distance=Math.sqrt(metrics.reduce((s,k)=>s+((metricValue(target,k,true)!-metricValue(row,k,true)!)/deviation.get(k)!)**2,0)/metrics.length);
     return [{row,score:100/(1+distance),metrics}];
-  }).sort((a,b)=>b.score-a.score || a.row.player.id-b.row.player.id).slice(0,5);
+  }).sort((a,b)=>b.score-a.score || a.row.player.id-b.row.player.id).slice(0,5).map(peer=>({...peer,traits:peer.metrics.flatMap(metric=>{
+    const [ownPlace,peerPlace]=[target,peer.row].map(r=>percentile(r,pool,metric,minMinutes)?.value);
+    return ownPlace===undefined||peerPlace===undefined?[]:[{metric,own:metricValue(target,metric,true)!,peer:metricValue(peer.row,metric,true)!,ownPlace,peerPlace}];
+  })}));
+}
+
+export function coverageOf(data: PlayerData) {
+  return data.coverage ?? {
+    finished: data.matches.filter(m => m.status === "finished").length,
+    covered: new Set(data.appearances.map(a => a.matchId)).size,
+  };
+}
+
+export function playerRows(data: PlayerData, period: "season" | "five" = "season", team?: number): Aggregate[] {
+  const packed = data.summaries?.[period];
+  if (!packed) return aggregatePlayers(data.players, data.appearances, period, team);
+  return data.players.map(player => {
+    const overall = packed[player.id];
+    const summary = team ? packed[player.id + "/" + team] ??
+      (overall?.[2].length === 1 && overall[2][0] === team ? overall : undefined) : overall;
+    const [minutes, matches, teamIds, values] = summary ?? [0, 0, [], []];
+    const totals = {} as Aggregate["totals"];
+    const coveredMinutes = {} as Aggregate["coveredMinutes"];
+    const coveredMatches = {} as Aggregate["coveredMatches"];
+    metricKeys.forEach((key, i) => {
+      totals[key] = values[i*3] ?? null;
+      coveredMinutes[key] = values[i*3+1] ?? 0;
+      coveredMatches[key] = values[i*3+2] ?? 0;
+    });
+    return { player, minutes, matches, teamIds, totals, coveredMinutes, coveredMatches };
+  });
 }

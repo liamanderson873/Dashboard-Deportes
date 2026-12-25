@@ -1,13 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { clubPhotoOptions, type ClubPhotoMode } from "@/lib/club-photos";
+import { useState, type ReactNode } from "react";
+import { clothFor, inkFor } from "@/lib/cloth";
+import { clubPhotoOptions } from "@/lib/club-photos";
+import { vars } from "@/lib/css-vars";
+import { ShirtBack } from "./fichas/ClubCloth";
 import { FootballTeamLogo } from "./TeamCrest";
 
-export type ClubHeroIdentity = { id: number; name: string };
+export type ClubHeroIdentity = { id: number; name: string; player?: { id: number; number: number | null } };
 
-/** One photo at a time: an editorial composition, with no automatic carousel. */
+const MODES = { season: "Esta temporada", iconic: "Momento icónico" } as const;
+
+/** Top of a club or player page. The photo melts into the ground of the page; a player who is not in it gets the club's shirt. */
 export function ClubHero({ club, season, title, subtitle, seasonControl }: {
   club: ClubHeroIdentity;
   season: number;
@@ -15,69 +20,55 @@ export function ClubHero({ club, season, title, subtitle, seasonControl }: {
   subtitle: string;
   seasonControl: ReactNode;
 }) {
-  const [mode, setMode] = useState<ClubPhotoMode>("season");
-  const [selectedId, setSelectedId] = useState("");
+  const { player } = club;
+  const [chosen, setChosen] = useState("");
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const options = clubPhotoOptions(club.id, season, mode);
-  const hasEditorialPhotos = clubPhotoOptions(club.id, season, "season").length > 0 || clubPhotoOptions(club.id, season, "iconic").length > 0;
-  const photo = options.find((item) => item.id === selectedId) ?? options[0];
+  const photos = (["season", "iconic"] as const).flatMap((mode) => clubPhotoOptions(club.id, season, mode)
+    .filter((item) => !player || item.players?.includes(player.id))
+    .map((item, i) => ({ ...item, label: i ? `${MODES[mode]}, ${i + 1}` : MODES[mode] })));
+  const photo = photos.find((item) => item.id === chosen) ?? photos[0];
   const available = !!photo && failedSrc !== photo.src;
-  const changeMode = (next: ClubPhotoMode) => {
-    setMode(next);
-    setSelectedId("");
-  };
-  const photoStyle = photo ? {
-    "--photo-position": photo.position,
-    "--photo-mobile-position": photo.mobilePosition ?? photo.position,
-  } as CSSProperties : undefined;
+  // A small or upright photo would look blurred or cut across the whole page.
+  const fit = !available ? undefined : photo.width >= 1400 && photo.width / photo.height >= 1.3 ? "wide" : "side";
+  const [first, ...rest] = player ? title.split(" ") : [title];
 
   return (
-    <header id="contenido" className="club-editorial scroll-mt-28" aria-label={`Ficha de ${title}`}>
-      <div className={`club-editorial-stage${available ? " has-photo" : ""}`} style={photoStyle} data-framing={available ? photo.framing : undefined}>
-        {available && (
-          <div className="club-editorial-photo" aria-hidden="true">
-            <Image key={photo.id} src={photo.src} alt="" fill
-              sizes="(max-width: 639px) 100vw, (max-width: 1279px) 80vw, 900px"
-              preload quality={90} onError={() => setFailedSrc(photo.src)} />
-          </div>
-        )}
-        <div className="club-editorial-copy">
-          <FootballTeamLogo id={club.id} name={club.name} size={72} />
-          <div className="min-w-0">
-            <span className="club-editorial-kicker">{title === club.name ? "Ficha de equipo" : club.name}</span>
-            <h1 className="display club-title-plate"><span>{title}</span></h1>
-            <p className="club-subtitle-plate">{subtitle}</p>
-            {available && <span className="club-photo-badge">{mode === "iconic" ? "Momento icónico" : `Temporada ${season}-${String(season + 1).slice(-2)}`}</span>}
-          </div>
+    <header id="contenido" className="club-hero scroll-mt-28" aria-label={`Ficha de ${title}`} data-photo={fit} data-player={player ? "" : undefined}>
+      {available ? (
+        <div className="club-hero-photo" aria-hidden="true" style={vars({ "--at": photo.position, "--at-phone": photo.mobilePosition ?? photo.position })}>
+          <Image key={photo.id} src={photo.src} alt="" fill sizes={fit === "wide" ? "(max-width: 639px) 180vw, 100vw" : "(max-width: 639px) 100vw, 60vw"}
+            preload quality={90} onError={() => setFailedSrc(photo.src)} />
+        </div>
+      ) : player && <ShirtBack cloth={clothFor(club)} ink={inkFor(club)} name={title} number={player.number} />}
+      <div className="club-hero-copy">
+        <FootballTeamLogo id={club.id} name={club.name} size={124} />
+        <div>
+          <h1 className="display" style={vars({ "--n": Math.max(6, rest.length ? rest.join(" ").length : title.length) })}>
+            {rest.length ? <><small>{first}</small> {rest.join(" ")}</> : title}
+          </h1>
+          <p>{subtitle}</p>
         </div>
       </div>
-      <div className="club-editorial-tools">
-        <div className="club-photo-preference">
-          {hasEditorialPhotos && <div className="club-photo-switch" role="group" aria-label="Fotografía de fondo">
-            <button type="button" aria-pressed={mode === "season"} onClick={() => changeMode("season")}>Esta temporada</button>
-            <button type="button" aria-pressed={mode === "iconic"} onClick={() => changeMode("iconic")}>Momento icónico</button>
-          </div>}
-          {options.length > 1 && (
-            <label className="club-photo-choice">Fotografía
-              <select value={photo.id} onChange={(event) => setSelectedId(event.target.value)}>
-                {options.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-              </select>
-            </label>
-          )}
-        </div>
-        <div className="club-season-control">{seasonControl}</div>
-        <div className="club-photo-caption" aria-live="polite" aria-atomic="true">
+      <div className="club-hero-tools">
+        {(available || !player) && <div className="club-hero-caption" aria-live="polite" aria-atomic="true">
           {available ? <>
             <p><strong>{photo.title}</strong><span>{photo.date}. {photo.author}.</span></p>
-            <div className="club-photo-links">
+            <p>
               <a href={photo.source} target="_blank" rel="noopener noreferrer">Fuente de la foto ↗</a>
               <a href={photo.src} target="_blank" rel="noopener noreferrer">Ver foto completa ↗</a>
               {photo.license && <a href={photo.license} target="_blank" rel="noopener noreferrer">Licencia</a>}
-            </div>
-          </> : <p>{photo ? "No se ha podido cargar esta fotografía." : mode === "season"
-            ? `Todavía no hay una fotografía seleccionada para la temporada ${season}-${String(season + 1).slice(-2)}.`
-            : "Todavía no hay una fotografía icónica seleccionada para este club."}</p>}
-        </div>
+            </p>
+          </> : <p>{photo ? "No se ha podido cargar esta fotografía." : `Todavía no hay una fotografía seleccionada para la temporada ${season}-${String(season + 1).slice(-2)}.`}</p>}
+        </div>}
+        {photos.length > 1 && <div className="club-hero-thumbs" role="group" aria-label="Fotografía de la cabecera">
+          {photos.map((item) => (
+            <button key={item.id} type="button" aria-pressed={item === photo} onClick={() => setChosen(item.id)}>
+              <Image src={item.src} alt="" fill sizes="190px" style={{ objectPosition: item.position }} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>}
+        <div className="club-hero-season">{seasonControl}</div>
       </div>
     </header>
   );

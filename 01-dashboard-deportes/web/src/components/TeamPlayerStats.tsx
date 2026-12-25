@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import {
-  aggregatePlayers,
+  aggregatePlayers, coverageOf,
   metricKeys,
   metricValue,
   type Metric,
@@ -80,6 +80,7 @@ export function TeamPlayerStats({
         per90={mode}
         extraMetric={sort === "minutes" ? undefined : sort}
         sort={sort}
+        onSort={setSort}
         starred={state.players}
         onStar={(id) => update((s) => togglePersonal(s, "players", id))}
       />
@@ -88,8 +89,7 @@ export function TeamPlayerStats({
   );
 }
 export function Coverage({ data }: { data: PlayerData }) {
-  const finished = data.matches.filter((m) => m.status === "finished").length;
-  const covered = new Set(data.appearances.map((a) => a.matchId)).size;
+  const { finished, covered } = coverageOf(data);
   return (
     <details className="mb-6 rounded-panel border border-border bg-card px-4 py-3 text-sm">
       <summary className="min-h-11 cursor-pointer text-muted">

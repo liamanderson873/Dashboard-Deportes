@@ -6,6 +6,9 @@ import { PlayerTable } from "./PlayerTable";
 import { aggregatePlayers, type PlayerData } from "@/lib/player-analytics";
 import type { RankingResult, StatisticsState } from "@/lib/statistics";
 
+// jsdom has no matchMedia; rows that move ask for it.
+vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
@@ -24,7 +27,7 @@ const sortedHeaders = (table: HTMLElement) =>
   within(table).getAllByRole("columnheader").filter((h) => h.hasAttribute("aria-sort"));
 
 it("marks only the ranked column with aria-sort in the statistics table", () => {
-  render(<StatisticsResults result={result} state={state} base="/pd/2026" label="Goles" />);
+  render(<StatisticsResults result={result} state={state} base="/pd/2026" label="Goles" localOf={() => null} />);
   const heads = sortedHeaders(screen.getByRole("table"));
   expect(heads).toHaveLength(1);
   expect(heads[0].textContent).toBe("Goles");
@@ -32,7 +35,7 @@ it("marks only the ranked column with aria-sort in the statistics table", () => 
 });
 
 it("reports ascending when the ranking is reversed", () => {
-  render(<StatisticsResults result={result} state={{ ...state, order: "asc" }} base="/pd/2026" label="Goles" />);
+  render(<StatisticsResults result={result} state={{ ...state, order: "asc" }} base="/pd/2026" label="Goles" localOf={() => null} />);
   expect(sortedHeaders(screen.getByRole("table"))[0].getAttribute("aria-sort")).toBe("ascending");
 });
 
@@ -76,7 +79,7 @@ it("labels the player scroller so keyboards can reach it", () => {
 });
 
 it("labels the statistics scroller and keeps accent off its rows", () => {
-  render(<StatisticsResults result={result} state={state} base="/pd/2026" label="Goles" />);
+  render(<StatisticsResults result={result} state={state} base="/pd/2026" label="Goles" localOf={() => null} />);
   expect(screen.getByRole("region", { name: "Ranking de Goles" })).toBeTruthy();
   const row = screen.getByRole("table").querySelector("tbody tr")!;
   expect(row.getAttribute("style")).not.toMatch(/--accent/);

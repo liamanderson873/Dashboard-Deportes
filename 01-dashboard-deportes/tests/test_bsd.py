@@ -2,7 +2,13 @@ import pytest
 import requests
 from sqlalchemy import text
 
-from sports_dashboard.bsd import BsdClient, BsdError, import_details, select_season
+from sports_dashboard.bsd import (
+    BsdClient,
+    BsdError,
+    import_competition,
+    import_details,
+    select_season,
+)
 
 
 class Response:
@@ -122,3 +128,29 @@ def test_invalid_detail_rolls_back_previous_rows(seeded):
         import_details(seeded, Client(), event, 'PD', 2026)
     with seeded.connect() as conn:
         assert conn.execute(text('SELECT minutes FROM bsd_player_matches WHERE match_id=501')).scalar() == 90
+
+
+def test_daily_import_replaces_the_unplayed_copy_of_a_moved_fixture(seeded):
+    unplayed = {'id': 600, 'league_id': 1, 'season_id': 9, 'home_team_id': 44, 'away_team_id': 54, 'home_team': 'A',
+                'away_team': 'B', 'event_date': '2026-12-12T15:00:00+00:00', 'status': 'finished', 'home_score': None,
+                'away_score': None, 'round_number': 15, 'stage': 'regular-season', 'replaced_by': None}
+    played = {**unplayed, 'id': 601, 'event_date': '2026-12-14T20:00:00+00:00', 'home_score': 2, 'away_score': 0}
+    with seeded.begin() as conn:
+        conn.execute(text("INSERT INTO bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status) VALUES(600,'PL',2026,44,54,'2026-12-12','finished')"))
+
+    class Client:
+        used, details = 0, set()
+
+        def pages(self, path, params):
+            return [unplayed, played] if path == 'events/' else []
+
+        def get(self, path):
+            self.details.add(path.split('/')[1])
+            return {'event_id': 601, 'player_stats': []}
+
+    leagues = [{'id': 1, 'name': 'Premier League', 'country': 'England', 'is_women': False,
+                'current_season': {'id': 9, 'year': 2026}}]
+    import_competition(seeded, Client(), leagues, 'PL', 2026)
+    with seeded.connect() as conn:
+        assert conn.execute(text('SELECT id,status FROM bsd_matches ORDER BY id')).all() == [(600, 'replaced'), (601, 'finished')]
+    assert Client.details == {'601'}

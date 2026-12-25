@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { aggregatePlayers, type PlayerData } from "@/lib/player-analytics";
+import { useEffect, useMemo, useState } from "react";
+import { playerRows, type PlayerData } from "@/lib/player-analytics";
 import type { StandingRow } from "@/lib/standings";
 import {
   parseStatistics,
@@ -52,7 +52,9 @@ export function StatisticsExplorer({
   const definitions = state.view === "players" ? playerMetrics : teamMetrics;
   const selected = definitions.find((m) => m.key === state.metric)!;
   const categories = [...new Set(definitions.map((m) => m.category))];
-  const allPlayers = aggregatePlayers(data.players, data.appearances);
+  const allPlayers = useMemo(() => playerRows(data), [data]);
+  const filteredPlayers = useMemo(() => state.team ? playerRows(data, "season", Number(state.team)) : allPlayers,
+    [data, state.team, allPlayers]);
   const available = (key: string) =>
     state.view === "players"
       ? allPlayers.some((r) => r.totals[key as keyof typeof r.totals] !== null)
@@ -72,7 +74,7 @@ export function StatisticsExplorer({
         );
   const result =
     state.view === "players"
-      ? playerRanking(data, state)
+      ? playerRanking(data, state, filteredPlayers)
       : teamRanking(standings, data.teams, observations, state);
   const unavailable = !available(state.metric);
   const originMissing =
@@ -92,9 +94,7 @@ export function StatisticsExplorer({
       <div className="statistics-heading">
         <div>
           <h2 className="display text-3xl font-bold">{selected.label}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            {selected.note}
-          </p>
+          <details className="mt-1 text-sm text-muted"><summary>Sobre esta métrica</summary>{selected.note}</details>
         </div>
       </div>
       {initial.metric &&
@@ -338,6 +338,7 @@ export function StatisticsExplorer({
           state={state}
           base={base}
           label={`${selected.label} (${mode})`}
+          localOf={(id) => data.teams.find((t) => t.id === id)?.localId ?? null}
         />
       )}
       <p className="mt-4 text-xs leading-relaxed text-subtle">

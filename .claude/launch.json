@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "marcador",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set MARCADOR_SNAPSHOT=1&& npm --prefix 01-dashboard-deportes/web run start"],
+      "port": 3000
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { useRef, useState } from "react";
 import type { PlayerData } from "@/lib/player-analytics";
@@ -11,6 +11,7 @@ import {
 } from "@/lib/personal-state";
 import { pe, positionLabel } from "@/lib/players-es";
 import { FootballTeamLogo } from "./TeamCrest";
+import { HoldButton } from "./immersive/HoldButton";
 import { PlayerPicker } from "./PlayerPicker";
 
 export function LineupPitch({
@@ -37,7 +38,7 @@ export function LineupPitch({
     <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="display text-2xl font-bold">{pe.formation}</h2>
+          <h2 className="display text-2xl font-bold text-fg">{pe.formation}</h2>
           <span className="mono rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent">
             {filled}/11
           </span>
@@ -145,16 +146,15 @@ export function LineupPitch({
         <p className="mt-6 border-t border-border pt-4 text-xs leading-relaxed text-subtle">
           {pe.savedLocal} Puedes combinar jugadores de distintas ligas.
         </p>
-        <button
-          type="button"
-          className="mt-4 min-h-11 rounded-control border border-border-strong px-3 text-sm font-semibold hover:bg-surface-2"
-          onClick={() => {
-            if (window.confirm("¿Vaciar las 11 plazas de tu once?"))
-              update((s) => ({ ...s, eleven: [...EMPTY_PERSONAL.eleven] }));
-          }}
-        >
-          {pe.clearEleven}
-        </button>
+        <div className="mk mt-4">
+          <HoldButton
+            disabled={!filled}
+            onDone={() => update((s) => ({ ...s, eleven: [...EMPTY_PERSONAL.eleven] }))}
+          >
+            Mantén para vaciar mi once
+          </HoldButton>
+          <p className="mk-note">Si sueltas antes, no se borra nada.</p>
+        </div>
       </div>
     </section>
   );

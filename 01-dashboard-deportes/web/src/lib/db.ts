@@ -1,3 +1,4 @@
+import { demoSql, memoizeReads, snapshotReader } from "./demo";
 import postgres, { type Sql } from "postgres";
 import { es } from "@/lib/es";
 
@@ -32,10 +33,14 @@ export function getSql(): Sql {
   const existing = holder[POOL_KEY];
   if (existing) return existing;
 
+  if (process.env.MARCADOR_SNAPSHOT === "1") {
+    return holder[POOL_KEY] = demoSql(postgres(), memoizeReads(snapshotReader()));
+  }
   const url = process.env.DATABASE_URL;
   if (!url) throw new DatabaseConfigError();
 
   const sql = postgres(normalizeDatabaseUrl(url), { max: 5, connect_timeout: 5 });
-  holder[POOL_KEY] = sql;
-  return sql;
+  return holder[POOL_KEY] = process.env.VERCEL === "1"
+    ? demoSql(sql, memoizeReads((_text, _args, run) => run()))
+    : sql;
 }

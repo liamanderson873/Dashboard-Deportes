@@ -77,21 +77,6 @@ export function footballShots(raw: unknown): FootballShot[] {
     ];
   });
 }
-export function passing(raw: unknown) {
-  const m = object(raw),
-    attempted = count(m.total_pass),
-    done = count(m.accurate_pass);
-  const completed =
-    done !== null && (attempted === null || done <= attempted) ? done : null;
-  return {
-    attempted,
-    completed,
-    accuracy:
-      attempted !== null && attempted > 0 && completed !== null
-        ? (100 * completed) / attempted
-        : null,
-  };
-}
 export type FootballActivity = {
   matchId: number;
   date: string;
@@ -99,7 +84,8 @@ export type FootballActivity = {
   away: string;
   shots: FootballShot[];
   shotCoverage: boolean;
-  passing: ReturnType<typeof passing>;
+  /** Names of whoever shot, by player, when they are not the player asked for. */
+  shooters?: Record<number, string>;
 };
 export type MatchPeriod = "all" | "first_half" | "second_half";
 export function teamStat(

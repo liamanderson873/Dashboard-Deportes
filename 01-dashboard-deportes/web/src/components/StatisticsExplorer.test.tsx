@@ -5,6 +5,9 @@ import userEvent from "@testing-library/user-event";
 import { StatisticsExplorer } from "./StatisticsExplorer";
 import { StatisticsContextLink } from "./StatisticsContextLink";
 import type { PlayerData } from "@/lib/player-analytics";
+
+// jsdom has no matchMedia; rows that move ask for it.
+vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
 afterEach(cleanup);
 vi.mock('next/navigation',()=>({useSearchParams:()=>new URLSearchParams('metric=assists&view=players')}));
 const data:PlayerData={ready:true,imported:null,teams:[{id:10,name:"A",localId:1}],matches:[],players:[1,2].map(id=>({id,name:`Jugador ${id}`,position:"F",birth:null,nationality:null,teamIds:[10]})),appearances:[{playerId:1,teamId:10,matchId:1,date:"2026-11-01",minutes:90,metrics:{goals:2,assists:0}},{playerId:2,teamId:10,matchId:1,date:"2026-11-01",minutes:90,metrics:{goals:0,assists:3}}]};
@@ -13,8 +16,7 @@ it("updates chart, leaders and table together and preserves a safe profile retur
  await user.selectOptions(screen.getByLabelText("Métrica"),"assists");
  const table=within(screen.getByRole("table",{name:/Ranking/}));
  expect(within(table.getAllByRole("row")[1]).getByRole("link",{name:"Jugador 2"})).toBeTruthy();
- expect(screen.getByRole("figure",{name:"Primeros diez del ranking"}).textContent).toContain("Jugador 2");
- expect(screen.getByRole("region",{name:"Líderes de la muestra"}).textContent).toContain("Jugador 2");
+ expect(within(screen.getByRole("figure",{name:"Primeros diez del ranking"})).getByRole("button",{name:"3. Comparar Jugador 2"})).toBeTruthy();
  expect(table.getByRole("link",{name:"Jugador 2"}).getAttribute("href")).toContain("/jugador/2?from=%2Fpd%2F2026%2Festadisticas");
  expect(new URLSearchParams(location.search).get("metric")).toBe("assists");
 });

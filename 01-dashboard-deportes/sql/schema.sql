@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS match_stats (
     away_red INTEGER,
     referee TEXT
 );
+ALTER TABLE match_stats ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'csv';
 
 -- BSD identifiers are a separate namespace; legacy provider rows are untouched.
 CREATE TABLE IF NOT EXISTS bsd_seasons (

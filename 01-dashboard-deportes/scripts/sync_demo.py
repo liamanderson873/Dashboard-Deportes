@@ -265,6 +265,8 @@ def sync_connections(
             ),
             (season,),
         )
+    if sport == "football":  # the stage holds every pair; an old one would block a club paired again
+        target.execute(sql.SQL("DELETE FROM {}").format(table(target_schema, "bsd_team_map")))
     for name in names:
         cols = [c[0] for c in columns(source, source_schema, name)]
         collist = sql.SQL(",").join(map(sql.Identifier, cols))
@@ -304,6 +306,7 @@ def prepare_football_schema(source, target):
     """Apply only the additive columns and derived-report table used by this release."""
     for name, additions in {
         "matches": {"stage": "TEXT"},
+        "match_stats": {"source": "TEXT NOT NULL DEFAULT 'csv'"},
         "bsd_matches": {"stage": "TEXT", "core_match_id": "INTEGER"},
     }.items():
         available = {name for name, _ in columns(source, "public", name)}
@@ -321,6 +324,13 @@ def prepare_football_schema(source, target):
         ).fetchone()[0]:
             target.execute("GRANT SELECT ON TABLE public.football_model_reports TO marcador_web")
             target.execute("GRANT SELECT ON TABLE public.football_prediction_history TO marcador_web")
+
+
+def sync_error(error):
+    if "exceeded the quota" in str(error).lower():
+        return ("Neon ha agotado una cuota. Consulta Usage en Neon. "
+                "La base local sigue disponible. No se ha publicado la actualización.")
+    return "No se pudo sincronizar con Neon. Comprueba conexión, permisos y esquema."
 
 
 def main():
@@ -373,10 +383,8 @@ def main():
         print(
             f"{'Comprobación' if args.dry_run else 'Sincronización con Neon'} completada: {len(report)} tablas, {sum(report.values()):,} filas verificadas. Sin llamadas a las API."
         )
-    except psycopg.Error:
-        raise SystemExit(
-            "No se pudo sincronizar con Neon. La transacción se ha cancelado; revisa conexión, espacio, esquema y permisos. No se han mostrado credenciales."
-        ) from None
+    except psycopg.Error as error:
+        raise SystemExit(sync_error(error)) from None
     except (ValueError, OSError) as error:
         raise SystemExit(str(error)) from None
 

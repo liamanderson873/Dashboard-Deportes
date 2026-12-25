@@ -6,8 +6,8 @@ rectangle "Fuentes\ndeportivas" as F
 component "Ingesta y validación\nPython" as P
 database "PostgreSQL\nlocal" as D
 component "Entrenamiento fútbol y NBA\nscikit-learn" as M
-component "Sincronización\nvalidada" as S
-database "Neon\nDatos de la demo" as N
+component "Publicación\nvalidada" as S
+database "Copia PGlite\nTemporada actual" as N
 component "Next.js en Vercel\nServidor" as V
 component "React\nNavegador" as R
 F --> P

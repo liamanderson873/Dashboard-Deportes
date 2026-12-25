@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { es } from "@/lib/es";
 import { formatMatchDate, kickoffLabel, plateStatus } from "@/lib/matches";
@@ -60,7 +60,7 @@ function Item({
             </ScorePill>
             <span
               aria-hidden="true"
-              className={`inline-flex size-[18px] items-center justify-center rounded-[4px] text-[10px] font-bold leading-none text-white ${COLOR[t.result]}`}
+              className={`inline-flex size-[18px] items-center justify-center rounded-[4px] text-xs font-bold leading-none text-white ${COLOR[t.result]}`}
             >
               {es.form.letters[t.result]}
             </span>

@@ -2,14 +2,14 @@
 
 **Empieza por [Marcador por dentro](guia-explicada.md)**: explica las herramientas, el recorrido de los datos y qué archivo corresponde a cada cambio. Este índice reúne las dos carpetas de documentación sin cambiar las rutas del código.
 
-## 1. Entender y presentar el proyecto
+## 1. Entender el proyecto
 
 | Documento | Para qué sirve |
 |---|---|
 | [Presentación principal](../README.md) | Qué ofrece Marcador y acceso a la demo. |
 | [Guía explicada](guia-explicada.md) | Arquitectura sencilla, mapa de archivos y recorrido de lectura. |
-| [Presentación para CV](presentacion-marcador.md) | Problema, decisiones, resultados y recorrido de entrevista. |
-| [Despliegue de la demo](despliegue-demo.md) | Vercel, Neon y sincronización. |
+| [Publicación de la demo](../01-dashboard-deportes/docs/demo-sin-neon.md) | Copia de datos, publicación en Vercel y recuperación. |
+| [Alternativa con Neon](despliegue-demo.md) | Despliegue anterior con una base externa. |
 
 ## 2. Fútbol y NBA
 

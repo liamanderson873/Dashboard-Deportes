@@ -18,6 +18,8 @@ describe('player analytics',()=>{
   const ps=[1,2,3,4].map(id=>({...player,id}));
   const apps=ps.map(p=>({...row(p.id,270,3),playerId:p.id,metrics:{goals:p.id===3?6:3,assists:p.id===3?6:3,shots:p.id===3?12:6,keyPasses:null}}));
   const cohort=aggregatePlayers(ps,apps),s=similarPlayers(cohort[0],cohort);expect(s[0].row.player.id).toBe(2);expect(s[0].score).toBe(100);expect(s[0].metrics).toHaveLength(3);
+  for(const t of s[0].traits){expect(t.own).toBe(t.peer);expect(t.ownPlace).toBe(t.peerPlace);}
+  expect(s[0].traits.map(t=>t.metric)).toEqual(s[0].metrics);
  });
 });
 
@@ -40,4 +42,11 @@ describe('expanded match rates',()=>{
  it('normalizes new provider metrics without treating null as zero',()=>{
   expect(normalizeMetrics({fouls:2,was_fouled:3,ball_recovery:4,total_clearance:null,accurate_pass:3,total_pass:4})).toMatchObject({fouls:2,foulsWon:3,recoveries:4,clearances:null,passAccuracy:75});
  });
+});
+
+it("sin tiros el xG es cero, aunque el proveedor no lo mande; con tiros y sin xG, falta", () => {
+  expect(normalizeMetrics({ total_shots: 0 }).xg).toBe(0);
+  expect(normalizeMetrics({ total_shots: 2 }).xg).toBeNull();
+  expect(normalizeMetrics({}).xg).toBeNull();
+  expect(normalizeMetrics({ total_shots: 2, expected_goals: 0.4 }).xg).toBe(0.4);
 });

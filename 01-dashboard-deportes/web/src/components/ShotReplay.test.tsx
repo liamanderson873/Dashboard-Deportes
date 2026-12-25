@@ -88,8 +88,8 @@ it("hides the replay button with reduced motion, where it would do nothing", () 
 it.each([
   ["miss", "#ffffff", "8 6"],
   ["block", "#ffffff", "8 6"],
-  ["save", "#ffd35a", null],
-  ["goal", "#ffffff", null],
+  ["save", "#ffffff", null],
+  ["goal", "#ffd35a", null],
 ])("draws a %s trail like the map does", (outcome, stroke, dash) => {
   reducedMotion(true);
   const { container } = render(

@@ -236,7 +236,7 @@ export function NbaScatter({
           </button>
         ))}
       </div>
-      <div className="mb-4 grid gap-3 rounded-panel border border-border bg-surface-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-4 grid gap-3 rounded-panel border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3">
         <label className="flex min-w-0 flex-col gap-2">
           <span className="eyebrow">Eje horizontal (X)</span>
           <select
@@ -380,7 +380,7 @@ export function NbaScatter({
         </div>
       </div>
       {x === y && (
-        <p className="mb-4 rounded-control bg-accent-soft p-4 text-sm text-accent">
+        <p className="mb-4 rounded-control bg-card p-4 text-sm text-accent">
           Has elegido la misma estadística en ambos ejes. Cambia una para
           comparar dos dimensiones distintas.
         </p>

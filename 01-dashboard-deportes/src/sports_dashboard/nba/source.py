@@ -61,6 +61,11 @@ def validate_frame(dataset: str, season: int, frame: pd.DataFrame) -> None:
         raise SourceError(f"{dataset}: wrong season in provider file")
 
 
+def active_season():
+    now = datetime.now(UTC)
+    return now.year if now.month >= 10 else now.year - 1
+
+
 def load_frame(
     dataset: str, season: int, refresh: bool = False, cache: Path = CACHE
 ) -> tuple[pd.DataFrame, dict]:
@@ -71,7 +76,7 @@ def load_frame(
     fresh = (
         path.exists()
         and meta_path.exists()
-        and time.time() - path.stat().st_mtime < 86400
+        and (season < active_season() or time.time() - path.stat().st_mtime < 86400)
     )
     if fresh and not refresh:
         metadata = json.loads(meta_path.read_text(encoding="utf-8"))

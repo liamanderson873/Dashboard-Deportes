@@ -43,35 +43,17 @@ const activity: FootballActivity[] = Array.from({ length: 6 }, (_, i) => ({
           },
         ]
       : [],
-  passing: { attempted: 10, completed: 8, accuracy: 80 },
 }));
-it("filters by played games including games without shots and lets keyboard users select a shot", async () => {
+it("starts with the whole season, filters by match and lets keyboard users select a shot", async () => {
   const user = userEvent.setup();
-  render(
-    <FootballPlayerActivity
-      activity={activity}
-      name="Jugador"
-      base="/pd/2026"
-    />,
-  );
-  expect(screen.getByText("0 tiros localizados")).toBeTruthy();
-  await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
+  render(<FootballPlayerActivity activity={activity} name="Jugador" base="/pd/2026" />);
   expect(screen.getByText("1 tiros localizados")).toBeTruthy();
   await user.selectOptions(screen.getByLabelText("Explorar un tiro"), "105:0");
-  expect(screen.getByRole("status").textContent).toContain(
-    "probabilidad de gol",
-  );
+  expect(screen.getByRole("status").textContent).toContain("probabilidad de gol");
   await user.selectOptions(screen.getByLabelText("Filtrar por partido"), "100");
   expect(screen.getByText("0 tiros localizados")).toBeTruthy();
-  expect(
-    within(
-      screen.getByRole("table", { name: "Registro de pases por partido" }),
-    ).getAllByRole("row"),
-  ).toHaveLength(2);
-  await user.selectOptions(screen.getByLabelText("Partidos analizados"), "5");
-  expect(
-    (screen.getByLabelText("Filtrar por partido") as HTMLSelectElement).value,
-  ).toBe("");
+  await user.click(screen.getByRole("button", { name: "Últimos 5" }));
+  expect((screen.getByLabelText("Filtrar por partido") as HTMLSelectElement).value).toBe("");
 });
 it("shows exact zero, missing half data and actual half values separately", async () => {
   const user = userEvent.setup();
@@ -127,21 +109,24 @@ it("clears an unavailable outcome when the parent selects another match", async 
   ).toBe("");
 });
 
-it("links passing chart selection to the player match filter", async () => {
-  const user = userEvent.setup();
-  render(
-    <FootballPlayerActivity
-      activity={activity}
-      name="Jugador"
-      base="/pd/2026"
-    />,
-  );
-  await user.click(
-    screen.getByRole("button", { name: /Seleccionar partido 2026-11-20/ }),
-  );
-  expect(
-    (screen.getByLabelText("Filtrar por partido") as HTMLSelectElement).value,
-  ).toBe("100");
+it("splits the shots by how they were taken and filters the pitch with the choice", async () => {
+  const user = userEvent.setup(), [shot] = activity[5].shots;
+  const several = [{ ...activity[5], shots: [shot, { ...shot, key: "1", body: "left-foot", outcome: "miss", xg: 0.1 }, { ...shot, key: "2", body: "left-foot", situation: "corner", outcome: "save", xg: 0.3 }] }];
+  render(<FootballPlayerActivity activity={several} name="Jugador" base="/pd/2026" />);
+  const how = within(screen.getByRole("group", { name: "Con qué remata" }));
+  expect(how.getByRole("button", { name: "De cabeza: 1 tiro, 1 gol" })).toBeTruthy();
+  await user.click(how.getByRole("button", { name: "Con la izquierda: 2 tiros, 0 goles" }));
+  expect(screen.getByText("2 tiros localizados")).toBeTruthy();
+  expect(within(screen.getByRole("group", { name: "Cómo le llega" })).getByRole("button", { name: "De córner: 1 tiro, 0 goles" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
+  expect(screen.getByText("3 tiros localizados")).toBeTruthy();
+});
+
+it("shows a goalkeeper the shots of the rivals with who took each one", () => {
+  const faced = [{ ...activity[5], shooters: { 1: "Delantero" } }];
+  render(<FootballPlayerActivity activity={faced} name="Portero" base="/pd/2026" faced />);
+  expect(screen.getByRole("heading", { name: "Los tiros que le han hecho" })).toBeTruthy();
+  expect(within(screen.getByLabelText("Explorar un tiro")).getByRole("option", { name: /Delantero/ })).toBeTruthy();
 });
 
 const mapped = (over: Partial<MappedShot> & { key: string }): MappedShot => ({
@@ -169,7 +154,7 @@ it("draws each located shot on the pitch with its line to where it went", () => 
   expect(within(svg).getAllByRole("button")).toHaveLength(2);
   const goal = within(svg).getByRole("button", { name: "Minuto 12: Gol" });
   const miss = within(svg).getByRole("button", { name: "Minuto 40: Fuera" });
-  expect(goal.querySelector("line")?.getAttribute("stroke")).toBe("#ffffff");
+  expect(goal.querySelector("line")?.getAttribute("stroke")).toBe("#ffd35a");
   expect(miss.querySelector("line")?.hasAttribute("stroke-dasharray")).toBe(
     true,
   );
@@ -293,8 +278,7 @@ it("lists an unclassified shot in the table but not on the pitch", () => {
   expect(within(table).getByText("77′")).toBeTruthy();
 });
 
-it("leaves own goals out of the player's shot map", async () => {
-  const user = userEvent.setup();
+it("leaves own goals out of the player's shot map", () => {
   const withOwn = activity.map((r, i) =>
     i === 5
       ? {
@@ -306,47 +290,7 @@ it("leaves own goals out of the player's shot map", async () => {
   render(
     <FootballPlayerActivity activity={withOwn} name="Jugador" base="/pd/2026" />,
   );
-  await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
   expect(screen.getByText("1 tiros localizados")).toBeTruthy();
-});
-
-it("sums the shown shots in the lower third under the map", async () => {
-  const user = userEvent.setup();
-  const withMiss = activity.map((r, i) =>
-    i === 5
-      ? {
-          ...r,
-          shots: [
-            ...r.shots,
-            { ...r.shots[0], key: "1", outcome: "miss", xg: 0.15 },
-            { ...r.shots[0], key: "2", ownGoal: true, xg: 0.9 },
-          ],
-        }
-      : r,
-  );
-  const { container } = render(
-    <FootballPlayerActivity
-      activity={withMiss}
-      name="Jugador"
-      base="/pd/2026"
-      team={{ name: "Chelsea FC", localId: 61 }}
-    />,
-  );
-  const plate = () => container.querySelector(".lower-third") as HTMLElement;
-  const figure = (label: string) =>
-    within(plate()).getByText(label).nextElementSibling?.textContent;
-  expect(plate().textContent).toContain("Jugador, Chelsea FC");
-  // Últimos 5 partidos: el partido con tiros queda fuera.
-  expect(figure("Tiros")).toBe("0");
-  expect(figure("xG proveedor")).toBe("—");
-  await user.selectOptions(screen.getByLabelText("Partidos analizados"), "all");
-  // El autogol no es un tiro del jugador: ni cuenta ni suma xG.
-  expect(figure("Tiros")).toBe("2");
-  expect(figure("Goles")).toBe("1");
-  expect(figure("xG proveedor")).toBe("0,35");
-  // Franja del club, nunca su acento (el rótulo es blanco).
-  expect(plate().style.getPropertyValue("--club")).toBe("#034694");
-  expect(plate().style.getPropertyValue("--accent")).toBe("");
 });
 
 const sides = {

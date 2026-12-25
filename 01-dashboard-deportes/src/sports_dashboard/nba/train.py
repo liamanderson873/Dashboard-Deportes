@@ -23,7 +23,7 @@ from .features import FEATURES, build_games, matchup_features, with_schedule
 from .models import elo_probabilities, evaluate, fit_temporal
 from .shots import SHOT_FEATURES, normalize_shots, shot_features, train_shots
 from .simulation import simulate
-from .source import CACHE, load_frame
+from .source import CACHE, active_season, load_frame
 
 
 def save_model(connection, season, kind, metadata, predictions):
@@ -40,7 +40,7 @@ def save_model(connection, season, kind, metadata, predictions):
     )
 
 
-def run(engine, season, history=10, shot_history=3, runs=10_000):
+def run(engine, season, history=10, shot_history=3, runs=10_000, *, output=CACHE):
     if not 3 <= history <= 10 or not 3 <= shot_history <= 10:
         raise ValueError("History lengths must be between 3 and 10 seasons")
     logs = []
@@ -121,7 +121,7 @@ def run(engine, season, history=10, shot_history=3, runs=10_000):
     report["prediction_scope"] = (
         "Fuerza fija del equipo según el último corte de datos; descanso según encuentros previos del calendario publicado."
     )
-    joblib.dump(model, CACHE / f"logistic_{season}.joblib")
+    joblib.dump(model, output / f"logistic_{season}.joblib")
     with engine.begin() as connection:
         save_model(connection, season, "games", report, predictions)
     print("Game model held-out:", json.dumps(report["test"]), flush=True)
@@ -166,7 +166,7 @@ def run(engine, season, history=10, shot_history=3, runs=10_000):
         {"id": int(i), "p": float(p)} for i, p in zip(current_shots.id, probability, strict=True)
     ]
     shot_report["source"] = provenance
-    joblib.dump(shot_model, CACHE / f"shots_{season}.joblib")
+    joblib.dump(shot_model, output / f"shots_{season}.joblib")
     with engine.begin() as connection:
         connection.execute(
             text(
@@ -186,7 +186,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Train/evaluate NBA models on chronological seasons"
     )
-    parser.add_argument("--season", type=int, default=datetime.now(UTC).year)
+    parser.add_argument("--season", type=int, default=active_season())
     parser.add_argument("--history", type=int, default=10)
     parser.add_argument("--shot-history", type=int, default=3)
     parser.add_argument("--runs", type=int, default=10_000)

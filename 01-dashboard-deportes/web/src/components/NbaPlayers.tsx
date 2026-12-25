@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import {
   type NbaData,
@@ -13,7 +13,9 @@ import { NbaTeamLogo } from "./TeamCrest";
 import { NbaScatter } from "./NbaScatter";
 import { Picker, button, control } from "./NbaShared";
 import { NbaStar } from "./NbaStar";
-import { clubColor, clubVars } from "@/lib/club-colors";
+import { FigureCell, MovingRow, SortHead, WhoCell } from "./table-cells";
+import { columnMax } from "@/lib/column-max";
+import { clubColor, clubStripeVars, clubVars } from "@/lib/club-colors";
 
 export function NbaPlayersTable({
   data,
@@ -30,76 +32,54 @@ export function NbaPlayersTable({
   const [localSort, setLocalSort] = useState<{key:string; ascending:boolean} | null>(null);
   const sort = sortState ?? localSort;
   const setSort = onSortChange ?? setLocalSort;
-  const columns = ["Jugador", "Equipo", "Pos.", "PJ", "MIN", "PTS", "REB", "AST", "TS%", "Uso%", "Seguir"];
-  const metricKeys = [null, null, null, "gp", "min", "pts", "reb", "ast", "ts_pct", "usg_pct", null];
+  const columns = [["pts", "PTS"], ["reb", "REB"], ["ast", "AST"], ["ts_pct", "TS%"], ["usg_pct", "Uso%"], ["min", "MIN"], ["gp", "PJ"]] as const;
   const ordered = sort ? players.toSorted((a,b) => {
     const av = a.metrics[sort.key], bv = b.metrics[sort.key];
     if (av == null) return bv == null ? 0 : 1;
     if (bv == null) return -1;
     return (sort.ascending ? 1 : -1) * (av - bv);
   }) : players;
-  const max = Object.fromEntries(["pts", "reb", "ast", "ts_pct", "usg_pct"].map(k => [k, Math.max(0,...players.map(p => p.metrics[k] ?? 0))]));
+  const max = Object.fromEntries(columns.map(([k]) => [k, columnMax(players.map((p) => p.metrics[k]))]));
+  const teamOf = (p: NbaPlayer) => data.teams.find((t) => t.id === p.teamId);
   return (
-    <div className="data-table-shell player-data-table overflow-x-auto rounded-panel border border-border bg-card">
-      <table className="w-full text-left text-sm">
+    <div className="tabla data-table-shell player-data-table rounded-panel border border-border bg-card">
+      <div className="table-scroll" role="region" aria-label="Estadísticas de jugadores NBA" tabIndex={0}>
+      <table>
         <caption className="sr-only">
           Estadísticas de jugadores NBA, medias por partido
         </caption>
-        <thead className="bg-surface-2">
+        <thead>
           <tr>
-            {columns.map((h,index) => {
-              const key = metricKeys[index];
-              return <th key={h} scope="col" aria-sort={key && sort?.key === key ? sort.ascending ? "ascending" : "descending" : undefined} className="whitespace-nowrap px-3 py-3">
-                {key ? <button type="button" className="table-sort" aria-label={`Ordenar por ${h}`} onClick={() => {setSort({key, ascending: sort?.key === key ? !sort.ascending : false}); setLimit(50);}}>{h}<span aria-hidden="true">{sort?.key === key ? sort.ascending ? "↑" : "↓" : "↕"}</span></button> : h}
-              </th>;
+            <th scope="col">Jugador</th>
+            {columns.map(([key, label]) => {
+              const own = sort?.key === key;
+              return <SortHead key={key} label={label} name={`Ordenar por ${label}`} sort={own ? (sort.ascending ? "ascending" : "descending") : undefined}
+                onSort={() => { setSort({ key, ascending: own ? !sort.ascending : false }); setLimit(50); }} />;
             })}
+            <th scope="col">Seguir</th>
           </tr>
         </thead>
         <tbody>
-          {ordered.slice(0, limit).map((player) => (
-            <tr
-              key={player.id}
-              className="border-t border-border hover:bg-surface-2/50"
-            >
-              <th scope="row" className="min-w-44 px-3 py-3">
-                <Link
-                  className="font-semibold text-accent hover:underline"
-                  href={`/nba/${data.season}/jugador/${player.id}`}
-                >
-                  {player.name}
-                </Link>
-              </th>
-              <td className="px-3 py-3">
-                <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <NbaTeamLogo
-                    id={player.teamId}
-                    abbreviation={
-                      data.teams.find((t) => t.id === player.teamId)
-                        ?.abbreviation ?? "VAR"
-                    }
-                    size={28}
-                  />
-                  {data.teams.find((t) => t.id === player.teamId)
-                    ?.abbreviation ?? "Varios"}
-                </span>
-              </td>
-              <td className="px-3 py-3">{player.position ?? "—"}</td>
-              {["gp", "min", "pts", "reb", "ast", "ts_pct", "usg_pct"].map(
-                (k) => (
-                  <td key={k} className={`num whitespace-nowrap px-3 py-3 ${k === "pts" ? "table-key-metric" : ""}`}>
-                    {nbaValue(player.metrics, k)}
-                    {player.metrics[k] != null && max[k] > 0 && <span className="metric-track" aria-hidden="true"><i style={{width:`${Math.max(0,player.metrics[k]! / max[k] * 100)}%`}} /></span>}
-                  </td>
-                ),
-              )}
-              <td className="px-3 py-1">
-                <NbaStar id={player.id} name={player.name} />
-              </td>
-            </tr>
-          ))}
+          {ordered.slice(0, limit).map((player, i) => {
+            const team = teamOf(player);
+            return (
+              <MovingRow key={player.id} club={clubStripeVars(clubColor("nba", { id: player.teamId, name: team?.name }))}>
+                <WhoCell
+                  rank={sort && !sort.ascending ? i + 1 : undefined} name={player.name} href={`/nba/${data.season}/jugador/${player.id}`}
+                  badge={<NbaTeamLogo id={player.teamId} abbreviation={team?.abbreviation ?? "VAR"} size={34} />}
+                  note={<><span>{player.position ?? "—"}, </span>{team?.name ?? "varios equipos"}</>}
+                />
+                {columns.map(([k]) => (
+                  <FigureCell key={k} value={player.metrics[k]} max={max[k]} sorted={sort?.key === k}>{nbaValue(player.metrics, k)}</FigureCell>
+                ))}
+                <td className="tabla-star"><NbaStar id={player.id} name={player.name} /></td>
+              </MovingRow>
+            );
+          })}
         </tbody>
       </table>
-      <p className="table-footnote">Pulsa una cabecera numérica para ordenar. Las barras son relativas al máximo de cada columna en la muestra filtrada; — indica que no hay dato.</p>
+      </div>
+      <p className="table-footnote">Pulsa una cabecera numérica para ordenar. El color de cada cifra es relativo al máximo de su columna en la muestra filtrada; — indica que no hay dato.</p>
       {!players.length && (
         <p role="status" className="p-5 text-muted">
           No hay jugadores con estos filtros.
@@ -180,6 +160,7 @@ export function NbaPlayers({
         className="mb-5 flex flex-wrap gap-2"
         role="group"
         aria-label="Análisis de jugadores NBA"
+        data-own-tabs
       >
         {[
           ["explore", "Explorar"],
@@ -207,7 +188,7 @@ export function NbaPlayers({
       </div>
       {tab === "explore" ? (
         <>
-          <div className="mb-5 grid gap-3 rounded-panel border border-border bg-surface-2 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-5 grid gap-3 rounded-panel border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="flex flex-col gap-2">
               <span className="eyebrow">Buscar jugador</span>
               <input

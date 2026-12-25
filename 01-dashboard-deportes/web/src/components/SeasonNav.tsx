@@ -1,5 +1,5 @@
 import {StatisticsContextLink} from "./StatisticsContextLink";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { HistoricalSeasonSelect } from "./HistoricalSeasonSelect";
 import { formatSeason } from "@/lib/competitions";
 import { es } from "@/lib/es";
@@ -33,7 +33,7 @@ export function SeasonNav({
                 aria-current={isActive ? "page" : undefined}
                 className={`num inline-flex h-11 items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
                   isActive
-                    ? "bg-accent-soft text-accent"
+                    ? "bg-accent text-white"
                     : "text-muted hover:bg-surface-2 hover:text-fg"
                 }`}
               >

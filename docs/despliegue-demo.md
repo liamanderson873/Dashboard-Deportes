@@ -1,3 +1,7 @@
+# Despliegue de Marcador
+
+La demo usa una [copia privada en Vercel](../01-dashboard-deportes/docs/demo-sin-neon.md). La guía histórica de Neon que sigue se conserva como alternativa y requiere adaptar la protección de producción.
+
 # Publicar una demo reproducible de Marcador
 
 La aplicación completa necesita un servidor Next.js y PostgreSQL. La demo está publicada en **[marcador-xi.vercel.app](https://marcador-xi.vercel.app)** con **Vercel Hobby + Neon Free**, una copia precargada y región Frankfurt. No necesita las claves deportivas al navegar. El acceso sin cuenta, la base de solo lectura y los servicios públicos se verificaron el 14 de noviembre de 2026.

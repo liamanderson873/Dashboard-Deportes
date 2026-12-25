@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { numericAxis } from "@/lib/nba-visuals";
 import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";
@@ -16,12 +16,15 @@ export function NbaTrends({
   season,
   games = [],
   teams = [],
+  crests = {},
 }: {
   lines: TrendLine[];
   kind: "team" | "player";
   season: number;
   games?: NbaGame[];
   teams?: NbaTeam[];
+  /** The badge of the rival in each game. */
+  crests?: Record<string, string | null>;
 }) {
   const [selectedGame, setSelectedGame] = useState("");
   const [visual, setVisual] = useState<"bars" | "line">("bars");
@@ -52,11 +55,11 @@ export function NbaTrends({
   const axis = numericAxis([...series.map((l) => l.value), baseline]);
   const bars = visual === "bars" && series.length <= 10;
   const { ref, width } = usePlotWidth(sorted.length > 0);
-  const height = 300,
-    left = 56,
-    right = 16,
-    top = 24,
-    bottom = 50;
+  const height = 360,
+    left = 48,
+    right = 12,
+    top = 34,
+    bottom = 62;
   const sx = (i: number) =>
     left +
     (bars ? (i + 0.5) / series.length : series.length > 1 ? i / (series.length - 1) : 0.5) *
@@ -98,7 +101,7 @@ export function NbaTrends({
   return (
     <section
       aria-label="Tendencias recientes"
-      className="trend-chart my-7 rounded-panel border border-border bg-card p-4 sm:p-5"
+      className="trend-chart analysis-panel my-7 p-4 sm:p-5"
     >
       <h2 className="display mb-4 text-2xl font-bold">
         Forma reciente frente a la temporada
@@ -138,7 +141,7 @@ export function NbaTrends({
           </select>
         </label>
       </div>
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="trend-read">
         {[
           ["Periodo seleccionado", current],
           ["Media de temporada", baseline],
@@ -147,9 +150,9 @@ export function NbaTrends({
             current === null || baseline === null ? null : current - baseline,
           ],
         ].map(([label, value]) => (
-          <div key={String(label)} className="trend-metric-plate rounded-control bg-surface-2 p-4">
-            <p className="eyebrow">{label}</p>
-            <p className="score mt-3 text-3xl">
+          <div key={String(label)} className="trend-metric-plate">
+            <p>{label}</p>
+            <p className="score">
               {value === null ? "—" : nbaFormat(Number(value))}
             </p>
           </div>
@@ -177,7 +180,7 @@ export function NbaTrends({
                       x={left - 10}
                       y={sy(value) + 4}
                       textAnchor="end"
-                      fontSize="12"
+                      fontSize="14"
                       className="num"
                       fill="var(--muted)"
                     >
@@ -186,7 +189,7 @@ export function NbaTrends({
                   </g>
                 ))}
               </g>
-              <text x={left} y="14" fontSize="12" fill="var(--muted)">
+              <text x={left} y="14" fontSize="14" fill="var(--muted)">
                 {metric.endsWith("pct")
                   ? "Porcentaje (%)"
                   : metric === "min"
@@ -213,13 +216,11 @@ export function NbaTrends({
               )}
               {!bars && segments.filter(segment => segment.length > 1).map((segment, i) => <polygon key={`area-${i}`} points={`${segment[0].x},${height-bottom} ${segment.map(p => `${p.x},${p.y}`).join(" ")} ${segment[segment.length-1].x},${height-bottom}`} fill="var(--accent)" opacity="0.12" aria-hidden="true" />)}
               {!bars && segments.map((segment, i) => (
-                <polyline
-                  key={i}
-                  points={segment.map((p) => `${p.x},${p.y}`).join(" ")}
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="3"
-                />
+                <g key={i} fill="none" strokeLinejoin="round" strokeLinecap="round">
+                  {[["var(--club, var(--accent))", 11], ["#fff", 3]].map(([ink, wide]) => (
+                    <polyline key={ink} points={segment.map((p) => `${p.x},${p.y}`).join(" ")} stroke={String(ink)} strokeWidth={wide} />
+                  ))}
+                </g>
               ))}
               {series.map((p, i) =>
                 p.value === null ? null : (
@@ -239,7 +240,7 @@ export function NbaTrends({
                     className="cursor-pointer"
                   >
                     {bars && <>
-                      <rect x={sx(i) - Math.min(42, (width - left - right) / series.length * .55) / 2} y={sy(p.value)} width={Math.min(42, (width - left - right) / series.length * .55)} height={Math.max(0, sy(0) - sy(p.value))} fill={selected?.gameId === p.gameId ? "var(--club-secondary, var(--accent))" : "var(--club, var(--accent))"} opacity={selected?.gameId === p.gameId ? 1 : .75} rx="2" />
+                      <rect x={sx(i) - Math.min(86, (width - left - right) / series.length * .74) / 2} y={sy(p.value)} width={Math.min(86, (width - left - right) / series.length * .74)} height={Math.max(0, sy(0) - sy(p.value))} fill="var(--club, var(--accent))" fillOpacity={baseline !== null && p.value < baseline ? .3 : 1} stroke={selected?.gameId === p.gameId ? "var(--fg)" : "var(--club, var(--accent))"} strokeWidth={selected?.gameId === p.gameId ? 3 : 1.5} />
                       <rect x={sx(i) - 22} y={top} width="44" height={height - bottom - top} fill="transparent" />
                     </>}
                     {selected?.gameId === p.gameId && (
@@ -259,7 +260,7 @@ export function NbaTrends({
                       r="22"
                       fill="transparent"
                     />
-                    <circle
+                    {!bars && <circle
                       cx={sx(i)}
                       cy={sy(p.value)}
                       r={selected?.gameId === p.gameId ? 6 : 4.5}
@@ -268,19 +269,18 @@ export function NbaTrends({
                       strokeWidth="2"
                     >
                       <title>{`${nbaDate(p.date)}: ${nbaFormat(p.value)}`}</title>
-                    </circle>
+                    </circle>}
                     {series.length <= 10 &&
                       (width - left - right) / Math.max(1, series.length - 1) >
                         38 && (
                         <text
                           x={sx(i)}
                           y={
-                            sy(p.value) < top + 22
-                              ? sy(p.value) + 17
-                              : sy(p.value) - (baseline !== null && Math.abs(sy(p.value) - sy(baseline)) < 18 ? 24 : 10)
+                            sy(p.value) - (baseline !== null && Math.abs(sy(p.value) - sy(baseline)) < 18 ? 24 : 10)
                           }
                           textAnchor="middle"
-                          fontSize="12"
+                          fontSize="17"
+                          fontWeight="800"
                           fill="var(--fg)"
                           className="num"
                         >
@@ -290,14 +290,15 @@ export function NbaTrends({
                   </g>
                 ),
               )}
-              {bars && baseline !== null && <path d={`M${left} ${sy(baseline)}H${width - right}`} stroke="var(--subtle)" strokeDasharray="6 5" pointerEvents="none" />}
+              {bars && baseline !== null && <path d={`M${left} ${sy(baseline)}H${width - right}`} stroke="#ffd35a" strokeWidth="2.5" strokeDasharray="2 7" strokeLinecap="round" pointerEvents="none" />}
+              {bars && series.map((p, i) => { const src = crests[p.gameId]; return src && <image key={p.gameId} href={src} x={sx(i) - 14} y={height - bottom + 7} width="28" height="28" />; })}
               {dateTicks.map(
                 (i) =>
                   series[i] && (
                     <text
                       key={i}
                       x={sx(i)}
-                      y={height - bottom + 25}
+                      y={height - bottom + (bars ? 54 : 25)}
                       textAnchor={
                         i === 0
                           ? "start"
@@ -305,7 +306,7 @@ export function NbaTrends({
                             ? "end"
                             : "middle"
                       }
-                      fontSize="12"
+                      fontSize="14"
                       fill="var(--muted)"
                     >
                       {compactDate(series[i].date)}

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import {
   type NbaData,
@@ -67,7 +67,7 @@ export function NbaGameCards({
           </button>
         ))}
       </div>
-      <div className="mb-5 grid gap-3 rounded-panel border border-border bg-surface-2 p-4 sm:grid-cols-[1fr_1fr_auto]">
+      <div className="mb-5 grid gap-3 rounded-panel border border-border bg-card p-4 sm:grid-cols-[1fr_1fr_auto]">
         <label className="flex min-w-0 flex-col gap-2">
           <span className="eyebrow">Equipo</span>
           <select

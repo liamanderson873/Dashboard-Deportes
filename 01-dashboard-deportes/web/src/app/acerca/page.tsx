@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SiteBand } from "@/components/SiteBand";
 
 export const metadata: Metadata = {
@@ -109,7 +109,7 @@ export default function AboutPage() {
             ],
             [
               "Servir la aplicación",
-              "Next.js, React, TypeScript y Tailwind reúnen consultas de servidor e interacción en el navegador. PostgreSQL se aloja en Neon y la web en Vercel.",
+              "Next.js, React, TypeScript y Tailwind reúnen consultas de servidor e interacción en el navegador. La demo se aloja en Vercel y lee una copia de la temporada en PGlite.",
             ],
             [
               "Medir los modelos",
@@ -305,6 +305,12 @@ export default function AboutPage() {
             directo ni descarga datos al navegar. Un partido en curso puede
             conservar su estado anterior hasta la siguiente importación. La
             ausencia de datos se muestra con —; no se inventan ceros ni tiros.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            El estadio, la ciudad y el año de fundación de cada club se
+            revisaron en diciembre de 2026 con las páginas de la temporada de
+            Wikipedia y, cuando no coincidían, con la web del club. El aforo no
+            aparece porque las fuentes dan cifras distintas.
           </p>
           <a
             className="mt-3 inline-flex min-h-11 items-center font-semibold text-accent"

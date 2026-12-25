@@ -4,7 +4,7 @@ import {
   seedStandingsFixture,
   testSql,
 } from "../../../tests/helpers/test-db";
-import { getMatchdays, getMatchesByMatchday } from "@/lib/queries/matches";
+import { getLatestResults, getMatchdays, getMatchesByMatchday } from "@/lib/queries/matches";
 
 const sql = testSql();
 
@@ -71,5 +71,14 @@ describe("getMatchesByMatchday", () => {
     expect(rows[0].status).toBe("SCHEDULED");
     expect(rows[0].homeGoals).toBeNull();
     expect(rows[0].awayGoals).toBeNull();
+  });
+});
+
+describe("getLatestResults", () => {
+  test("newest first, only with a score, and no more than asked", async () => {
+    const all = await getLatestResults(sql, "PD", 2024);
+    expect(all.map((r) => r.id).sort()).toEqual([1, 2, 3]);
+    expect(all.map((r) => r.utcDate.getTime())).toEqual(all.map((r) => r.utcDate.getTime()).sort((a, b) => b - a));
+    expect((await getLatestResults(sql, "PD", 2024, 1)).map((r) => r.id)).toEqual([all[0].id]);
   });
 });

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import {useSyncExternalStore} from "react";
 import type {ComponentProps} from "react";
 export function StatisticsContextLink({href,...props}:Omit<ComponentProps<typeof Link>,"href">&{href:string}){

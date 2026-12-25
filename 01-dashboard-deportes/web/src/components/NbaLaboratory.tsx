@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ScenarioComparison } from "./ScenarioComparison";
 import { useEffect, useRef, useState } from "react";
 import type { NbaData } from "@/lib/nba";
@@ -154,7 +154,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
           </button>
         ))}
       </div>
-      <div className="mb-5 grid gap-3 rounded-panel border border-border bg-surface-2 p-4 sm:grid-cols-2">
+      <div className="mb-5 grid gap-3 rounded-panel border border-border bg-card p-4 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-2">
           <span className="eyebrow">Seguir un equipo</span>
           <select
@@ -342,14 +342,16 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
           )}
           {result && (
             <>
-              <div className="mb-5 rounded-panel border border-border-strong bg-surface-2 p-4 text-sm leading-relaxed">
+              <div className="mb-5 rounded-panel border border-border-strong bg-card p-4 text-sm leading-relaxed">
                 <strong>
                   {result.runs.toLocaleString("es-ES")} simulaciones de 82
                   partidos por equipo.
                 </strong>{" "}
                 Se usan {result.scheduledGames.toLocaleString("es-ES")}{" "}
-                encuentros publicados y se generan treinta emparejamientos
-                hipotéticos dependientes de NBA Cup. No son fixtures oficiales.
+                encuentros publicados
+                {result.syntheticGames.length > 0
+                  ? " y se generan treinta emparejamientos hipotéticos dependientes de NBA Cup. No son partidos oficiales."
+                  : ". Los cruces de NBA Cup ya jugados conservan su resultado. La final no cuenta para la temporada regular ni figura en los datos importados, así que se estima."}{" "}
                 Fuerza fija al {nbaDate(result.cutoff)}; descanso de los
                 encuentros sin fecha: un día. Los márgenes auxiliares y
                 desempates por puntos son aproximaciones del modelo, no
@@ -477,7 +479,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                 Probabilidades sobre todas las simulaciones. El error Monte
                 Carlo no representa toda la incertidumbre del modelo.
               </p>
-              <div className="mb-7 overflow-x-auto rounded-panel border border-border bg-card">
+              <div className="mb-7 tabla overflow-x-auto rounded-panel border border-border bg-card">
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">
                     Probabilidades {tab === "cup" ? "NBA Cup" : "playoffs"}
@@ -575,7 +577,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                 selected={Number(team)}
                 conference={conference}
               />
-              <details className="mt-5 rounded-panel border border-border bg-card p-4">
+              {result.syntheticGames.length > 0 && <details className="mt-5 rounded-panel border border-border bg-card p-4">
                 <summary className="min-h-11 font-semibold">
                   Ver los treinta emparejamientos hipotéticos del ejemplo
                 </summary>
@@ -590,7 +592,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
                     </li>
                   ))}
                 </ul>
-              </details>
+              </details>}
             </>
           )}
         </>
@@ -673,7 +675,7 @@ export function NbaLaboratory({ data }: { data: NbaData }) {
             {historyRows.length} pronósticos, cada uno con su corte, su emisión y
             su versión
           </p>
-          <div className="overflow-x-auto rounded-panel border border-border bg-card">
+          <div className="tabla overflow-x-auto rounded-panel border border-border bg-card">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 Historial prospectivo de predicciones

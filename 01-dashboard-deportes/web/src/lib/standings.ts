@@ -19,6 +19,7 @@ export type StandingRow = {
   points: number;
   /** Last 5 results, oldest first. */
   form: Result[];
+  recent?: {opponent:number; gf:number; ga:number}[];
 };
 
 export type StandingsSummary = {

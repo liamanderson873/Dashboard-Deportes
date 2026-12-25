@@ -5,7 +5,7 @@ con estadísticas individuales, comparación visual y modelos predictivos evalua
 
 Para entender cómo se conectan páginas, componentes, consultas y modelos, consulta [Marcador por dentro](../../docs/guia-explicada.md). El [índice de documentación](../../docs/README.md) reúne las guías del repositorio.
 
-Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar disponibilidad. Los estados de error no muestran detalles privados de conexión. **[Demo pública](https://marcador-xi.vercel.app)** con Vercel Hobby, Neon Free y conexión de solo lectura. Para reproducir y mantener esa copia precargada sin claves de proveedores, consulta [la guía de despliegue](../../docs/despliegue-demo.md).
+Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar disponibilidad. Los estados de error no muestran detalles privados de conexión. **[Demo pública](https://marcador-xi.vercel.app)** en Vercel, con una copia PGlite de solo lectura. Para actualizarla, consulta [la guía de publicación](../docs/demo-sin-neon.md).
 
 ## Calidad y capturas
 
@@ -16,7 +16,7 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
 
 ## Rutas
 
-- `/` redirige a la temporada más reciente de LaLiga (o de la primera liga con datos).
+- `/`: portada en 3D con el recorrido por la temporada y los enlaces a cada competición.
 - `/{liga}/{año}`, por ejemplo `/pl/2026`: clasificación. Ligas: `pd`, `sd` (Segunda División), `pl`, `sa`, `bl1`, `fl1`.
 - `/{liga}/{año}/resultados/{jornada}`: resultados por jornada (sin jornada, abre la última jugada).
 - `/{liga}/{año}/estadisticas`: explorador de estadísticas de jugadores y equipos, con métricas y medidas según cobertura. `/goleadores` conserva el acceso de compatibilidad a esta sección.
@@ -24,7 +24,8 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
 - `/{liga}/{año}/equipo/{id}`: ficha del equipo (datos del club, resumen, evolución de puntos por
   temporada, estadísticas por partido, plantilla de esa temporada y partidos).
 - `/{liga}/{año}/comparar?a={id}&b={id}`: comparador de dos equipos y enfrentamientos directos.
-- `/{liga}/{año}/jugadores`: explorador y comparación individual. `?tab=comparar` abre el comparador y conserva sus filtros en la URL.
+- `/{liga}/{año}/jugadores`: explorador y comparación individual. El listado y el álbum se filtran por equipo, país, posición, edad y minutos. `?tab=comparar` abre el comparador, con los dos máximos goleadores de la liga si no se indica a nadie, y conserva sus filtros en la URL; `la` y `lb` indican la liga de cada jugador cuando no es la de la página.
+- `/api/jugadores/{liga}/{año}`: jugadores de una liga con sus estadísticas. El comparador la pide al elegir a alguien de otra liga.
 - `/{liga}/{año}/jugador/{id}`: ficha de jugador del proveedor Bzzoiro, con mapa de tiros y gráfico de pases intentados/completados y precisión. Filtros de últimos 5/10 partidos, temporada y encuentro.
 - `/{liga}/{año}/partidos`: calendario, próximos encuentros primero y resultados recientes.
 - `/{liga}/{año}/partido/{id}`: detalle de partido con comparación de equipos (partido completo o cada mitad), eventos, alineaciones y mapa de tiros por equipo/jugador. Acceso desde resultados, calendario y fichas de equipos.
@@ -49,7 +50,7 @@ El panel de modelos publica evaluación temporal, calibración y supuestos. Las 
 
 ## Identidades visuales y logos
 
-Fútbol combina verde profundo y superficies claras; NBA utiliza azul noche, cobre y fondos cálidos. Los tokens semánticos cambian con el deporte renderizado, sin esperar a JavaScript. Las cabeceras muestran trazados decorativos de campo o cancha y las dos paletas tienen comprobaciones de contraste.
+La web se abre en modo oscuro; el botón de la barra superior pasa al claro y la elección se guarda en el navegador. Fútbol combina verde profundo y superficies claras; NBA utiliza azul noche, cobre y fondos cálidos. Los tokens semánticos cambian con el deporte renderizado, sin esperar a JavaScript. Las cabeceras muestran trazados decorativos de campo o cancha y las dos paletas tienen comprobaciones de contraste.
 
 `TeamCrest` sirve los escudos de fútbol almacenados en `public/logos/`; `NbaTeamLogo` utiliza los 30 logos NBA locales. `team-logos.json` conserva procedencia y SHA-256. Los recursos mantienen proporciones, colores y espacio reservado; un fallo de carga presenta la abreviatura. Consulta los [criterios visuales](../../docs/diseno/sistema-visual.md).
 

@@ -2,13 +2,30 @@
 
 import { MATCH_TIME_ZONE } from "@/lib/matches";
 
-import Link from "next/link";
+import { clubColor } from "@/lib/club-colors";
+import { vars } from "@/lib/css-vars";
+import { FootballTeamLogo } from "./TeamCrest";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { FootballEvidence, XgComparison } from "./FootballEvidence";
 import { FootballForecastHistory } from "./FootballForecastHistory";
 import type { FootballHistoryRow } from "@/lib/model-evidence";
 import { FootballProjectionTable } from "./FootballProjectionTable";
 import type { FootballModelReport } from "@/lib/football-models";
+import type { SeasonOutlook } from "@/lib/season-outlook";
+import { thousands } from "@/lib/es-format";
+import { LeagueSimulation, type Relegation } from "./immersive/LeagueSimulation";
+import { LEAGUES } from "@/lib/season-simulator";
+import { WhatIf } from "./immersive/WhatIf";
+
+const VIEWS = [
+  ["simulation", "Simulación de liga"],
+  ["fixtures", "Próximos partidos"],
+  ["history", "Historial"],
+  ["comparison", "Comparar xG"],
+  ["evidence", "Cómo funcionan"],
+] as const;
+type View = (typeof VIEWS)[number][0];
 
 const pct = (n: number) =>
   `${(n * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`;
@@ -19,18 +36,29 @@ export function FootballModels({
   segunda,
   base,
   history = [],
+  focusTeam,
+  outlook = null,
+  relegation = null,
+  initialView,
 }: {
+  /** View that opens, from the address. */
+  initialView?: string;
+  outlook?: SeasonOutlook | null;
+  relegation?: Relegation;
+  focusTeam?:number;
   history?: FootballHistoryRow[];
   report: FootballModelReport;
   segunda: boolean;
   base: string;
 }) {
-  const [view, setView] = useState<
-    "fixtures" | "simulation" | "evidence" | "comparison" | "history"
-  >("simulation");
+  const [view, setView] = useState<View>(VIEWS.find(([id]) => id === initialView)?.[0] ?? "simulation");
+  const show = (next: View) => {
+    setView(next);
+    window.history.replaceState(window.history.state, "", next === "simulation" ? location.pathname : `${location.pathname}?ver=${next}`);
+  };
   const [simulationView, setSimulationView] = useState<
     "table" | "probabilities"
-  >("table");
+  >(report.simulation ? "probabilities" : "table");
   const [showProvisional, setShowProvisional] = useState(true);
   const activeSimulation =
     report.simulation ??
@@ -44,6 +72,7 @@ export function FootballModels({
     | "promotion_playoff_place"
     | "top4"
   >("champion");
+  const [picked,setPicked]=useState(focusTeam);
   const fixtures = report.fixtures.filter((f) =>
     `${f.home} ${f.away}`
       .toLocaleLowerCase("es")
@@ -52,8 +81,29 @@ export function FootballModels({
   const simulations = [...(activeSimulation?.teams ?? [])].sort(
     (a, b) => (b[metric] ?? 0) - (a[metric] ?? 0),
   );
+  const focus = simulations.find(t=>t.local_id===picked && picked!=null) ?? simulations[0];
+  const projectedFixtures = focus ? report.fixtures.filter(f=>f.home_team_id===focus.team_id||f.away_team_id===focus.team_id).slice(0,2) : [];
+  const withChances = simulations.filter((t) => (t[metric] ?? 0) >= 0.0005);
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="studio-lab min-w-0 space-y-6">
+      <div
+        role="group"
+        aria-label="Secciones del laboratorio"
+        data-own-tabs
+        className="page-index"
+      >
+        {VIEWS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => show(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <details className="studio-info"><summary>Información del modelo · {new Date(report.created).toLocaleDateString("es-ES",{timeZone:MATCH_TIME_ZONE})} · Experimental</summary>
       <div className="rounded-panel border border-border bg-card p-5">
         <p className="font-semibold">Modelos experimentales · datos BSD</p>
         <p className="mt-2 text-sm text-muted">
@@ -79,31 +129,7 @@ export function FootballModels({
           </details>
         )}
       </div>
-      <div
-        role="group"
-        aria-label="Secciones del laboratorio"
-        className="flex w-fit max-w-full flex-wrap gap-2 rounded-control bg-card p-1"
-      >
-        {(
-          [
-            ["fixtures", "Próximos partidos"],
-            ["simulation", "Simulación de liga"],
-            ["evidence", "Cómo funcionan"],
-            ["comparison", "Comparar xG"],
-            ["history", "Historial"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={view === id}
-            onClick={() => setView(id)}
-            className={`min-h-11 rounded-control border border-border px-4 text-sm font-semibold ${view === id ? "bg-accent text-white" : "bg-card text-fg"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      </details>
       {view === "fixtures" && (
         <section className="space-y-4" aria-label="Predicciones de partidos">
           <label className="block text-sm font-semibold">
@@ -206,6 +232,18 @@ export function FootballModels({
           )}
         </section>
       )}
+      {view === "simulation" && outlook && (
+        <div className="mk mk-lab-live" data-tone="lab">
+          <section className="mk-panel" id="simulacion">
+            <h2>La liga, jugada {thousands(LEAGUES)} veces</h2>
+            <p className="mk-note">
+              Tu navegador juega los {outlook.fixtures.length} partidos que quedan con los goles que el modelo espera de cada equipo. Cada casilla dice en qué porcentaje acaba ahí.
+            </p>
+            <LeagueSimulation outlook={outlook} relegation={relegation} />
+          </section>
+          <WhatIf outlook={outlook} relegation={relegation} />
+        </div>
+      )}
       {view === "simulation" && (
         <section className="min-w-0 rounded-panel border border-border bg-card p-5">
           {!report.simulation && report.provisional_simulation && (
@@ -304,6 +342,25 @@ export function FootballModels({
               </button>
             ))}
           </div>
+          <div className="simulation-layout">
+          {focus && <div className="studio-projection">
+            <section><h3 className="display text-xl">{focus.name} · {decimal(focus.expected_points)} pts</h3>
+              <div className="studio-numbers"><div>Título<strong>{pct(focus.champion)}</strong></div>
+              <div>{segunda?"Ascenso directo":"Top 4"}<strong>{(segunda?focus.direct_promotion:focus.top4)!=null?pct((segunda?focus.direct_promotion:focus.top4)!):"—"}</strong></div>
+              <div>Descenso<strong>{pct(focus.relegation)}</strong></div></div>
+              <select aria-label="Equipo de la proyección" value={focus.local_id??""} onChange={e=>setPicked(Number(e.target.value))}>
+                {simulations.filter(t=>t.local_id!=null).map(t=><option key={t.team_id} value={t.local_id}>{t.name}</option>)}
+              </select>
+            </section>
+            <section><h3 className="display text-xl">Partidos proyectados</h3>
+              {projectedFixtures.length===0 && <p>No quedan partidos proyectados para este equipo.</p>}
+              {projectedFixtures.map(f=><div key={f.match_id} className="mt-3 text-xs">
+                <b>{f.home} · {f.away}</b>
+                <div className="studio-odds">{(["home","draw","away"] as const).map(k=><i key={k} style={{width:100*f.probabilities[k]+"%"}}/>)}</div>
+                Local {pct(f.probabilities.home)} · X {pct(f.probabilities.draw)} · Visitante {pct(f.probabilities.away)}
+              </div>)}
+            </section>
+          </div>}
           {simulationView === "table" && activeSimulation && (
             <FootballProjectionTable
               simulation={activeSimulation}
@@ -315,37 +372,25 @@ export function FootballModels({
           )}
           {simulationView === "probabilities" &&
             (simulations.length ? (
-              <div className="mt-5 space-y-4">
-                {simulations.map((t) => (
-                  <div
-                    key={t.team_id}
-                    className="grid grid-cols-[minmax(90px,1fr)_2fr_65px] items-center gap-3 text-sm"
-                  >
-                    <span className="truncate" title={t.name}>
-                      {t.local_id ? (
-                        <Link
-                          className="underline decoration-border underline-offset-4 hover:text-accent"
-                          href={`${base}/equipo/${t.local_id}`}
-                        >
-                          {t.name}
-                        </Link>
-                      ) : (
-                        t.name
-                      )}
-                    </span>
-                    <div className="h-3 overflow-hidden rounded-full bg-surface-2">
-                      <div
-                        className="h-full bg-accent"
-                        style={{
-                          width: `${Math.min(1, Math.max(0, t[metric] ?? 0)) * 100}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="num text-right font-bold">
-                      {t[metric] == null ? "—" : pct(t[metric]!)}
-                    </span>
-                  </div>
-                ))}
+              <div className="chances">
+                <ol>
+                  {withChances.map((t) => (
+                    <li key={t.team_id} style={vars({ "--v": t[metric]!, "--line": clubColor("football", { id: t.local_id, name: t.name }) ?? "#6b4bb0" })}>
+                      <FootballTeamLogo id={t.local_id ?? null} name={t.name} size={34} />
+                      {t.local_id ? <Link href={`${base}/equipo/${t.local_id}`}>{t.name}</Link> : <span>{t.name}</span>}
+                      <button type="button" className="num" aria-label={`${t.name}: ${pct(t[metric]!)}`} disabled={t.local_id == null} aria-pressed={t.team_id === focus?.team_id} onClick={() => { setPicked(t.local_id); if (window.innerWidth < 1100) document.querySelector<HTMLElement>(".studio-projection select")?.focus(); }}>
+                        <i /><b>{pct(t[metric]!)}</b>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                <p>Cada barra tiene 50 trozos: uno por cada 2 de cada 100 temporadas simuladas.</p>
+                {withChances.length < simulations.length && <div>
+                  <h3>En ninguna simulación, o casi</h3>
+                  {simulations.filter((t) => !withChances.includes(t)).map((t) => (
+                    <button key={t.team_id} type="button" title={t.name} aria-label={t.name} disabled={t.local_id == null} aria-pressed={t.team_id === focus?.team_id} onClick={() => setPicked(t.local_id)}><FootballTeamLogo id={t.local_id ?? null} name={t.name} size={32} /></button>
+                  ))}
+                </div>}
               </div>
             ) : (
               <p className="mt-5 text-muted">
@@ -359,6 +404,7 @@ export function FootballModels({
                 "Todavía no hay una simulación publicada para esta temporada."}
             </p>
           )}
+          </div>
           {activeSimulation?.simulated_at && (
             <p className="mt-4 text-xs text-muted">
               Simulación calculada el{" "}

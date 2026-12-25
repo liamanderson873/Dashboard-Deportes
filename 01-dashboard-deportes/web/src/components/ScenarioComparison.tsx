@@ -1,6 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { NbaTeam } from "@/lib/nba";
 import { nbaFormat, nbaProbability } from "@/lib/nba";
+import { clubColor } from "@/lib/club-colors";
+import { vars } from "@/lib/css-vars";
+import { NbaTeamLogo } from "./TeamCrest";
 import type { SimRow } from "@/lib/nba-simulator";
 export function ScenarioComparison({
   rows,
@@ -21,6 +24,7 @@ export function ScenarioComparison({
   const selected = rows
     .filter((r) => !selectedTeam || r.teamId === Number(selectedTeam))
     .slice(0, 6);
+  const longest = Math.max(0.01, ...selected.flatMap((r) => [r[key], baseline.find((b) => b.teamId === r.teamId)?.[key] ?? 0]));
   return (
     <section
       aria-label="Comparación visual de probabilidades"
@@ -41,51 +45,20 @@ export function ScenarioComparison({
           calculado y la marca, el escenario inicial.
         </p>
       </div>
-      <ol className="space-y-5">
+      <ol className="title-race">
         {selected.map((r) => {
           const base = baseline.find((b) => b.teamId === r.teamId),
             delta = base ? (r[key] - base[key]) * 100 : null,
             t = teams.find((t) => t.id === r.teamId);
           return (
-            <li key={r.teamId}>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 text-sm">
-                <Link
-                  className="inline-flex min-h-11 items-center font-semibold hover:underline"
-                  href={`/nba/${season}/equipo/${r.teamId}`}
-                >
-                  {t?.name ?? `Equipo ${r.teamId}`}
-                </Link>
-                <div className="flex gap-3">
-                  <strong className="num">{nbaProbability(r[key])}</strong>
-                  {delta !== null && (
-                    <span className="num text-xs text-subtle">
-                      {delta < 0 ? "−" : delta > 0 ? "+" : ""}
-                      {nbaFormat(Math.abs(delta), 1)} pp
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="relative">
-                <div className="probability-track">
-                  <span
-                    style={{
-                      width: `${100 * Math.max(0, Math.min(1, r[key]))}%`,
-                    }}
-                  />
-                </div>
-                {base && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-1 h-4 w-0.5 bg-on-ink"
-                    style={{
-                      left: `${100 * Math.max(0, Math.min(1, base[key]))}%`,
-                    }}
-                  />
-                )}
-              </div>
-              <p className="mt-1 text-xs text-subtle">
-                Inicial: {base ? nbaProbability(base[key]) : "No disponible"}
-              </p>
+            <li key={r.teamId} style={vars({ "--v": r[key] / longest, "--from": (base?.[key] ?? 0) / longest, "--line": clubColor("nba", { id: r.teamId }) ?? "#c8551b" })}>
+              <NbaTeamLogo id={r.teamId} abbreviation={t?.abbreviation} size={44} />
+              <Link href={`/nba/${season}/equipo/${r.teamId}`}>{t?.name ?? `Equipo ${r.teamId}`}</Link>
+              <span className="title-race-bar" aria-hidden="true"><i />{base && <u />}</span>
+              <strong className="num">{nbaProbability(r[key])}</strong>
+              <small>
+                {delta !== null && <b className="num">{`${delta < 0 ? "−" : delta > 0 ? "+" : ""}${nbaFormat(Math.abs(delta), 1)} pp`}</b>} Inicial: {base ? nbaProbability(base[key]) : "No disponible"}
+              </small>
             </li>
           );
         })}
@@ -96,7 +69,7 @@ export function ScenarioComparison({
         </p>
       )}
       <p className="mt-5 text-xs text-subtle">
-        Escala de 0 a 100%. Las diferencias se expresan en puntos porcentuales
+        La barra más larga es la probabilidad más alta. Las diferencias se expresan en puntos porcentuales
         (pp). Las condiciones pendientes de recalcular aún no están aplicadas.
       </p>
     </section>

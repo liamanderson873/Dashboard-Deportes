@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
 const base = process.argv[2] ?? "http://localhost:3000";
 const out = path.resolve(process.argv[3] ?? "artifacts/qa");
+const widths = process.argv[4]?.split(",").map(Number) ?? [390, 768, 1440];
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   executablePath:
@@ -29,6 +30,7 @@ const routes = [
   "/nba/2026/partido/0022600055",
   "/nba/2026/modelos",
   "/nba/2026/quinteto",
+  "/estado",
   "/acerca",
 ];
 const report = {
@@ -44,7 +46,7 @@ const report = {
 };
 const links = new Set();
 try {
-  for (const width of [390, 768, 1440]) {
+  for (const width of widths) {
     const context = await browser.newContext({
       viewport: { width, height: 1000 },
       reducedMotion: "reduce",
@@ -66,6 +68,9 @@ try {
         } catch {}
       });
       page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {
+        if (m.text().includes("Content Security Policy")) errors.push(m.text());
+      });
       page.on("response", (r) => {
         if (r.status() >= 400)
           network.push({ status: r.status(), url: r.url() });
@@ -232,12 +237,19 @@ try {
   report.interactions.push("Paired xG grouping changed");
   await page.getByRole("button", { name: "Historial", exact: true }).click();
   await page.getByLabel("Estado del pronóstico").selectOption("resolved");
-  if (await page.getByRole("table").count())
-    throw new Error("Pending ledger fabricated results");
-  report.interactions.push("Empty resolved history is explicit");
+  const empty = page.getByText("Todavía no hay resultados importados");
+  const table = page.getByRole("table", { name: /Pronósticos prepartido/ });
+  if ((await empty.count()) === (await table.count()))
+    throw new Error("Resolved history must show results or say there are none");
+  if ((await table.count()) && (await table.getByText("Pendiente").count()))
+    throw new Error("Pending forecasts listed as resolved");
+  report.interactions.push("Resolved history matches its results");
   await page.goto(base + "/pd/2026/partido/215745");
   await page.getByLabel("Fuente de calidad del tiro").selectOption("model");
   report.interactions.push("Shot source switched to own model");
+  const sitemap = await (await page.request.get(base + "/sitemap.xml")).text();
+  for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g))
+    links.add(new URL(url).pathname);
   for (const href of links) {
     const r = await page.request.get(base + href);
     const html = await r.text();

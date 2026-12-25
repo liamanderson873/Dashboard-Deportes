@@ -1,8 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { Series } from "@/lib/chart";
-import { LineChart } from "./LineChart";
 import { describe, expect, test, vi } from "vitest";
 import type { StandingRow } from "@/lib/standings";
 import { EmptyState } from "./EmptyState";
@@ -20,7 +18,6 @@ import { StandingsTable } from "./StandingsTable";
 import { TeamCrest } from "./TeamCrest";
 import { TeamHeader } from "./TeamHeader";
 import { ScoreBug } from "./ScoreBug";
-import { LowerThird } from "./LowerThird";
 import { LeagueHeader } from "./LeagueHeader";
 import { COMPETITIONS } from "@/lib/competitions";
 import { StatGrid } from "./StatGrid";
@@ -515,73 +512,6 @@ describe("team components", () => {
   });
 });
 
-describe("LineChart", () => {
-  const series: Series[] = [
-    {
-      id: "2024",
-      label: "2024/25",
-      highlight: true,
-      points: [
-        { x: 1, y: 3 },
-        { x: 2, y: 4 },
-      ],
-    },
-    {
-      id: "2023",
-      label: "2023/24",
-      highlight: false,
-      points: [
-        { x: 1, y: 0 },
-        { x: 2, y: 3 },
-      ],
-    },
-  ];
-  const render = () =>
-    renderToStaticMarkup(
-      <LineChart series={series} ariaLabel="Evolución" xLabel="Partido" yLabel="Puntos" />,
-    );
-
-  test("test_line_chart_has_role_img_label_and_one_path_per_series", () => {
-    const html = render();
-    expect(html).toContain('role="img"');
-    expect(html).toContain('aria-label="Evolución"');
-    // One SVG per width range (only one is displayed): each has one path per series.
-    const charts = html.match(/role="img"/g)?.length ?? 0;
-    expect(charts).toBeGreaterThan(0);
-    expect(html.match(/data-series="2024"/g)).toHaveLength(charts);
-    expect(html.match(/data-series="2023"/g)).toHaveLength(charts);
-    expect(html).toContain("Partido");
-    expect(html).toContain("Puntos");
-  });
-
-  test("test_line_chart_single_point_series_renders_a_marker", () => {
-    const html = renderToStaticMarkup(
-      <LineChart
-        series={[{ id: "2024", label: "2024/25", highlight: true, points: [{ x: 1, y: 3 }] }]}
-        ariaLabel="Evolución"
-        xLabel="Partido"
-        yLabel="Puntos"
-      />,
-    );
-    expect(html).toContain("<circle");
-  });
-
-  test("test_line_chart_labels_the_end_of_every_line_with_its_season", () => {
-    const html = render();
-    const charts = html.match(/role="img"/g)?.length ?? 0;
-    expect(html.split(">2024/25</text>")).toHaveLength(charts + 1);
-    expect(html.split(">2023/24</text>")).toHaveLength(charts + 1);
-  });
-
-  test("test_line_chart_legend_names_every_series", () => {
-    const html = render();
-    expect(html).toContain("2024/25");
-    expect(html).toContain("2023/24");
-    expect(html).toContain("temporada mostrada");
-    expect(html.match(/temporada mostrada/g)).toHaveLength(1);
-  });
-});
-
 describe("comparator components", () => {
   const teams = [
     { id: 1, name: "Alfa" },
@@ -750,35 +680,11 @@ describe("broadcast pieces", () => {
     expect(html).toContain("Aplazado");
     expect(html).not.toContain("–");
   });
-
-  test("lower third shows each figure with its label", () => {
-    const html = renderToStaticMarkup(
-      <LowerThird
-        crest={null}
-        tla="RAC"
-        title="Racing de Santander"
-        color="#009b3a"
-        figures={[
-          { label: "Puntos", value: "20" },
-          { label: "Posición", value: "6.º" },
-          { label: "Goles", value: "24" },
-        ]}
-      />,
-    );
-    expect(html).toContain("Racing de Santander");
-    for (const [label, value] of [
-      ["Puntos", "20"],
-      ["Posición", "6.º"],
-      ["Goles", "24"],
-    ]) {
-      expect(html).toMatch(new RegExp(`<dt[^>]*>${label}</dt><dd[^>]*>${value}</dd>`));
-    }
-    expect(html).toContain("--club:#009b3a");
-  });
 });
 
 describe("header titles", () => {
-  const h1 = (html: string) => html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+  /** Text of the heading, without the spans that animate each word. */
+  const h1 = (html: string) => (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "").replace(/<[^>]*>/g, "");
 
   test("league header h1 is the plain title", () => {
     const context = {

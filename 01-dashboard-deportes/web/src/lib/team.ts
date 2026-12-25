@@ -34,19 +34,6 @@ export function toTeamMatches(matches: MatchRow[], teamId: number): TeamMatch[] 
 
 const pointsOf = (result: Result, winPoints: number) => result === "W" ? winPoints : result === "D" ? 1 : 0;
 
-export type ProgressPoint = { points: number; cumulative: number };
-
-/** Cumulative points over the played matches, in date order. */
-export function pointsProgression(tm: TeamMatch[], winPoints = 3): ProgressPoint[] {
-  const played = tm.filter((t) => t.result !== null);
-  let cumulative = 0;
-  return played.map((t) => {
-    const points = pointsOf(t.result as Result, winPoints);
-    cumulative += points;
-    return { points, cumulative };
-  });
-}
-
 export type PositionGroup =
   | "goalkeepers"
   | "defenders"
