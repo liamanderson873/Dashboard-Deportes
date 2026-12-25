@@ -9,10 +9,14 @@ import { linear, paint, picture } from "../fondos/paint";
    The last lines cap the light so white text always reads on it. */
 const FRAGMENT = `
 precision highp float;
-uniform vec2 size, hand; uniform float time, press, split, stripes, grain;
+uniform vec2 size, hand, stripes; uniform float time, press, split, grain;
 uniform vec3 base, second, thread, base2, second2, thread2;
 #ifdef PRINT
-uniform sampler2D print; uniform vec4 spot; uniform vec3 ink;
+uniform sampler2D print, print2; uniform vec4 spot, spot2; uniform vec3 ink, ink2;
+float printed(sampler2D art, vec4 place, vec2 q) {
+  vec2 t = (q - place.xy) / place.zw + .5;
+  return t.x > 0. && t.x < 1. && t.y > 0. && t.y < 1. ? texture2D(art, vec2(t.x, 1. - t.y)).a : 0.;
+}
 #endif
 float folds(vec2 q) {
   float drape = q.x + .30 * sin(q.y * 1.15 + time * .20) + .10 * sin(q.y * 2.9 - time * .27);
@@ -29,11 +33,17 @@ void main() {
   vec2 slope = vec2(folds(q + vec2(e, 0.)) - h, folds(q + vec2(0., e)) - h) / e;
   vec3 n = normalize(vec3(-slope * .17, 1.));
   vec2 w = q + slope * .022;
-  float side = split * smoothstep(-.012, .012, w.x + w.y * .28);
+#ifdef PRINT
+  // A seam holds the cloth: it folds less than the rest.
+  vec2 sewn = q + slope * .007;
+#else
+  vec2 sewn = w;
+#endif
+  float seam = sewn.x + sewn.y * .28, side = split * smoothstep(-.012, .012, seam);
   vec3 a = mix(base, base2, side), b = mix(second, second2, side), c = mix(thread, thread2, side);
-  float period = stripes > .5 ? .46 : 1.9;
+  float striped = side < .5 ? stripes.x : stripes.y, period = striped > .5 ? .46 : 1.9;
   float u = abs(fract(w.x / period + .25) - .5) * 2., edge = abs(u - .5) * period * .5;
-  vec3 col = mix(a, b, smoothstep(.488, .512, u) * (stripes > .5 ? 1. : .8));
+  vec3 col = mix(a, b, smoothstep(.488, .512, u) * (striped > .5 ? 1. : .8));
   col = mix(col, c, (1. - smoothstep(.0022, .0045, abs(edge - .014))) * .62);
   vec2 k = gl_FragCoord.xy / grain;
   float knit = sin(k.x * 1.57 + sin(k.y * 1.57) * .9) * sin(k.y * .785);
@@ -41,12 +51,17 @@ void main() {
   float light = max(0., dot(n, lamp)), shine = pow(max(0., dot(n, normalize(lamp + vec3(0., 0., 1.)))), 26.);
   col = col * (.16 + 1.15 * light * light) * (1. + knit * .055) + (col * .5 + .035) * shine * .75;
   col *= 1. - .34 * dot(q, q) / (1. + size.x * size.x / (size.y * size.y));
+#ifdef PRINT
+  // Where the two shirts are sewn together, even when they are the same one.
+  col *= 1. - split * .6 * exp(-abs(seam) * 20.);
+  col = mix(col, vec3(.34) * (.3 + light), split * (1. - smoothstep(.0016, .0046, abs(abs(seam) - .017))) * step(.36, fract(sewn.y * 21.)));
+#endif
   float lum = dot(col, vec3(.2126, .7152, .0722));
   col *= lum > 0. ? .165 * (1. - exp(-lum / .165)) / lum : 1.;
 #ifdef PRINT
-  vec2 t = (q + slope * .010 - spot.xy) / spot.zw + .5;
-  float mark = t.x > 0. && t.x < 1. && t.y > 0. && t.y < 1. ? texture2D(print, vec2(t.x, 1. - t.y)).a : 0.;
-  col = mix(col, ink * (.16 + 1.02 * light * light) * (1. + knit * .04) + shine * .05, mark * .96);
+  vec2 on = q + slope * .010;
+  float mark = mix(printed(print, spot, on), printed(print2, spot2, on), side);
+  col = mix(col, mix(ink, ink2, side) * (.16 + 1.02 * light * light) * (1. + knit * .04) + shine * .05, mark * .96);
 #endif
   gl_FragColor = vec4(pow(col, vec3(1. / 2.2)), 1.);
 }`;
@@ -61,7 +76,7 @@ export function ClubCloth({ cloth, rival }: { cloth: Cloth; rival?: Cloth }) {
       for (const [name, hex] of Object.entries({ base: one.base, second: one.second, thread: one.thread, base2: two.base, second2: two.second, thread2: two.thread }))
         gl.uniform3fv(at(name), linear(hex));
       gl.uniform1f(at("split"), other ? 1 : 0);
-      gl.uniform1f(at("stripes"), one.stripes && !other ? 1 : 0);
+      gl.uniform2f(at("stripes"), one.stripes && !other ? 1 : 0, 0);
     });
   }, [dyes]);
   return <div className="ficha-cloth" aria-hidden="true"><canvas ref={host} /></div>;
@@ -97,35 +112,45 @@ function letter(art: HTMLCanvasElement, family: string, name: string, number: nu
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/** The back of a player's shirt: the name and the number printed on the club's cloth. */
-export function ShirtBack({ cloth, ink, name, number }: { cloth: Cloth; ink: string; name: string; number: number | null }) {
+export type Print = { cloth: Cloth; ink: string; name: string; number: number | null };
+
+/** The back of a player's shirt: the name and the number printed on the club's cloth. With a rival, both shirts sewn together. */
+export function ShirtBack({ rival, ...own }: Print & { rival?: Print }) {
   const host = useRef<HTMLCanvasElement>(null);
-  const { base, second, thread, stripes } = cloth;
+  const shirts = JSON.stringify([own, ...(rival ? [rival] : [])]);
   useEffect(() => {
-    const canvas = host.current!, word = fullSurname(name).toLocaleUpperCase("es"), family = getComputedStyle(canvas).fontFamily;
-    let gone = false;
+    const canvas = host.current!, worn = JSON.parse(shirts) as Print[], family = getComputedStyle(canvas).fontFamily;
+    let gone = false, clean = () => {};
     const stop = paint(canvas, `#define PRINT\n${FRAGMENT}`, (gl, at, again) => {
-      for (const [slot, hex] of Object.entries({ base, second, thread, base2: base, second2: second, thread2: thread, ink })) gl.uniform3fv(at(slot), linear(hex));
-      gl.uniform1f(at("split"), 0);
-      gl.uniform1f(at("stripes"), stripes ? 1 : 0);
-      gl.uniform1i(at("print"), 0);
-      const art = Object.assign(document.createElement("canvas"), { width: PRINT, height: PRINT });
-      picture(gl, 0);
-      picture(gl, 0, art);
-      document.fonts.load(`800 145px ${family}`, word).catch(() => []).then(() => {
-        if (gone) return;
-        letter(art, family, word, number);
-        picture(gl, 0, art);
-        again();
+      const textures = [0, 1].map((slot) => {
+        const { cloth, ink, name, number } = worn[slot] ?? worn[0], tail = slot ? "2" : "";
+        for (const [dye, hex] of Object.entries({ base: cloth.base, second: cloth.second, thread: cloth.thread, ink })) gl.uniform3fv(at(dye + tail), linear(hex));
+        const texture = picture(gl, slot);
+        gl.uniform1i(at(`print${tail}`), slot);
+        if (!worn[slot]) return texture;
+        const art = Object.assign(document.createElement("canvas"), { width: PRINT, height: PRINT }), word = name && fullSurname(name).toLocaleUpperCase("es");
+        picture(gl, slot, art);
+        document.fonts.load(`800 145px ${family}`, word).catch(() => []).then(() => {
+          if (gone) return;
+          letter(art, family, word, number);
+          picture(gl, slot, art);
+          again();
+        });
+        return texture;
       });
-      // Beside the name on a wide screen, above it on a phone.
+      clean = () => textures.forEach((texture) => gl.deleteTexture(texture));
+      gl.uniform1f(at("split"), worn.length - 1);
+      gl.uniform2f(at("stripes"), Number(worn[0].cloth.stripes), Number(worn.at(-1)!.cloth.stripes));
       return () => {
         const shape = canvas.width / canvas.height;
-        if (shape > 1.1) gl.uniform4f(at("spot"), shape * 0.45, 0.1, 1.9, 1.9);
-        else gl.uniform4f(at("spot"), 0, 0.32, Math.min(1.25, shape * 1.9), Math.min(1.25, shape * 1.9));
+        // Two shirts share the width, each one in the middle of its half. One alone goes beside the name on a wide screen, above it on a phone.
+        const side = worn.length > 1 ? Math.min(1.36, shape * 0.86) : shape > 1.1 ? 1.9 : Math.min(1.25, shape * 1.9);
+        const [x, y] = worn.length > 1 ? [-shape / 2, 0.14] : shape > 1.1 ? [shape * 0.45, 0.1] : [0, 0.32];
+        gl.uniform4f(at("spot"), x, y, side, side);
+        gl.uniform4f(at("spot2"), -x, y, side, side);
       };
     });
-    return () => { gone = true; stop(); };
-  }, [base, second, thread, stripes, ink, name, number]);
+    return () => { gone = true; clean(); stop(); };
+  }, [shirts]);
   return <div className="club-hero-shirt" aria-hidden="true"><canvas ref={host} /></div>;
 }

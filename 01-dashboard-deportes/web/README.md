@@ -24,7 +24,7 @@ Incluye `/acerca` con el contexto del proyecto y `/api/health` para comprobar di
 - `/{liga}/{año}/equipo/{id}`: ficha del equipo (datos del club, resumen, evolución de puntos por
   temporada, estadísticas por partido, plantilla de esa temporada y partidos).
 - `/{liga}/{año}/comparar?a={id}&b={id}`: comparador de dos equipos y enfrentamientos directos.
-- `/{liga}/{año}/jugadores`: explorador y comparación individual. El listado y el álbum se filtran por equipo, país, posición, edad y minutos. `?tab=comparar` abre el comparador y conserva sus filtros en la URL; `la` y `lb` indican la liga de cada jugador cuando no es la de la página.
+- `/{liga}/{año}/jugadores`: explorador y comparación individual. El listado y el álbum se filtran por equipo, país, posición, edad y minutos. `?tab=comparar` abre el comparador, con los dos máximos goleadores de la liga si no se indica a nadie, y conserva sus filtros en la URL; `la` y `lb` indican la liga de cada jugador cuando no es la de la página.
 - `/api/jugadores/{liga}/{año}`: jugadores de una liga con sus estadísticas. El comparador la pide al elegir a alguien de otra liga.
 - `/{liga}/{año}/jugador/{id}`: ficha de jugador del proveedor Bzzoiro, con mapa de tiros y gráfico de pases intentados/completados y precisión. Filtros de últimos 5/10 partidos, temporada y encuentro.
 - `/{liga}/{año}/partidos`: calendario, próximos encuentros primero y resultados recientes.

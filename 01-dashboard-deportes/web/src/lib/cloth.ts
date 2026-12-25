@@ -1,4 +1,4 @@
-import { clubColor, clubProfileVars, contrastRatio, footballClub, shirtColors, type TeamKey } from "./club-colors";
+import { clubColor, clubProfileVars, contrastRatio, footballClub, onDark, shirtColors, type TeamKey } from "./club-colors";
 
 export type Cloth = { base: string; second: string; thread: string; stripes: boolean };
 
@@ -33,6 +33,9 @@ export function clothFor(team: TeamKey): Cloth {
   };
 }
 
+/** Cloth of one colour, for a shirt that is nobody's yet. */
+export const plainCloth = (base: string): Cloth => ({ base, second: darker(base, 0.62), thread: "#ffffff", stripes: false });
+
 /** Numbers that are neither white nor the colour of the thread. */
 const INK: Record<string, string> = { "81": "#f2b632" };
 /** What the name and the number are printed with on that cloth. */
@@ -61,4 +64,11 @@ export function kitsFor(team: TeamKey | null, rival: TeamKey | null): { shooter:
   }
   const shirt = KEEPERS.reduce((best, c) => (Math.min(apart(c, shooter.shirt), apart(c, other.shirt)) > Math.min(apart(best, shooter.shirt), apart(best, other.shirt)) ? c : best));
   return { shooter, rival: other, keeper: { shirt, trim: shirt, shorts: shirt, socks: shirt, gloves: true } };
+}
+
+/** A colour for each of two players on a dark plate. When their clubs look alike, the second one takes its other colour or a neutral one. */
+export function duelColors(one: TeamKey, two: TeamKey): [string, string] {
+  const mine = onDark(clubColor("football", one) ?? "#8b929a");
+  const options = [clubColor("football", two) ?? "#8b929a", shirtColors(two).trim, "#ffd35a", "#8fd0ff"].flatMap((c) => (c ? onDark(c) : []));
+  return [mine, options.find((c) => apart(c, mine) >= 110)!];
 }

@@ -20,7 +20,7 @@ export const pe = {
   star:'Seguir',unstar:'Dejar de seguir',favorites:'Jugadores seguidos',favoriteTeams:'Equipos seguidos',noFavorites:'Aún no sigues jugadores. Usa «Seguir» en el explorador o en una ficha.',noTeams:'Aún no sigues equipos. Añádelos desde el selector de seguimiento.',
   compareA:'Primer jugador',compareB:'Segundo jugador',choose:'Selecciona un jugador',samePlayer:'Elige dos jugadores distintos.',compareHint:'Selecciona dos jugadores para comparar su rendimiento.',
   searchByName:'Nombre del jugador o de su equipo…',clearPlayer:'Quitar jugador',noPlayerMatches:'No se encontraron jugadores. Prueba otro nombre o equipo.',
-  searchCount:(total:number,shown:number)=>`${total} coincidencias${total>shown?`, ${shown} sugerencias; escribe para afinar`:''}`,
+  searchCount:(total:number,shown:number)=>`${total} ${total===1?'coincidencia':'coincidencias'}${total>shown?`, ${shown} sugerencias; escribe para afinar`:''}`,
   upcomingMatches:'Próximos',recentResults:'Resultados',wholeSeason:'Toda la temporada',matchView:'Vista de partidos',nextMatch:'Siguiente partido',liveMatch:'En juego',postponedMatch:'Aplazado',cancelledMatch:'Cancelado',moreMatches:'Ver más partidos',
   nearestFirst:'Primero el siguiente encuentro por disputarse.',newestFirst:'Resultados desde el más reciente.',oldestFirst:'Calendario del primer partido al último.',noUpcoming:'No hay próximos partidos en los datos disponibles. Puedes consultar los resultados o toda la temporada.',
   recent:'Registro de partidos',evolution:'Evolución de goles y asistencias',similar:'Jugadores similares',noSimilar:'No hay una muestra suficiente para calcular similitudes fiables con estos filtros.',

@@ -14,20 +14,22 @@ function program(gl: WebGLRenderingContext, fragment: string) {
   return gl.getProgramParameter(made, gl.LINK_STATUS) ? made : null;
 }
 
-/** Puts a picture in a slot of the shader. Until it is there the slot holds plain grey. */
+/** Puts a picture in a slot of the shader. Until it is there the slot holds plain grey, in a texture that it returns. */
 export function picture(gl: WebGLRenderingContext, slot: number, source?: TexImageSource) {
   const { TEXTURE_2D: flat } = gl;
   gl.activeTexture(gl.TEXTURE0 + slot);
   if (!source) {
-    gl.bindTexture(flat, gl.createTexture());
+    const texture = gl.createTexture();
+    gl.bindTexture(flat, texture);
     gl.texImage2D(flat, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
-    return;
+    return texture;
   }
   gl.texImage2D(flat, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   const { width, height } = source as HTMLCanvasElement, tiles = [width, height].every((n) => n > 1 && !(n & (n - 1)));
   if (tiles) gl.generateMipmap(flat);
   gl.texParameteri(flat, gl.TEXTURE_MIN_FILTER, tiles ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
   for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(flat, side, tiles ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE);
+  return null;
 }
 
 /** The photo of real blades that every pitch uses, in slot 0. */
@@ -126,5 +128,6 @@ export function paint(canvas: HTMLCanvasElement, fragment: string, setup: (gl: W
     document.removeEventListener("visibilitychange", run);
     window.removeEventListener("pointermove", move);
     root.removeEventListener("pointerleave", leave);
+    gl.deleteProgram(made);
   };
 }

@@ -33,23 +33,16 @@ import { PageIndex } from "./PageIndex";
 import { useMemo, useState } from "react";
 import {
   aggregatePlayers,
-  metricKeys,
-  metricValue,
-  percentile,
   RANK_MINUTES,
   similarPlayers,
-  type Aggregate,
   type Metric,
   type MetricMode,
-  isPlayerPercentage,
   type PlayerData,
 } from "@/lib/player-analytics";
-import { playerMetrics } from "@/lib/statistics";
 import { pe, fmt } from "@/lib/players-es";
-import { control } from "./PlayerShared";
 import { PlayerStar } from "./PlayerFollow";
 import { Coverage } from "./TeamPlayerStats";
-import { Radar, SERIES } from "./immersive/PlayerPlots";
+import { Radar } from "./immersive/PlayerPlots";
 import { Segmented } from "./immersive/kit";
 import { AlikeSection } from "./fichas/Alike";
 import { Folded } from "./fichas/Folded";
@@ -59,103 +52,6 @@ import { PlayerStrip } from "./fichas/SeasonStrip";
 import { FootballTeamLogo, footballCrestSrc } from "./TeamCrest";
 import { dayMonth } from "@/lib/es-format";
 
-export function Comparison({
-  one,
-  two,
-  per90,
-  cohort,
-  minimum,
-  sides,
-}: {
-  one: Aggregate;
-  two: Aggregate;
-  per90: boolean | MetricMode;
-  cohort: Aggregate[];
-  minimum: number;
-  /** Where each one plays. */
-  sides: { base: string; league: string; club: { localId: number | null; name: string } }[];
-}) {
-  const leagues = [...new Set(sides.map((side) => side.league))];
-  const [group, setGroup] = useState("all");
-  const groups: Record<string, Metric[]> = Object.fromEntries([...new Set(playerMetrics.map(m=>m.category))].map(category=>[category,playerMetrics.filter(m=>m.category===category).map(m=>m.key as Metric)]));
-  const shown = groups[group] ?? metricKeys;
-  const profiles = [one, two].filter((r) => r.player.position !== "G" && r.minutes >= RANK_MINUTES);
-  return (
-    <>
-      {profiles.length === 2 && (
-        <section className="mk mb-6">
-          <div className="mk-panel mk-versus">
-            <h2>Cómo juega cada uno</h2>
-            <p className="mk-legend">
-              {profiles.map((r, i) => <span key={i}><i style={{ background: SERIES[i] }} />{r.player.name}</span>)}
-            </p>
-            <Radar rows={profiles} cohort={cohort} />
-            <p className="mk-note">De 0 a 100, a cuántos de cada cien jugadores de su posición supera cada uno por 90 minutos.</p>
-          </div>
-        </section>
-      )}
-      <label className="mb-4 flex max-w-xs flex-col gap-2 text-sm text-muted">
-        Métricas de la comparación
-        <select
-          className={control}
-          value={group}
-          onChange={(e) => setGroup(e.target.value)}
-        >
-          <option value="all">Todas las métricas</option>
-          {Object.keys(groups).map(category=><option key={category} value={category}>{category}</option>)}
-        </select>
-      </label>
-      <div className="tabla overflow-x-auto rounded-panel border border-border bg-card">
-        <table className="compare-table w-full text-left text-sm">
-          <caption className="sr-only">{pe.tabs.comparar}</caption>
-          <thead>
-            <tr className="bg-surface-2">
-              <th className="p-3">Estadística</th>
-              {[one, two].map(({ player }, i) => (
-                <th key={i} className="p-3">
-                  <span className="compare-head">
-                    <FootballTeamLogo id={sides[i].club.localId} name={sides[i].club.name} size={40} />
-                    <span>
-                      <Link className="entity-link" href={`${sides[i].base}/jugador/${player.id}`}>{player.name}</Link>
-                      <small>{sides[i].club.name}, {sides[i].league}</small>
-                    </span>
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th className="p-3">{pe.minutes}</th>
-              <td className="num p-3">{fmt(one.minutes, 0)}</td>
-              <td className="num p-3">{fmt(two.minutes, 0)}</td>
-            </tr>
-            {shown.map((k) => (
-              <tr key={k} className="border-t border-border">
-                <th scope="row" className="p-3">
-                  {pe.metrics[k]}
-                </th>
-                {[one, two].map((r, i) => {
-                  const pc = percentile(r, cohort, k, minimum);
-                  return (
-                    <td key={i} className="num p-3">
-                      <strong>{fmt(metricValue(r, k, per90))}{isPlayerPercentage(k)?" %":""}</strong>
-                      <span className="mt-1 block text-xs text-subtle">
-                        {r.coveredMatches[k]}/{r.matches} {pe.observed}
-                        {pc ? `, percentil ${fmt(pc.value, 0)} (n=${pc.size})` : ""}
-                      </span>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-3 text-xs text-subtle">{leagues.length > 1 && `${pe.acrossLeagues(leagues.join(" y "))} `}{pe.percentile}</p>
-    </>
-  );
-}
 const RECENT = [["shots", "Tiros"], ["goals", "Goles"], ["assists", "Asistencias"], ["passes", "Pases"], ["xg", "xG"]] as const;
 const KEEPER_RECENT = [["saves", "Paradas"], ["goalsConceded", "Goles encajados"], ["highClaims", "Balones por alto"], ["passes", "Pases"]] as const;
 const PERIODS = [["season", pe.season], ["five", pe.five]] as const;
@@ -244,7 +140,7 @@ export function PlayerProfile({
         <section className="mk-panel ficha-style">
           <h2>Cómo juega</h2>
           {data.ranks && whole.minutes >= RANK_MINUTES ? <>
-              <Radar rows={[whole]} ranks={data.ranks} color="var(--club-readable, #145c39)" />
+              <Radar rows={[whole]} ranks={data.ranks} colors={["var(--club-readable, #145c39)"]} />
               <p className="mk-note">De 0 a 100, a cuántos de cada cien jugadores de su posición supera por 90 minutos. La línea gruesa es la mitad.</p>
             </> : <p className="mk-note">Hace falta haber jugado {RANK_MINUTES} minutos para comparar su perfil.</p>}
           <div className="mk-btn-row">

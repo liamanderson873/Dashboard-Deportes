@@ -11,11 +11,9 @@ import {
   type PlayerData,
 } from "@/lib/player-analytics";
 import { pe } from "@/lib/players-es";
-import { competitionBySlug } from "@/lib/competitions";
 import { nationalityLabel } from "@/lib/translate";
 import { togglePersonal } from "@/lib/personal-state";
 import { FootballTeamLogo } from "./TeamCrest";
-import { PlayerCompare, type Side } from "./PlayerCompare";
 import { searchPlayers } from "@/lib/player-browsing";
 import { LineupPitch } from "./LineupPitch";
 import { MatchCards } from "./UpcomingMatchCards";
@@ -47,15 +45,7 @@ export function PlayerWorkbench({
   initial?: Record<string, string>;
   surface?: "players" | "following" | "lineup";
 }) {
-  const [tab, setTab] = useState(
-    surface === "following"
-      ? "favoritos"
-      : surface === "lineup"
-        ? "once"
-        : initial.tab === "comparar"
-          ? "comparar"
-          : "explorar",
-  );
+  const tab = surface === "following" ? "favoritos" : surface === "lineup" ? "once" : "explorar";
   const [query, setQuery] = useState(initial.q ?? ""),
     [team, setTeam] = useState(initial.team ?? ""),
     [country, setCountry] = useState(initial.pais ?? ""),
@@ -75,11 +65,6 @@ export function PlayerWorkbench({
     [mode, setMode] = useState<MetricMode>(initial.mode === "90" ? "90" : initial.mode === "game" ? "game" : "total");
   const [view, setView] = useState<"list" | "album">(initial.vista === "album" ? "album" : "list");
   const per90 = mode === "90";
-  const home = base.split("/")[1];
-  const [[a, b], setSides] = useState<[Side, Side]>(() => [
-    { league: competitionBySlug(initial.la ?? "")?.slug ?? home, id: initial.a ?? "" },
-    { league: competitionBySlug(initial.lb ?? "")?.slug ?? home, id: initial.b ?? "" },
-  ]);
   const { state, update, failed } = usePersonal();
   const min = Math.max(0, Number(minimum) || 0);
   const rows = useMemo(
@@ -122,7 +107,6 @@ export function PlayerWorkbench({
     if (surface !== "players") return;
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries({
-      tab,
       q: query,
       team,
       pais: country,
@@ -132,10 +116,6 @@ export function PlayerWorkbench({
       sort,
       period,
       mode,
-      a: a.id,
-      la: a.league === home ? "" : a.league,
-      b: b.id,
-      lb: b.league === home ? "" : b.league,
       vista: view === "album" ? "album" : "",
     })) {
       if (v) p.set(k, v);
@@ -147,8 +127,6 @@ export function PlayerWorkbench({
     );
   }, [
     base,
-    home,
-    tab,
     query,
     team,
     country,
@@ -158,8 +136,6 @@ export function PlayerWorkbench({
     sort,
     period,
     mode,
-    a,
-    b,
     view,
     surface,
   ]);
@@ -167,80 +143,12 @@ export function PlayerWorkbench({
   return (
     <>
       <Coverage data={data} />
-      {surface === "players" && (
-        <nav aria-label={pe.title} className={`scroll-row mb-6 gap-2 ${tab === "comparar" ? "hidden xl:flex" : "flex"}`}>
-          {Object.entries(pe.tabs)
-            .filter(([id]) => id === "explorar" || id === "comparar")
-            .map(([id, label]) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={tab === id}
-                onClick={() => setTab(id)}
-                className={`${button} shrink-0 ${tab === id ? "!border-accent !bg-accent-soft !text-accent" : ""}`}
-              >
-                {label}
-              </button>
-            ))}
-        </nav>
-      )}
       {failed && (
         <p role="status" className="mb-4 text-loss">
           {pe.storageError}
         </p>
       )}
-      {tab === "comparar" && (
-        <>
-          <div className="statistics-controls">
-            <Field label={pe.period}>
-              <select
-                className={control}
-                value={period}
-                onChange={(e) => setPeriod(e.target.value as "season" | "five")}
-              >
-                <option value="season">{pe.season}</option>
-                <option value="five">{pe.five}</option>
-              </select>
-            </Field>
-            <Field label={pe.mode}>
-              <select
-                className={control}
-                value={mode}
-                onChange={(e) => setMode(e.target.value as MetricMode)}
-              >
-                <option value="total">{pe.totals}</option>
-                <option value="game">{pe.perGame}</option>
-                <option value="90">{pe.per90}</option>
-              </select>
-            </Field>
-            <Field label={pe.minMinutes}>
-              <input
-                className={control}
-                type="number"
-                min="0"
-                max="10000"
-                step="30"
-                value={minimum}
-                onChange={(e) => setMinimum(e.target.value)}
-              />
-            </Field>
-          </div>
-          <p className="mb-5 max-w-4xl text-xs leading-relaxed text-subtle">
-            {pe.formula}
-          </p>
-          {per90 && min < (period === "five" ? 90 : 180) && (
-            <p role="status" className="mb-4 text-sm text-loss">
-              {pe.smallSample}
-            </p>
-          )}
-        </>
-      )}
-      {!data.players.length &&
-      tab !== "once" &&
-      tab !== "favoritos" &&
-      tab !== "partidos" ? (
-        <Empty />
-      ) : null}
+      {!data.players.length && tab === "explorar" && <Empty />}
       {tab === "explorar" && (
         <>
           {/* Same filter pattern as Estadísticas: the essentials stay visible, the rest folds away. */}
@@ -417,17 +325,6 @@ export function PlayerWorkbench({
             />
           )}
         </>
-      )}
-      {tab === "comparar" && (
-        <PlayerCompare
-          data={data}
-          base={base}
-          sides={[a, b]}
-          onSide={(index, side) => setSides(index ? [a, side] : [side, b])}
-          period={period}
-          mode={mode}
-          minimum={Math.max(min, period === "five" ? 90 : 180)}
-        />
       )}
       {tab === "favoritos" && (
         <>

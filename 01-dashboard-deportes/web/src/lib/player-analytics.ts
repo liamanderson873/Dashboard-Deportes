@@ -42,6 +42,8 @@ export type PlayerData = {
   peers?: Record<"season" | "five", ReturnType<typeof similarPlayers>>;
   /** Place of a profile among the players of its position, per 90 minutes of the season. */
   ranks?: Record<Metric, Rank>;
+  /** Shirt number of each player, where it is known. */
+  numbers?: Record<number, number>;
   /** Who a profile is measured against. */
   field?: SheetPlayer[];
   ready: boolean; players: Player[]; teams: PlayerTeam[]; appearances: Appearance[]; matches: PlayerMatch[]; imported: string | null };

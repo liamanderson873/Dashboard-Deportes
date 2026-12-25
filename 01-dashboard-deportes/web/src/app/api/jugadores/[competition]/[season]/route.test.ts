@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 const query = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ getSql: () => ({}) }));
-vi.mock("@/lib/queries/players", () => ({ getPlayerData: query }));
+vi.mock("@/lib/queries/players", () => ({ getPlayerData: query, getShirtNumbers: async () => new Map([[8, 9]]) }));
 import { GET } from "./route";
 afterEach(() => vi.resetAllMocks());
 const ask = (competition: string, season: string) => GET(new Request("http://x"), { params: Promise.resolve({ competition, season }) });
@@ -26,6 +26,7 @@ it("answers with the players of the league and their totals, without the matches
   expect(body.players).toEqual(league.players);
   expect(body.teams).toEqual(league.teams);
   expect(body.summaries.season[8].slice(0, 2)).toEqual([90, 1]);
+  expect(body.numbers).toEqual({ 8: 9 });
   expect(body.appearances).toEqual([]);
 });
 

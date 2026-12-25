@@ -36,6 +36,7 @@ export function LeagueHeader({
   bug,
   club,
   count,
+  stage,
   index = [],
 }: {
   context: LeagueContext;
@@ -49,6 +50,8 @@ export function LeagueHeader({
   club?: ClubHeroIdentity;
   /** One figure of the season, on flaps beside the title. */
   count?: HeroCount;
+  /** Header of its own in place of the league's; it gets the season control. */
+  stage?: (season: ReactNode) => ReactNode;
   /** What the page has, for the strip that stays in sight. */
   index?: IndexEntry[];
 }) {
@@ -89,7 +92,7 @@ export function LeagueHeader({
           </p>
         </div>
         <div className="relative flex shrink-0 flex-col gap-4 md:items-end">{seasonControl}</div>
-      </header> : <StandHeader
+      </header> : stage ? stage(seasonControl) : <StandHeader
         slug={competition.slug}
         title={title ?? competition.name}
         subtitle={subtitle}

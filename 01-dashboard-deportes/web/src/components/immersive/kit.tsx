@@ -72,7 +72,7 @@ export function Segmented<T extends string | number>({ label, value, onChange, o
   label: string;
   value: T;
   onChange: (value: T) => void;
-  options: readonly (readonly [T, string])[];
+  options: readonly (readonly [T, ReactNode])[];
 }) {
   return (
     <div className="mk-segmented" role="group" aria-label={label}>

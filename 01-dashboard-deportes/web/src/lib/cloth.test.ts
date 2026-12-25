@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import teams from "./club-photo-teams.json";
-import { clothFor, inkFor, kitsFor } from "./cloth";
+import { clothFor, duelColors, inkFor, kitsFor } from "./cloth";
 import { contrastRatio } from "./club-colors";
 
 it("weaves both colours for the clubs that play in stripes", () => {
@@ -42,5 +42,15 @@ it("prints every club's numbers in a colour that stands out from both stripes", 
   for (const { teamId: id } of teams) {
     const { base, second } = clothFor({ id });
     for (const dye of [base, second]) expect(contrastRatio(inkFor({ id }), dye), `${id} on ${dye}`).toBeGreaterThanOrEqual(3);
+  }
+});
+
+it("gives two players a colour each, whichever their clubs are", () => {
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const clubs = [{ id: null }, ...teams.map(({ teamId: id }) => ({ id }))];
+  for (const one of clubs) for (const two of clubs) {
+    const [a, b] = duelColors(one, two);
+    expect(b, `${one.id} ${two.id}`).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(Math.hypot(...rgb(a).map((c, i) => c - rgb(b)[i])), `${one.id} ${two.id}`).toBeGreaterThanOrEqual(110);
   }
 });

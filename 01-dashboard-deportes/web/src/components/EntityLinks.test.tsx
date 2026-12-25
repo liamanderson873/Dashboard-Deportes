@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {afterEach,expect,it,vi} from "vitest";
 import {cleanup,render,screen} from "@testing-library/react";
-import {Comparison} from "./PlayerProfile";
+import {Comparison} from "./PlayerCompare";
 import {LineupPitch} from "./LineupPitch";
 import {aggregatePlayers,type PlayerData} from "@/lib/player-analytics";
 import {EMPTY_PERSONAL} from "@/lib/personal-state";
@@ -17,8 +17,8 @@ const data:PlayerData={ready:true,imported:null,teams:[],matches:[],appearances:
 // jsdom loads no fonts; the painted name of the league waits for them.
 Object.defineProperty(document,'fonts',{value:{ready:Promise.resolve()}});
 it("opens both players from a football comparison",()=>{
- const rows=aggregatePlayers(data.players,data.appearances);
- render(<Comparison one={rows[0]} two={rows[1]} per90={false} cohort={rows} minimum={0} sides={[1,2].map(()=>({base:"/pd/2026",league:"LaLiga",club:{localId:null,name:"Sin equipo"}}))}/>);
+ const rows=aggregatePlayers(data.players,data.appearances),side={base:"/pd/2026",league:"LaLiga",club:{localId:null,name:"Sin equipo"}};
+ render(<Comparison one={rows[0]} two={rows[1]} mode="total" aspect="" onAspect={()=>{}} cohort={rows} minimum={0} sides={[side,side]}/>);
  expect(screen.getByRole('link',{name:'Jugador conocido'}).getAttribute('href')).toBe('/pd/2026/jugador/45');
  expect(screen.getByRole('link',{name:'Otro jugador'}).getAttribute('href')).toBe('/pd/2026/jugador/46');
 });

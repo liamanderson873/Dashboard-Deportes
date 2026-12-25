@@ -67,10 +67,8 @@ const KEEPER: Axes = [
   ["Paradas", "saves"], ["En el área", "shotsInsideSaved"], ["Por alto", "highClaims"], ["De puños", "punches"],
   ["Pases", "completedPasses"], ["Pases largos", "completedLongBalls"], ["Recuperaciones", "recoveries"],
 ];
-export const SERIES = ["#a8163f", "#2a5fc4", "#b86e00"] as const;
-
 /** Percentile per 90 minutes against players of the same position. Unknown values are left out of the shape's claim. */
-export function Radar({ rows, cohort = [], ranks, color }: { rows: Aggregate[]; cohort?: Aggregate[]; ranks?: Record<Metric, Rank>; color?: string }) {
+export function Radar({ rows, cohort = [], ranks, colors = ["#a8163f"] }: { rows: Aggregate[]; cohort?: Aggregate[]; ranks?: Record<Metric, Rank>; colors?: readonly string[] }) {
   const motion = useMotionOn();
   const axes = rows[0].player.position === "G" ? KEEPER : FIELD;
   const at = (i: number, r: number) => {
@@ -98,9 +96,9 @@ export function Radar({ rows, cohort = [], ranks, color }: { rows: Aggregate[]; 
       {rows.map((row, j) => (
         <m.path
           key={`${j}-${row.player.id}`}
-          fill={color ?? SERIES[j]}
+          fill={colors[j]}
           fillOpacity={rows.length > 1 ? 0.13 : 0.22}
-          stroke={color ?? SERIES[j]}
+          stroke={colors[j]}
           strokeWidth="2.6"
           strokeLinejoin="round"
           initial={motion ? { d: shape(() => 4) } : false}
@@ -110,23 +108,20 @@ export function Radar({ rows, cohort = [], ranks, color }: { rows: Aggregate[]; 
       ))}
       {axes.map(([label], i) => {
         const [x, y] = at(i, 113);
-        const single = rows.length === 1;
         return (
           <text
             key={label}
             x={x.toFixed(1)}
-            y={(y + (i || !single ? 4 : -9)).toFixed(1)}
+            y={(y + (i ? 4 : -9)).toFixed(1)}
             textAnchor={Math.abs(x) < 20 ? "middle" : x > 0 ? "start" : "end"}
             fontSize="12"
             fontWeight="600"
             fill="#3b463f"
           >
             {label}
-            {single && (
-              <tspan x={x.toFixed(1)} dy="1.1em" fontWeight="800" fill="#16201a">
-                {values[0][i] === null ? "—" : Math.round(values[0][i]!)}
-              </tspan>
-            )}
+            <tspan x={x.toFixed(1)} dy="1.1em" fontWeight="800" fill="#16201a">
+              {values.map((row, j) => <tspan key={j} dx={j ? 7 : 0} fill={rows.length > 1 ? colors[j] : undefined}>{row[i] === null ? "—" : Math.round(row[i])}</tspan>)}
+            </tspan>
           </text>
         );
       })}
