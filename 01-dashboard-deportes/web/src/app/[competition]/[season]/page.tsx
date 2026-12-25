@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ACTION_SECONDARY, EmptyState } from "@/components/EmptyState";
 import { KpiCell, KpiStrip } from "@/components/KpiStrip";
 import { LeagueHeader } from "@/components/LeagueHeader";

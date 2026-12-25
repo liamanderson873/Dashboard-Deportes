@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TableToolbar, foldTableName } from "./TableToolbar";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { es } from "@/lib/es";
 import type { ScorerRow } from "@/lib/queries/scorers";
 import { teamHref } from "@/lib/sections";

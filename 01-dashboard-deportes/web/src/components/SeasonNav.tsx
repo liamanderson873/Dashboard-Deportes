@@ -1,5 +1,5 @@
 import {StatisticsContextLink} from "./StatisticsContextLink";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { HistoricalSeasonSelect } from "./HistoricalSeasonSelect";
 import { formatSeason } from "@/lib/competitions";
 import { es } from "@/lib/es";

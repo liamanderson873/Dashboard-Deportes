@@ -7,6 +7,19 @@ import tempfile
 from pathlib import Path
 
 from export_demo import ROOT, export
+from PIL import Image, ImageOps
+
+PHOTO_SIDE = 2560
+
+
+def copy_photo(source: Path, dest: Path):
+    """Send a lighter photo; the original stays in the project."""
+    with Image.open(source) as original:
+        photo = ImageOps.exif_transpose(original)
+        photo.thumbnail((PHOTO_SIDE, PHOTO_SIDE))
+        photo.save(dest, original.format, quality=82, optimize=True, progressive=True, icc_profile=original.info.get("icc_profile"))
+    if dest.stat().st_size >= source.stat().st_size:
+        shutil.copyfile(source, dest)
 
 
 def stage(folder: Path):
@@ -49,7 +62,7 @@ def stage(folder: Path):
             raise ValueError("Archivo privado o enlace inesperado")
         dest = target / item
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, dest)
+        (copy_photo if item.startswith("public/photos/") else shutil.copyfile)(source, dest)
     if not (target / "demo-data/snapshot.tar.gz").is_file():
         raise ValueError("Falta la copia de datos")
 

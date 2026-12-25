@@ -1,7 +1,7 @@
 "use client";
 
 import { animate } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clubColor, onDark } from "@/lib/club-colors";
 import { vars } from "@/lib/css-vars";

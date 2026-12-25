@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { es } from "@/lib/es";
 import { FigureCell } from "./table-cells";
 import { columnMax } from "@/lib/column-max";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";
 import { es } from "@/lib/es";
 import { formatMatchDate, kickoffLabel, plateStatus } from "@/lib/matches";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { shirtName } from "@/lib/es-format";
 import { nbaValue, type NbaPlayer } from "@/lib/nba";
 import { vars } from "@/lib/css-vars";

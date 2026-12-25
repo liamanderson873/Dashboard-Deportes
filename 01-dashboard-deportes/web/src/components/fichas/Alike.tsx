@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { alikeColours, closest, orbit, thread } from "@/lib/alike";
 import { clubColor, shirtColors } from "@/lib/club-colors";

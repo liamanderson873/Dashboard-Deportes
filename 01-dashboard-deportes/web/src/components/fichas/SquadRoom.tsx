@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { vars } from "@/lib/css-vars";
 import { decimal, shirtName } from "@/lib/es-format";

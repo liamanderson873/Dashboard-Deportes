@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AnimatePresence, motion as m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useMotionOn } from "../immersive/kit";

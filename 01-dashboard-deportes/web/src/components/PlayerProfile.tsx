@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { FigureCell, WhoCell } from "./table-cells";
 import { columnMax } from "@/lib/column-max";
 import { clubColor, clubStripeVars } from "@/lib/club-colors";

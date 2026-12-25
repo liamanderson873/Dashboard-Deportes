@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { motion as m } from "motion/react";
 import { TableToolbar, foldTableName } from "./TableToolbar";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { es } from "@/lib/es";
 import { vars } from "@/lib/css-vars";
 import { clubColor, clubVars } from "@/lib/club-colors";

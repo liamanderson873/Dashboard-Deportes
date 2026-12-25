@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { vars } from "@/lib/css-vars";
 import { decimal } from "@/lib/es-format";

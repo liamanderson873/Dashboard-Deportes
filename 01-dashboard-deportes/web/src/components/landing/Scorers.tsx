@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AnimatePresence, motion as m } from "motion/react";
 import { useState } from "react";
 import { clubColor } from "@/lib/club-colors";

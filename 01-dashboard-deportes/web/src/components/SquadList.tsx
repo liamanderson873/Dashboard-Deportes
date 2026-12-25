@@ -1,5 +1,5 @@
 import { es } from "@/lib/es";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { SquadPlayer } from "@/lib/queries/team";
 import { ageOn, positionGroup, type PositionGroup } from "@/lib/team";
 import { nationalityLabel } from "@/lib/translate";

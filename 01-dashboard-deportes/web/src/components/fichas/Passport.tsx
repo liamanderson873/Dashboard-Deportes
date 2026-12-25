@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clubColor, clubProfileVars, contrastRatio } from "@/lib/club-colors";
 import { vars } from "@/lib/css-vars";

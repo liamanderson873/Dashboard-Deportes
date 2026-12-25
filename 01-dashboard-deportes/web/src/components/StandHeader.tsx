@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import type { SeasonClub } from "@/lib/queries/standings";
 import { lookOf, lookVars } from "@/lib/league-look";

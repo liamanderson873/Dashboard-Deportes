@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { FootballShot } from "@/lib/football-events";
 import { shotXg, xgPercent, xgSourceLabel, type FootballXgSource } from "@/lib/football-xg";

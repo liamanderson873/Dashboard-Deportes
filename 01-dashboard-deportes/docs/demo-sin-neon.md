@@ -14,6 +14,12 @@ El publicador prepara una carpeta temporal con la web, la vinculación a Vercel 
 
 Cada instancia carga la copia al recibir la primera consulta. Reutiliza consultas durante cinco minutos con un máximo de 256 entradas y un presupuesto aproximado de 16 MiB de resultados serializados. Una versión nueva empieza con su propia caché. Los arranques en frío, la transferencia web y la ejecución siguen consumiendo recursos de Vercel.
 
+## Consumo en el plan gratuito
+
+- La CDN de Vercel guarda durante una hora cada página que alguien ha abierto, y después la renueva sin hacer esperar a la visita (`demoCache` en `web/next.config.ts`). Al publicar se empieza de cero. La salud, el buscador y el simulador de la NBA no se guardan.
+- Los enlaces usan `web/src/components/Link.tsx`, que pide la página siguiente cuando el puntero llega al enlace. `next/link` la pedía por cada enlace visible.
+- `copy_photo`, en `scripts/publish_snapshot.py`, sube las fotos de clubes con 2.560 píxeles como máximo. Las originales no cambian.
+
 ## Actualizaciones independientes
 
 - `actualizar-futbol.cmd` permite importar y entrenar, importar solo datos, repetir la simulación con las tasas guardadas o entrenar con los datos locales. Si solo importas, el modelo conserva la fecha de su informe anterior. Recalcular la simulación exige pronósticos para el calendario restante.

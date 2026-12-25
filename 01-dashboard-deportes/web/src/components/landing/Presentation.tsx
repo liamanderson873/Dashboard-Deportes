@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { dayMonth, thousands } from "@/lib/es-format";
 import type { Landing } from "@/lib/queries/landing";
 import { LEAGUES } from "@/lib/season-simulator";

@@ -1,5 +1,5 @@
 import {StatisticsContextLink} from "./StatisticsContextLink";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
 import { lookOf } from "@/lib/league-look";
 import { LeagueLogo } from "./LeagueLogo";

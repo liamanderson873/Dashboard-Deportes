@@ -1,7 +1,7 @@
 "use client";
 
 import { motion as m } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import type { ClubVars } from "@/lib/club-colors";
 import { vars } from "@/lib/css-vars";

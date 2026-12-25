@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { numericAxis } from "@/lib/nba-visuals";
 import { usePlotWidth } from "./usePlotWidth";
 import { useState } from "react";

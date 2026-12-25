@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { hexBins, hexHeat, type Hex } from "@/lib/shot-density";
 import { shotDifficulty } from "@/lib/nba-visuals";
 import { shotZone, shotZoneLabels, zoneSummary } from "@/lib/nba-trends";

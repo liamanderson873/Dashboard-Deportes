@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRef, useState, type PointerEvent } from "react";
 import { decimal } from "@/lib/es-format";
 import { outcomeLabel, replayAt, replayLength, type Replay } from "@/lib/replay";

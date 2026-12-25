@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SiteBand } from "@/components/SiteBand";
 import { COMPETITIONS } from "@/lib/competitions";
 import { getSql } from "@/lib/db";

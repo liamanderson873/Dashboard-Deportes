@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { es } from "@/lib/es";
 import type { MatchdaySummary } from "@/lib/queries/matches";
 import { sectionHref } from "@/lib/sections";

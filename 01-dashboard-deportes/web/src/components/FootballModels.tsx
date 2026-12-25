@@ -5,7 +5,7 @@ import { MATCH_TIME_ZONE } from "@/lib/matches";
 import { clubColor } from "@/lib/club-colors";
 import { vars } from "@/lib/css-vars";
 import { FootballTeamLogo } from "./TeamCrest";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { FootballEvidence, XgComparison } from "./FootballEvidence";
 import { FootballForecastHistory } from "./FootballForecastHistory";

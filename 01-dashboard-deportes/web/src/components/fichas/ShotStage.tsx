@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { kitsFor } from "@/lib/cloth";
 import { vars } from "@/lib/css-vars";

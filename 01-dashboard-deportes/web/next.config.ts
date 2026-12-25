@@ -23,10 +23,17 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// The data of the demo only change when it is published again, so the CDN serves the page somebody already opened.
+// An hour, not longer: a page that failed halfway through still answers 200.
+const demoCache = {
+  source: "/((?!_next/|api/health|api/buscar|api/nba/|.*\\.).*)",
+  headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=3600, stale-while-revalidate=86400" }],
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{
+    return [...(process.env.MARCADOR_SNAPSHOT === "1" ? [demoCache] : []), {
       source: "/(.*)",
       headers: [
         { key: "Content-Security-Policy", value: contentSecurityPolicy },

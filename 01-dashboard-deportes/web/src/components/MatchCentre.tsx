@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { FigureCell, WhoCell } from "./table-cells";
 import { FootballTeamLogo } from "./TeamCrest";
 import { columnMax } from "@/lib/column-max";

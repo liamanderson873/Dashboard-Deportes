@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Saira } from "next/font/google";
 import { es } from "@/lib/es";
-import Link from "next/link";
+import Link from "@/components/Link";
 import "./globals.css";
 import "./studio.css";
 import "./immersive.css";

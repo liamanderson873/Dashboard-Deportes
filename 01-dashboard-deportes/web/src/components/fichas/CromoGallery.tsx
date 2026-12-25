@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { contrastRatio, shirtColors } from "@/lib/club-colors";
 import { CROMO_LISTS, type Cromo, type CromoMetric } from "@/lib/cromos";

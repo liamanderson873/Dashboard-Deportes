@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ScenarioComparison } from "./ScenarioComparison";
 import { useEffect, useRef, useState } from "react";
 import type { NbaData } from "@/lib/nba";

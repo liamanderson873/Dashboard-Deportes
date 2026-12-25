@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import type { NbaData } from "@/lib/nba";
 import { nbaSeason, nbaFormat } from "@/lib/nba";

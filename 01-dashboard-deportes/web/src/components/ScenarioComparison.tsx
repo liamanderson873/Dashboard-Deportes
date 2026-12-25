@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { NbaTeam } from "@/lib/nba";
 import { nbaFormat, nbaProbability } from "@/lib/nba";
 import { clubColor } from "@/lib/club-colors";

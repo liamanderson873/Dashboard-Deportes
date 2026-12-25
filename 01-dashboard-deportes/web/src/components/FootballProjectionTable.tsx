@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { CSSProperties } from "react";
 import { clubColor } from "@/lib/club-colors";
 import { projectedStandings, type FootballSimulation } from "@/lib/football-models";

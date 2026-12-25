@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { areaPlaces, type Area } from "@/lib/navigation";
 import { LeagueLogo } from "./LeagueLogo";
 import { NavIcon } from "./NavIcon";

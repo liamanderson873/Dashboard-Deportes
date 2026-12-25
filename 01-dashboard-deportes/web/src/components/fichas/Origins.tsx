@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { countryAt, landDots, originsOf, type Origin } from "@/lib/origins";
 import type { PlayerData } from "@/lib/player-analytics";
