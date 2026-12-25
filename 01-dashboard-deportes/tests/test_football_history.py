@@ -84,6 +84,27 @@ def test_replaced_fixture_is_not_counted(seeded):
         assert c.execute(text("SELECT home_goals FROM matches WHERE id=1000000701")).scalar() is None
 
 
+def test_moved_fixture_left_without_a_score_counts_as_replaced(seeded):
+    unplayed = fixture(home_score=None, away_score=None)
+    played = fixture(id=702, event_date="2025-11-03T20:00:00+00:00")
+    store_fixtures(seeded, "SD", 38, {"id": 1357, "year": 2025, "name": "25/26"}, [unplayed, played])
+    mirror_bsd_to_core(seeded, "SD", 2025)
+    with seeded.connect() as c:
+        assert c.execute(text("SELECT id,status FROM bsd_matches ORDER BY id")).all() == [
+            (701, "replaced"), (702, "finished")]
+        assert c.execute(text("SELECT id FROM matches WHERE competition='SD'")).scalars().all() == [1000000702]
+
+
+@pytest.mark.parametrize("other", [{"round_number": 30}, {"stage": "playoff"},
+                                   {"home_team_id": 54, "away_team_id": 44}, {"home_score": None, "away_score": None},
+                                   {"replaced_by": 701}])
+def test_missing_score_alone_does_not_replace_a_fixture(seeded, other):
+    store_fixtures(seeded, "SD", 38, {"id": 1357, "year": 2025, "name": "25/26"},
+                   [fixture(home_score=None, away_score=None), fixture(id=702, **other)])
+    with seeded.connect() as c:
+        assert c.execute(text("SELECT status FROM bsd_matches WHERE id=701")).scalar() == "finished"
+
+
 def test_existing_provider_match_keeps_identity_after_rescheduling(seeded):
     with seeded.begin() as c:
         c.execute(text("INSERT INTO bsd_teams(id,name) VALUES(44,'A'),(54,'B')"))

@@ -230,6 +230,16 @@ def import_details(engine, client, event, code, year):
     return eid
 
 
+def mark_replaced(events):
+    """Point a moved fixture that BSD left finished without a score to the one that was played."""
+    def fixture(e):
+        return e["home_team_id"], e["away_team_id"], e.get("stage"), e.get("round_number")
+    played = {fixture(e): e["id"] for e in events if e["status"] == "finished" and not e.get("replaced_by")
+              and e.get("home_score") is not None and e.get("round_number") is not None}
+    return [{**e, "replaced_by": played.get(fixture(e))} if e["status"] == "finished"
+            and e.get("home_score") is None and not e.get("replaced_by") else e for e in events]
+
+
 def import_competition(engine, client, leagues, code, year, limit=None, refresh=False, workers=4):
     league, season = select_season(leagues, code, year, client)
     lid, sid = league["id"], season["id"]
@@ -239,6 +249,7 @@ def import_competition(engine, client, leagues, code, year, limit=None, refresh=
         if event.get("league_id") != lid or event.get("season_id") != sid:
             raise BsdError("El listado de partidos mezcla competiciones o temporadas.")
         valid_id(event.get("id"))
+    events = mark_replaced(events)
     replaced = [r["id"] for r in events if r.get("replaced_by")]
     events = [r for r in events if not r.get("replaced_by")]
     with engine.begin() as conn:

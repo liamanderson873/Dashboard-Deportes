@@ -145,11 +145,12 @@ def resimulate_report(report, matches, names, runs=None, now=None):
         simulation["model_report_created"] = report.get("created")
         simulation["record_scope"] = "Balance final: resultados reales de fase regular más calendario pendiente simulado."
     refreshed = {**report, "simulation": simulation, "simulation_refreshed_at": now.isoformat()}
-    refreshed.pop("simulation_unavailable_reason", None)
+    solved = refreshed.pop("simulation_unavailable_reason", None)
+    refreshed["warnings"] = [w for w in report.get("warnings", []) if w != solved]
     if simulation is None:
         warning = calendar_problem or "Proyección retenida: las tasas guardadas no cubren todos los partidos pendientes o hay encuentros pasados sin resolver."
         refreshed["simulation_unavailable_reason"] = warning
-        refreshed["warnings"] = list(dict.fromkeys([*report.get("warnings", []), warning]))
+        refreshed["warnings"] = list(dict.fromkeys([*refreshed["warnings"], warning]))
     return refreshed
 
 

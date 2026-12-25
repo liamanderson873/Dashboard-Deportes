@@ -26,6 +26,7 @@ from sports_dashboard.bsd import (
     BsdError,
     BsdUnavailableError,
     import_details,
+    mark_replaced,
     reviewed_clubs,
     valid_id,
 )
@@ -66,6 +67,7 @@ def store_fixtures(engine, code, league_id, season, events):
         if STATUS_ALIASES.get(e.get("status"), e.get("status")) not in STATUS:
             raise BsdError("Estado de partido desconocido.")
         datetime.fromisoformat(e["event_date"].replace("Z", "+00:00"))
+    events = mark_replaced(events)
     with engine.begin() as conn:
         conn.execute(text("""INSERT INTO competitions(code,name,area) VALUES(:code,:name,:area)
             ON CONFLICT(code) DO NOTHING"""), {"code": code, "name": LEAGUES[code][1], "area": LEAGUES[code][0]})
@@ -168,6 +170,7 @@ def mirror_bsd_to_core(engine, code, year):
             FROM bsd_matches m JOIN bsd_team_map h ON h.provider_team_id=m.home_team_id
             JOIN bsd_team_map a ON a.provider_team_id=m.away_team_id
             WHERE m.competition=:code AND m.season=:year
+              AND (m.status<>'replaced' OR EXISTS(SELECT 1 FROM matches known WHERE known.id=m.core_match_id))
             ON CONFLICT(id) DO UPDATE SET utc_date=EXCLUDED.utc_date,
             status=CASE WHEN matches.status='AWARDED' THEN matches.status ELSE EXCLUDED.status END,
             home_goals=CASE WHEN matches.status='AWARDED' THEN matches.home_goals ELSE EXCLUDED.home_goals END,

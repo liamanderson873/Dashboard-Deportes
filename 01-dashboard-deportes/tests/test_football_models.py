@@ -274,3 +274,6 @@ def test_full_current_league_cancellation_without_replacement_withholds_projecti
     assert refreshed["simulation_unavailable_reason"] == reason
     replacement = {**missing, "id": 9999, "status": "finished"}
     assert _schedule_problem([*rows, replacement], names, "PD", 2026) is None
+    recovered = resimulate_report(refreshed, [*rows, replacement], names, runs=30, now="2026-09-10T00:00:00Z")
+    assert recovered["simulation"] is not None
+    assert recovered["warnings"] == []
