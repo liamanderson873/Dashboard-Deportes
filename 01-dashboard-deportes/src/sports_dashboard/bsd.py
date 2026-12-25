@@ -20,6 +20,8 @@ from sports_dashboard.db import get_engine, init_schema
 
 BASE = "https://sports.bzzoiro.com/api/v2/"
 ROOT = Path(__file__).resolve().parents[2]
+MAPPING_FILE = ROOT / "data" / "bsd_team_map.json"
+BSD_OFFSET = 1_000_000_000  # clubs and matches that only BSD has provided so far
 LEAGUES = {
     "PD": ("Spain", "La Liga"), "PL": ("England", "Premier League"),
     "SA": ("Italy", "Serie A"), "BL1": ("Germany", "Bundesliga"),
@@ -313,7 +315,40 @@ def import_competition(engine, client, leagues, code, year, limit=None, refresh=
     return complete, failures
 
 
-def map_team(engine, raw):
+def reviewed_clubs():
+    """BSD club -> football-data club, for the pairs reviewed by hand."""
+    leagues = json.loads(MAPPING_FILE.read_text(encoding="utf-8"))
+    return {provider: int(local) for rows in leagues.values() for local, provider in rows.items()}
+
+
+def merge_club(conn, local, provider):
+    """Give a BSD club's matches to its football-data club; return the duplicates removed.
+
+    Matches that only BSD covers keep their id. In seasons covered by both providers the
+    mirror builds them again, now finding the football-data match where there is one.
+    """
+    from sports_dashboard.football_history import mirror_bsd_to_core
+
+    ids = {"local": local, "stand_in": BSD_OFFSET + provider, "offset": BSD_OFFSET}
+    total = text("SELECT count(*) FROM matches")
+    before = conn.execute(total).scalar()
+    conn.execute(text("UPDATE bsd_team_map SET local_team_id=:local WHERE local_team_id=:stand_in"), ids)
+    conn.execute(text("UPDATE matches SET home_team_id=:local WHERE home_team_id=:stand_in"), ids)
+    conn.execute(text("UPDATE matches SET away_team_id=:local WHERE away_team_id=:stand_in"), ids)
+    shared = conn.execute(text("""SELECT DISTINCT competition,season FROM matches
+        WHERE id<:offset AND :local IN (home_team_id,away_team_id)"""), ids).all()
+    for code, year in shared:
+        season = {**ids, "code": code, "year": year}
+        conn.execute(text("""WITH rebuilt AS (DELETE FROM matches m USING bsd_matches b
+              WHERE m.id=(:offset+b.id)::int AND m.competition=:code AND m.season=:year
+                AND :local IN (m.home_team_id,m.away_team_id) RETURNING b.id)
+            UPDATE bsd_matches b SET core_match_id=NULL FROM rebuilt WHERE b.id=rebuilt.id"""), season)
+        mirror_bsd_to_core(conn, code, year)
+    conn.execute(text("DELETE FROM teams WHERE id=:stand_in"), ids)
+    return before - conn.execute(total).scalar()
+
+
+def map_team(engine, raw, *, merge=False, skip_missing=False):
     try:
         local, provider = (int(v) for v in raw.split(":"))
     except ValueError:
@@ -322,7 +357,17 @@ def map_team(engine, raw):
         a = conn.execute(text("SELECT name FROM teams WHERE id=:id"), {"id": local}).scalar()
         b = conn.execute(text("SELECT name FROM bsd_teams WHERE id=:id"), {"id": provider}).scalar()
         if not a or not b:
+            if skip_missing:
+                print(f"Pendiente: {raw} necesita un equipo que aún no se ha importado.", flush=True)
+                return
             raise BsdError("Ambos equipos deben existir antes de mapearlos.")
+        if local != BSD_OFFSET + provider and conn.execute(
+                text("SELECT 1 FROM bsd_team_map WHERE local_team_id=:id"), {"id": BSD_OFFSET + provider}).scalar():
+            if not merge:
+                print(f"Aviso: {a} ({local}) y su club BSD {provider} siguen separados. Únelos con --merge-clubs.", flush=True)
+                return
+            removed = merge_club(conn, local, provider)
+            print(f"Unidos {local} {a} y {BSD_OFFSET + provider} {b}: {removed} partidos duplicados eliminados.", flush=True)
         conn.execute(text("INSERT INTO bsd_team_map VALUES(:local,:provider) ON CONFLICT(local_team_id) DO UPDATE SET provider_team_id=EXCLUDED.provider_team_id"), {"local": local, "provider": provider})
     print(f"Mapeo explícito: {local} {a} → BSD {provider} {b}", flush=True)
 
@@ -339,6 +384,8 @@ def main(argv=None):
     parser.add_argument("--budget", type=int, default=7000)
     parser.add_argument("--map-team", action="append", default=[])
     parser.add_argument("--mapping-file", type=Path, help="JSON revisado: competición -> id local -> id BSD")
+    parser.add_argument("--merge-clubs", action="store_true",
+                        help="Une los clubes mapeados que ya estaban duplicados y borra sus partidos repetidos")
     args = parser.parse_args(argv)
     if args.limit_matches is not None and args.limit_matches < 0:
         parser.error("--limit-matches no puede ser negativo")
@@ -358,14 +405,14 @@ def main(argv=None):
         try:
             init_schema(engine)
             for mapping in args.map_team:
-                map_team(engine, mapping)
+                map_team(engine, mapping, merge=args.merge_clubs)
             if args.mapping_file:
                 mappings = json.loads(args.mapping_file.read_text(encoding="utf-8"))
                 if not isinstance(mappings, dict) or any(code not in LEAGUES or not isinstance(rows, dict) for code, rows in mappings.items()):
                     raise BsdError("Formato de archivo de mapeos no válido.")
                 for rows in mappings.values():
                     for local, provider in rows.items():
-                        map_team(engine, f"{local}:{provider}")
+                        map_team(engine, f"{local}:{provider}", merge=args.merge_clubs, skip_missing=True)
             if args.schema_only or args.map_team or args.mapping_file:
                 return
             client = BsdClient(values.get("BZZOIRO_API_KEY", ""), args.budget)

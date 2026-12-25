@@ -35,6 +35,8 @@ Cada métrica debe informar su cobertura. Un mapa de tiros vacío no significa q
 ## Identidades, fases y plantillas
 
 - Se conservan los identificadores BSD en sus tablas y el mapeo explícito de equipos ya revisado. Equipos y partidos nuevos usan un espacio de identificadores reservado al incorporarlos a las tablas generales de la web; no se unen clubes por parecido del nombre.
+- `data/bsd_team_map.json` guarda las parejas revisadas. El importador también las aplica a los clubes de temporadas anteriores. Si BSD trajo un club antes que football-data, el club queda duplicado: añade la pareja al archivo y ejecuta `python -m sports_dashboard.bsd --mapping-file data/bsd_team_map.json --merge-clubs`. El comando pasa todos sus partidos al club de football-data, borra los repetidos y conserva los que solo tiene BSD. Sin `--merge-clubs` avisa y no cambia nada.
+- Un resultado resuelto en los despachos (`AWARDED`) se queda como lo publica football-data. BSD no tiene ese estado.
 - Las asociaciones de partidos se guardan en `bsd_matches.core_match_id` para conservar identidad cuando cambia la fecha. Repetir una importación actualiza los registros, sin volver a crear una copia.
 - La fase original se conserva en `stage`: los playoffs y otras fases no deben sumarse automáticamente a la clasificación regular. Los sistemas históricos de puntuación y desempate pueden variar; las tablas reconstruidas con resultados no certifican sanciones administrativas.
 - No se utiliza el endpoint de plantilla actual para rellenar temporadas antiguas. La pertenencia histórica de jugadores procede de actuaciones y alineaciones de cada partido.

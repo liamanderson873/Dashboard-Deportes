@@ -259,3 +259,15 @@ def test_quota_message_is_actionable_without_credentials():
     error = psycopg.OperationalError("Your account or project has exceeded the quota. password=private")
     message = sync.sync_error(error)
     assert "cuota" in message and "private" not in message and "local" in message
+
+
+def test_club_paired_again_replaces_its_old_pair(pair):
+    with psycopg.connect(pair) as c:
+        c.execute("INSERT INTO sync_source_test.teams(id,name) VALUES(1,'A'),(2,'B')")
+        c.execute("INSERT INTO sync_source_test.matches(id,competition,season,utc_date,status,home_team_id,away_team_id) VALUES(1,'PD',2026,'2026-12-10','SCHEDULED',1,2)")
+        c.execute("INSERT INTO sync_source_test.bsd_matches(id,competition,season,home_team_id,away_team_id,utc_date,status) VALUES(1,'PD',2026,43,44,'2026-12-10','upcoming')")
+        c.execute("INSERT INTO sync_source_test.bsd_team_map VALUES(1,43)")
+        c.execute("INSERT INTO sync_target_test.bsd_team_map VALUES(1000000043,43)")
+    run(pair, sport="football")
+    with psycopg.connect(pair) as c:
+        assert c.execute("SELECT * FROM sync_target_test.bsd_team_map").fetchall() == [(1, 43)]

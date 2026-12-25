@@ -9,14 +9,16 @@ import argparse
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 
 from dotenv import dotenv_values
-from sqlalchemy import text
+from sqlalchemy import Connection, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from sports_dashboard.bsd import (
+    BSD_OFFSET,
     LEAGUES,
     ROOT,
     BsdAccessError,
@@ -24,11 +26,11 @@ from sports_dashboard.bsd import (
     BsdError,
     BsdUnavailableError,
     import_details,
+    reviewed_clubs,
     valid_id,
 )
 from sports_dashboard.db import get_engine, init_schema
 
-BSD_OFFSET = 1_000_000_000
 STATUS = {"finished": "FINISHED", "upcoming": "SCHEDULED", "live": "IN_PLAY",
           "postponed": "POSTPONED", "cancelled": "CANCELLED", "replaced": "REPLACED",
           "unresolved": "UNRESOLVED"}
@@ -97,19 +99,25 @@ def store_fixtures(engine, code, league_id, season, events):
 def mirror_bsd_to_core(engine, code, year):
     """Mirror BSD fixtures into existing web tables without mixing provider IDs.
 
-    Explicit team maps win. Existing same-day fixtures are reused. Unknown teams
-    and matches receive a deterministic namespace; names are never fuzzy matched.
+    Explicit team maps win, then reviewed pairs. Existing fixtures of the same day or
+    league round are reused. Unknown teams and matches receive a deterministic
+    namespace; names are never fuzzy matched. An open connection keeps its transaction.
     """
-    with engine.begin() as c:
+    with nullcontext(engine) if isinstance(engine, Connection) else engine.begin() as c:
         teams = c.execute(text("""SELECT DISTINCT t.id,t.name,t.profile FROM bsd_teams t WHERE t.id IN
             (SELECT home_team_id FROM bsd_matches WHERE competition=:code AND season=:year
              UNION SELECT away_team_id FROM bsd_matches WHERE competition=:code AND season=:year)"""),
                           {"code": code, "year": year}).mappings().all()
         mapping = dict(c.execute(text("SELECT provider_team_id,local_team_id FROM bsd_team_map")).all())
+        reviewed = reviewed_clubs()
+        available = set(c.execute(text("SELECT id FROM teams WHERE id=ANY(:ids)"),
+                                  {"ids": list(reviewed.values())}).scalars()) - set(mapping.values())
         for t in teams:
             if t["id"] in mapping:
                 continue
-            local = BSD_OFFSET + t["id"]
+            local = reviewed.get(t["id"])
+            if local not in available:
+                local = BSD_OFFSET + t["id"]
             if local >= 2_147_483_647:
                 raise BsdError("Identificador excede el espacio reservado BSD.")
             words = t["name"].split()
@@ -123,42 +131,49 @@ def mirror_bsd_to_core(engine, code, year):
             tla=COALESCE(t.tla,upper(left(replace(t.name,' ',''),3)))
             FROM bsd_team_map mp WHERE mp.local_team_id=t.id AND t.id>=:offset
             AND (t.crest IS NULL OR t.tla IS NULL)"""), {"offset": BSD_OFFSET})
-        # Set-based upsert keeps century-long imports practical. Explicit IDs are
-        # reused even when a kickoff is rescheduled to another date.
+        # Choose each fixture's match once and keep it, even when it is rescheduled.
+        # Providers disagree on provisional dates, so a league round also identifies a
+        # match; knockout legs do not share that numbering. Only football-data matches
+        # are candidates, and each goes to one fixture: a replay before its original.
+        c.execute(text("""WITH pending AS (
+              SELECT b.id,b.competition,b.season,b.utc_date,b.matchday,b.stage,h.local_team_id AS home,
+                a.local_team_id AS away,b.status IN ('postponed','cancelled','replaced') AS off
+              FROM bsd_matches b JOIN bsd_team_map h ON h.provider_team_id=b.home_team_id
+              JOIN bsd_team_map a ON a.provider_team_id=b.away_team_id
+              WHERE b.competition=:code AND b.season=:year AND NOT EXISTS(SELECT 1 FROM matches linked
+                WHERE linked.id=b.core_match_id AND linked.competition=b.competition AND linked.season=b.season)),
+            candidates AS (
+              SELECT p.id,e.id AS core,e.utc_date::date<>p.utc_date::date AS moved,
+                row_number() OVER(PARTITION BY e.id ORDER BY p.off,e.utc_date::date<>p.utc_date::date,p.id DESC) AS turn
+              FROM pending p JOIN matches e ON e.competition=p.competition AND e.season=p.season
+                AND e.home_team_id=p.home AND e.away_team_id=p.away AND e.id<:offset
+                AND (e.stage IS NULL OR e.stage IS NOT DISTINCT FROM p.stage)
+                AND (e.utc_date::date=p.utc_date::date OR (e.matchday=p.matchday
+                  AND (p.stage IS NULL OR p.stage IN ('regular-season','league-phase'))))
+              WHERE NOT EXISTS(SELECT 1 FROM matches own WHERE own.id=(:offset+p.id)::int)
+                AND NOT EXISTS(SELECT 1 FROM bsd_matches taken WHERE taken.core_match_id=e.id)),
+            chosen AS (SELECT DISTINCT ON(id) id,core FROM candidates WHERE turn=1 ORDER BY id,moved,core)
+            UPDATE bsd_matches m SET core_match_id=COALESCE(chosen.core,(:offset+m.id)::int)
+            FROM pending LEFT JOIN chosen USING(id) WHERE m.id=pending.id"""),
+            {"code": code, "year": year, "offset": BSD_OFFSET})
+        # Set-based upsert keeps century-long imports practical.
+        # BSD has no status for results decided off the pitch, so football-data's stand.
         result = c.execute(text("""INSERT INTO matches(id,competition,season,home_team_id,away_team_id,
             utc_date,status,home_goals,away_goals,matchday,stage)
-            SELECT COALESCE(linked.id,old.id,known.id,(:offset+m.id)::int),m.competition,m.season,h.local_team_id,a.local_team_id,
+            SELECT m.core_match_id,m.competition,m.season,h.local_team_id,a.local_team_id,
             m.utc_date,CASE m.status WHEN 'finished' THEN 'FINISHED' WHEN 'upcoming' THEN 'SCHEDULED'
               WHEN 'live' THEN 'IN_PLAY' WHEN 'replaced' THEN 'REPLACED' WHEN 'cancelled' THEN 'CANCELLED'
               WHEN 'postponed' THEN 'POSTPONED' ELSE 'UNRESOLVED' END,
             m.home_goals,m.away_goals,m.matchday,m.stage
             FROM bsd_matches m JOIN bsd_team_map h ON h.provider_team_id=m.home_team_id
             JOIN bsd_team_map a ON a.provider_team_id=m.away_team_id
-            LEFT JOIN matches known ON known.id=(:offset+m.id)::int
-            LEFT JOIN matches linked ON linked.id=m.core_match_id AND linked.competition=m.competition AND linked.season=m.season
-            LEFT JOIN LATERAL (SELECT existing.id FROM matches existing
-              WHERE existing.competition=m.competition AND existing.season=m.season
-              AND existing.home_team_id=h.local_team_id AND existing.away_team_id=a.local_team_id
-              AND existing.utc_date::date=m.utc_date::date
-              AND (existing.stage IS NULL OR existing.stage IS NOT DISTINCT FROM m.stage)
-              ORDER BY existing.id LIMIT 1) old ON true
             WHERE m.competition=:code AND m.season=:year
-            ON CONFLICT(id) DO UPDATE SET utc_date=EXCLUDED.utc_date,status=EXCLUDED.status,
-            home_goals=EXCLUDED.home_goals,away_goals=EXCLUDED.away_goals,
+            ON CONFLICT(id) DO UPDATE SET utc_date=EXCLUDED.utc_date,
+            status=CASE WHEN matches.status='AWARDED' THEN matches.status ELSE EXCLUDED.status END,
+            home_goals=CASE WHEN matches.status='AWARDED' THEN matches.home_goals ELSE EXCLUDED.home_goals END,
+            away_goals=CASE WHEN matches.status='AWARDED' THEN matches.away_goals ELSE EXCLUDED.away_goals END,
             home_team_id=EXCLUDED.home_team_id,away_team_id=EXCLUDED.away_team_id,
-            matchday=EXCLUDED.matchday,stage=EXCLUDED.stage"""), {"code": code, "year": year, "offset": BSD_OFFSET})
-        c.execute(text("""UPDATE bsd_matches m SET core_match_id=chosen.id
-            FROM (SELECT b.id,COALESCE(known.id,old.id) AS id_core FROM bsd_matches b
-                JOIN bsd_team_map h ON h.provider_team_id=b.home_team_id
-                JOIN bsd_team_map a ON a.provider_team_id=b.away_team_id
-                LEFT JOIN matches known ON known.id=(:offset+b.id)::int
-                LEFT JOIN LATERAL (SELECT e.id FROM matches e WHERE e.competition=b.competition
-                  AND e.season=b.season AND e.home_team_id=h.local_team_id AND e.away_team_id=a.local_team_id
-                  AND e.utc_date::date=b.utc_date::date AND (e.stage IS NULL OR e.stage IS NOT DISTINCT FROM b.stage)
-                  ORDER BY e.id LIMIT 1) old ON true
-                WHERE b.competition=:code AND b.season=:year AND b.core_match_id IS NULL) q
-            JOIN matches chosen ON chosen.id=q.id_core
-            WHERE m.id=q.id"""), {"code": code, "year": year, "offset": BSD_OFFSET})
+            matchday=EXCLUDED.matchday,stage=EXCLUDED.stage"""), {"code": code, "year": year})
     return result.rowcount
 
 

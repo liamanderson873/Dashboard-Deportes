@@ -265,6 +265,8 @@ def sync_connections(
             ),
             (season,),
         )
+    if sport == "football":  # the stage holds every pair; an old one would block a club paired again
+        target.execute(sql.SQL("DELETE FROM {}").format(table(target_schema, "bsd_team_map")))
     for name in names:
         cols = [c[0] for c in columns(source, source_schema, name)]
         collist = sql.SQL(",").join(map(sql.Identifier, cols))
