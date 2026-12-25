@@ -271,3 +271,16 @@ def test_club_paired_again_replaces_its_old_pair(pair):
     run(pair, sport="football")
     with psycopg.connect(pair) as c:
         assert c.execute("SELECT * FROM sync_target_test.bsd_team_map").fetchall() == [(1, 43)]
+
+
+def test_football_schema_adds_the_statistics_source_to_an_older_target(monkeypatch):
+    executed = []
+
+    class Target:
+        def execute(self, query):
+            executed.append(query.as_string(None))
+
+    monkeypatch.setattr(sync, "columns", lambda conn, schema, name: [("source", "text")] if name == "match_stats" else [])
+    sync.prepare_football_schema(None, Target())
+    assert executed == [
+        """ALTER TABLE "public"."match_stats" ADD COLUMN IF NOT EXISTS "source" TEXT NOT NULL DEFAULT 'csv'"""]

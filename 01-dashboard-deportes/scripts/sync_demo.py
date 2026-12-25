@@ -306,6 +306,7 @@ def prepare_football_schema(source, target):
     """Apply only the additive columns and derived-report table used by this release."""
     for name, additions in {
         "matches": {"stage": "TEXT"},
+        "match_stats": {"source": "TEXT NOT NULL DEFAULT 'csv'"},
         "bsd_matches": {"stage": "TEXT", "core_match_id": "INTEGER"},
     }.items():
         available = {name for name, _ in columns(source, "public", name)}

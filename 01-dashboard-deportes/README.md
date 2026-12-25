@@ -43,7 +43,7 @@ NBA tiene ingesta propia, tablas `nba_*`, estadísticas avanzadas y entrenamient
 ```
 football-data.org  ->  client  ->  transform (pandas)  ->  ingest  ->  PostgreSQL
                                                                            ^   |
-football-data.co.uk (archivos CSV)  ->  stats_import  ------------------+   |
+football-data.co.uk (CSV) y bsd_matches  ->  stats_import  -------------+   |
                                                                             v
                                                               Web Next.js (web/)
 ```
@@ -53,7 +53,7 @@ football-data.co.uk (archivos CSV)  ->  stats_import  ------------------+   |
 | `client.py` | Cliente HTTP que espacia las peticiones y reintenta cuando la API responde 429 |
 | `transform.py` | Funciones puras que limpian los datos de la API y los convierten en tablas |
 | `ingest.py` | Guarda partidos, equipos, plantillas y goleadores en PostgreSQL sin duplicar filas aunque se ejecute dos veces (upsert idempotente) |
-| `stats_import.py` | Importa las estadísticas por partido de los CSV de football-data.co.uk |
+| `stats_import.py` | Guarda las estadísticas por partido: las de los CSV de football-data.co.uk y, donde no hay CSV, las de BSD |
 | `queries.py` | Consultas SQL de apoyo en Python: clasificación, forma, resultados y temporadas (la web tiene sus propias consultas en `web/`) |
 
 La clasificación se calcula con SQL a partir de los partidos terminados (victoria 3 puntos,
@@ -97,12 +97,34 @@ python -m sports_dashboard.ingest --competitions PD --seasons 2024 --what matche
 | `--seasons` | Años de inicio de temporada separados por comas, por ejemplo `2024,2025`. Obligatoria. |
 | `--what` | Pasos separados por comas: `matches`, `teams`, `scorers`. Por defecto, los tres. |
 
-### Estadísticas por partido (football-data.co.uk)
+### Estadísticas por partido
 
-football-data.org no da estadísticas por partido, así que el xG, los tiros, los córners, las
-faltas y las tarjetas vienen de los CSV que publica
-[football-data.co.uk](https://www.football-data.co.uk/). Cada usuario los descarga a mano y
-nunca se suben al repositorio (`data/external/` está ignorado por git).
+football-data.org no da estadísticas por partido. El xG, los tiros, los córners, las faltas y
+las tarjetas salen de dos fuentes, y la columna `source` de `match_stats` guarda cuál es:
+
+- `bsd`: los datos de Bzzoiro (BSD) que ya importa `sports_dashboard.bsd`. La actualización
+  completa de fútbol (`actualizar-futbol.cmd`) rellena con ellos los partidos jugados de la
+  temporada que no tienen CSV. Cubre las cinco ligas; Segunda lee BSD directamente.
+- `csv`: los archivos de football-data.co.uk, que se descargan a mano. Una fila de CSV nunca se
+  cambia por una de BSD, y al importar un CSV sus datos sustituyen a los de BSD.
+
+Para rellenar una temporada desde BSD sin pasar por la actualización completa:
+
+```bash
+python -m sports_dashboard.stats_import --from-bsd 2026
+```
+
+Escribe una línea por liga con los partidos rellenados y los jugados que siguen sin
+estadísticas. No llama a ninguna API.
+
+En los 744 partidos de 2026-27 jugados hasta el 25 de diciembre de 2026, las dos fuentes dan el
+mismo número de tiros, tiros a puerta, córners, faltas y rojas en más del 99 % de los casos, y
+de amarillas en el 97 %. El xG se diferencia en 0,02 de media.
+
+#### CSV de football-data.co.uk
+
+Son opcionales para la temporada en curso y nunca se suben al repositorio (`data/external/`
+está ignorado por git).
 
 1. Descarga un archivo por división y temporada desde
    `https://www.football-data.co.uk/mmz4281/<aaAA>/<DIV>.csv`, por ejemplo
@@ -143,7 +165,9 @@ Ath Madrid,78
 ```
 
 **Condiciones de uso.** football-data.co.uk indica que sus datos son para particulares, no
-para uso comercial ni para entrenar IA. Lee sus condiciones antes de reutilizar los archivos.
+para uso comercial ni para productos de datos o de entrenamiento que usen bots, scrapers o IA.
+Por eso el proyecto no descarga los CSV de forma automática. Lee sus condiciones antes de
+reutilizar los archivos.
 
 ## Tests
 
@@ -161,6 +185,8 @@ los límites de peticiones. GitHub Actions los ejecuta en cada cambio.
   plantillas y goleadores. Revisa sus condiciones antes de reutilizar los datos.
 - [football-data.co.uk](https://www.football-data.co.uk/): estadísticas por partido, a partir
   de CSV que descargas tú (ver arriba).
+- [Bzzoiro Sports Data](https://sports.bzzoiro.com/) (BSD): jugadores, alineaciones, tiros y las
+  estadísticas por partido que no cubren los CSV.
 
 El plan gratuito de football-data.org permite unas 10 peticiones por minuto, así que cargar
 5 ligas x 3 temporadas tarda unos 5 minutos. Una competición que no entra en tu plan se

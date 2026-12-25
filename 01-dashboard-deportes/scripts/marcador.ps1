@@ -139,6 +139,7 @@ if (-not $ActualizarDatos) {
     Python "Jugadores, alineaciones y tiros (Bzzoiro)" @("-m", "sports_dashboard.bsd", "--competitions", "PD", "SD", "PL", "SA", "BL1", "FL1", "--season", "$Season") -ParcialEsAviso
     Python "Calendario y clasificación de Segunda" @("-m", "sports_dashboard.football_history", "--competitions", "SD", "--years", "$Season", "--fixtures-only", "--refresh", "--budget", "100")
     Python "Correspondencias de equipos" @("-m", "sports_dashboard.bsd", "--mapping-file", "data/bsd_team_map.json") -ParcialEsAviso
+    Python "Estadísticas por partido de los equipos" @("-m", "sports_dashboard.stats_import", "--from-bsd", "$Season")
     if ($Modo -ne "Datos") {
       Python "Modelos de fútbol y simulación" @("-m", "sports_dashboard.football.train", "--season", "$Season", "--publish")
     }

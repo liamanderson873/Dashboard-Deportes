@@ -1,4 +1,8 @@
-"""Import match statistics from football-data.co.uk CSV files into match_stats."""
+"""Import match statistics into match_stats.
+
+They come from football-data.co.uk CSV files, downloaded by hand. --from-bsd completes the
+played matches that no CSV covers yet with the statistics already imported from BSD.
+"""
 
 import argparse
 import csv
@@ -42,13 +46,24 @@ INT_COLUMNS = {
 STAT_COLUMNS = [*FLOAT_COLUMNS.values(), *INT_COLUMNS.values()]
 PARSED_COLUMNS = ["home_name", "away_name", *STAT_COLUMNS, "referee"]
 
+# match_stats column without its side -> BSD team statistic.
+BSD_STATS = {
+    "xg": "expected_goals",
+    "shots": "total_shots",
+    "shots_on_target": "shots_on_target",
+    "corners": "corner_kicks",
+    "fouls": "fouls",
+    "yellow": "yellow_cards",
+    "red": "red_cards",
+}
+
 UPSERT_STATS = text(
     "INSERT INTO match_stats (match_id, home_xg, away_xg, home_shots, away_shots, "
     "home_shots_on_target, away_shots_on_target, home_corners, away_corners, "
-    "home_fouls, away_fouls, home_yellow, away_yellow, home_red, away_red, referee) "
+    "home_fouls, away_fouls, home_yellow, away_yellow, home_red, away_red, referee, source) "
     "VALUES (:match_id, :home_xg, :away_xg, :home_shots, :away_shots, "
     ":home_shots_on_target, :away_shots_on_target, :home_corners, :away_corners, "
-    ":home_fouls, :away_fouls, :home_yellow, :away_yellow, :home_red, :away_red, :referee) "
+    ":home_fouls, :away_fouls, :home_yellow, :away_yellow, :home_red, :away_red, :referee, :source) "
     "ON CONFLICT (match_id) DO UPDATE SET "
     "home_xg = EXCLUDED.home_xg, away_xg = EXCLUDED.away_xg, "
     "home_shots = EXCLUDED.home_shots, away_shots = EXCLUDED.away_shots, "
@@ -58,7 +73,20 @@ UPSERT_STATS = text(
     "home_fouls = EXCLUDED.home_fouls, away_fouls = EXCLUDED.away_fouls, "
     "home_yellow = EXCLUDED.home_yellow, away_yellow = EXCLUDED.away_yellow, "
     "home_red = EXCLUDED.home_red, away_red = EXCLUDED.away_red, "
-    "referee = EXCLUDED.referee"
+    "referee = EXCLUDED.referee, source = EXCLUDED.source"
+)
+
+# Played league matches without CSV statistics, with their BSD twin when there is one.
+MATCHES_WITHOUT_CSV = text(
+    "SELECT m.id, m.competition, b.stats->'stats'->'home' AS home, b.stats->'stats'->'away' AS away "
+    "FROM matches m LEFT JOIN match_stats s ON s.match_id = m.id "
+    "LEFT JOIN bsd_team_map h ON h.local_team_id = m.home_team_id "
+    "LEFT JOIN bsd_team_map a ON a.local_team_id = m.away_team_id "
+    "LEFT JOIN bsd_matches b ON b.competition = m.competition AND b.season = m.season "
+    "AND b.home_team_id = h.provider_team_id AND b.away_team_id = a.provider_team_id "
+    "AND b.status = 'finished' AND abs(b.utc_date::date - m.utc_date::date) <= 1 "
+    "WHERE m.season = :season AND m.competition = ANY(:competitions) "
+    "AND m.status IN ('FINISHED', 'AWARDED') AND s.source IS DISTINCT FROM 'csv'"
 )
 
 
@@ -224,12 +252,15 @@ def import_stats(
     result = ImportResult()
     rows = []
     with engine.begin() as conn:
+        # A pairing can also have a postponed copy or a playoff: the played league match comes last and wins.
         match_ids = {
             (home, away): match_id
             for match_id, home, away in conn.execute(
                 text(
                     "SELECT id, home_team_id, away_team_id FROM matches "
-                    "WHERE competition = :competition AND season = :season"
+                    "WHERE competition = :competition AND season = :season "
+                    "ORDER BY status IN ('FINISHED', 'AWARDED') "
+                    "AND COALESCE(stage, 'regular-season') IN ('regular-season', 'league-phase'), id DESC"
                 ),
                 {"competition": competition, "season": season},
             )
@@ -240,11 +271,37 @@ def import_stats(
             if match_id is None:
                 result.unmatched.append(f"{home} - {away}")
                 continue
-            rows.append({"match_id": match_id, **record})
+            rows.append({"match_id": match_id, "source": "csv", **record})
         if rows:
             conn.execute(UPSERT_STATS, rows)
     result.matched = len(rows)
     return result
+
+
+def fill_from_bsd(engine: Engine, season: int) -> dict[str, tuple[int, int]]:
+    """Complete match_stats with BSD; CSV rows stay, and a later CSV replaces the BSD ones.
+
+    Returns (matches filled, played matches still without statistics) per competition.
+    Segunda is left out: the web reads its statistics straight from BSD.
+    """
+    init_schema(engine)
+    counts = {competition: [0, 0] for competition in DIVISION_TO_COMPETITION.values()}
+    rows = []
+    with engine.begin() as conn:
+        for match_id, competition, home, away in conn.execute(
+            MATCHES_WITHOUT_CSV, {"season": season, "competitions": list(counts)}
+        ).all():
+            if any((side or {}).get("total_shots") is None for side in (home, away)):
+                counts[competition][1] += 1
+                continue
+            counts[competition][0] += 1
+            row = {"match_id": match_id, "referee": None, "source": "bsd"}
+            for column, key in BSD_STATS.items():
+                row[f"home_{column}"], row[f"away_{column}"] = home.get(key), away.get(key)
+            rows.append(row)
+        if rows:
+            conn.execute(UPSERT_STATS, rows)
+    return {competition: tuple(pair) for competition, pair in counts.items()}
 
 
 def _find_files(folder: Path) -> list[tuple[Path, str, int]]:
@@ -262,19 +319,33 @@ def _find_files(folder: Path) -> list[tuple[Path, str, int]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Import football-data.co.uk match statistics into PostgreSQL"
+        description="Import match statistics into PostgreSQL"
     )
     parser.add_argument("--folder", type=Path, default=DEFAULT_FOLDER)
     parser.add_argument("--aliases", type=Path, default=DEFAULT_ALIASES)
+    parser.add_argument(
+        "--from-bsd",
+        type=int,
+        metavar="SEASON",
+        help="complete that season with BSD statistics instead of reading CSV files",
+    )
     args = parser.parse_args(argv)
 
     files = _find_files(args.folder)
-    if not files:
+    if not files and args.from_bsd is None:
         print(f"Error: no <yyzz>/<DIV>.csv files under {args.folder}.", file=sys.stderr)
         return 1
     try:
         engine = get_engine(load_database_url())
         init_schema(engine)
+        if args.from_bsd is not None:
+            for competition, (filled, missing) in fill_from_bsd(engine, args.from_bsd).items():
+                print(
+                    f"{competition} {args.from_bsd}: {filled} filled from BSD, "
+                    f"{missing} played without statistics",
+                    flush=True,
+                )
+            return 0
         try:
             aliases = load_aliases(args.aliases)
             _check_alias_team_ids(engine, args.aliases)
