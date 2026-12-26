@@ -30,10 +30,12 @@ export function Guide({ chapters, stops }: { chapters: string[]; stops: Stop[] }
       cancelAnimationFrame(frame);
     };
   }, [chapters, stops]);
+  // The story has its own index at the foot of the screen.
+  const hidden = current < chapters.length;
   return (
     <>
-      <div className="mk-progress" aria-hidden="true"><i ref={thread} style={{ transform: "scaleX(0)" }} /></div>
-      <nav className="mk-chapters" aria-label="Partes de la presentación">
+      <div className="mk-progress" aria-hidden="true" data-away={hidden || undefined}><i ref={thread} style={{ transform: "scaleX(0)" }} /></div>
+      <nav className="mk-chapters" aria-label="Partes de la página" data-away={hidden || undefined}>
         {[...chapters, ...stops.map((s) => s.label)].map((label, i) => (
           <button
             key={label} type="button" aria-current={current === i ? "step" : undefined}

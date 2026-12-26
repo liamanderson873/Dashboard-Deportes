@@ -200,20 +200,3 @@ export function createStands(kit: Kit, time: Uniform, party: Uniform, boardText:
   }
   return { group, dark, arms };
 }
-
-/** Dressing-room tunnel: the camera walks out of it on the first visit. */
-export function createTunnel() {
-  const group = new THREE.Group();
-  const wall = new THREE.MeshStandardMaterial({ color: "#2a3330", roughness: 0.9 });
-  const light = new THREE.MeshBasicMaterial({ color: "#eef6e4" });
-  const box = (w: number, h: number, d: number, x: number, y: number, z: number, material: THREE.Material) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-    mesh.position.set(x, y, z);
-    group.add(mesh);
-  };
-  box(0.4, 4.4, 26, -3.2, 2.2, 73, wall);
-  box(0.4, 4.4, 26, 3.2, 2.2, 73, wall);
-  box(6.8, 0.4, 26, 0, 4.4, 73, wall);
-  for (let i = 0; i < 6; i++) box(3.4, 0.06, 0.3, 0, 4.16, 62 + i * 4, light);
-  return group;
-}

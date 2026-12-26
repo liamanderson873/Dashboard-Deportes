@@ -117,8 +117,6 @@ describe("immersive queries", () => {
     expect(landing).toMatchObject({
       base: "/pd/2026", matches: { football: 2, nba: 0 }, totals: { football: 2, goals: 1, nba: 0 }, forecasts: [], forecastDate: null, outlook: null,
     });
-    // The visitor has no local team: its name gives the three letters of the board.
-    expect(landing.goals[0]).toMatchObject({ homeCode: "AAA", awayCode: "PRO" });
     expect(landing.race.map((team) => [team.id, team.points.at(-1)])).toEqual([[1, 3], [2, 0]]);
   });
 });

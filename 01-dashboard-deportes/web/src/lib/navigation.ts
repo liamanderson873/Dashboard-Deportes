@@ -92,7 +92,7 @@ export function navigationGroups(base: string, nba: boolean): { label: string; i
       label, items: items.map((item) => ({ label: item.label, description: item.description, href: base + item.path })),
     })),
     { label: "Marcador", items: [
-      { label: "Presentación", description: "El estadio, los tiros de la temporada y un partido en 3D", href: "/" },
+      { label: "Presentación", description: "Los tiros de la temporada, la NBA y un partido en 3D", href: "/" },
       { label: "Estado de los datos", description: "Fechas, cobertura y modelos de ambas competiciones", href: "/estado" },
       { label: "Sobre el proyecto", description: "De dónde salen los datos y cómo está hecho", href: "/acerca" },
     ] },
