@@ -1,33 +1,41 @@
 WEBVTT
 
 1
-00:00:00.018 --> 00:00:04.948
-Clasificación, forma e identidad deportiva
+00:00:00.000 --> 00:00:20.800
+Portada: de un tiro a todos los de la temporada, y los de la NBA
 
 2
-00:00:04.948 --> 00:00:10.653
-Estadísticas con filtros y cifras por 90 minutos
+00:00:20.800 --> 00:00:27.633
+LaLiga: la clasificación, jornada a jornada
 
 3
-00:00:10.653 --> 00:00:15.832
-Tiros: proveedor y probabilidad de nuestro modelo
+00:00:27.633 --> 00:00:33.866
+Equipo: fotos de la temporada y plantilla por puestos
 
 4
-00:00:15.832 --> 00:00:21.528
-Evaluación histórica: calibración y tamaño de muestra
+00:00:33.866 --> 00:00:41.900
+Jugador: sus tiros, uno a uno y en 3D
 
 5
-00:00:21.528 --> 00:00:26.424
-xG comparado sobre los mismos tiros de prueba
+00:00:41.900 --> 00:00:50.500
+Comparar: dos jugadores de ligas distintas, cara a cara
 
 6
-00:00:26.424 --> 00:00:31.331
-Historial prepartido: pendiente de resultados reales
+00:00:50.500 --> 00:00:57.466
+Partidos: una jornada entera a la vez
 
 7
-00:00:31.331 --> 00:00:36.916
-NBA: comparación de jugadores en dos dimensiones
+00:00:57.466 --> 00:01:03.500
+Estadísticas: cuántos tiros entran desde cada sitio
 
 8
-00:00:36.916 --> 00:00:41.784
-Caso de estudio: arquitectura, resultados y decisiones
+00:01:03.500 --> 00:01:09.400
+Partido: la calidad de cada tiro según nuestro modelo
+
+9
+00:01:09.400 --> 00:01:15.666
+Laboratorio: lo que el modelo estimó y lo que pasó
+
+10
+00:01:15.666 --> 00:01:24.833
+NBA: tira a canasta y mira cuánto vale cada zona

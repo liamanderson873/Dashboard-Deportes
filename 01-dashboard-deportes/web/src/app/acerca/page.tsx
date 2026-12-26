@@ -230,16 +230,15 @@ export default function AboutPage() {
       >
         <h2 className="display text-2xl">Un recorrido por la aplicación</h2>
         <p className="mt-2 text-sm text-muted">
-          Demostración grabada de la interfaz real, sin resultados simulados
-          presentados como hechos. Vídeo sin audio; el recorrido muestra fútbol,
-          xG, evaluación y NBA.
+          Grabación de la aplicación real, con los datos de la temporada, sin
+          audio y con subtítulos. Los tiempos de carga están cortados.
         </p>
         <video
           controls
           preload="none"
           className="mt-4 aspect-video w-full rounded-control bg-black"
           aria-label="Recorrido visual de Marcador"
-          poster="/demo/marcador-poster.png"
+          poster="/demo/marcador-poster.jpg"
           src="/demo/marcador-recorrido.webm"
         >
           <track
