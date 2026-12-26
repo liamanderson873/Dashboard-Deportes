@@ -4,12 +4,17 @@ import json
 import shutil
 import subprocess
 import tempfile
+import time
+from http.client import HTTPException
 from pathlib import Path
+from urllib.request import urlopen
 
 from export_demo import ROOT, export
 from PIL import Image, ImageOps
 
 PHOTO_SIDE = 2560
+SITE = "https://marcador-xi.vercel.app"
+MAIN_PAGES = ("/", "/pd/2026", "/pd/2026/partidos", "/pd/2026/jugadores", "/pd/2026/estadisticas", "/pd/2026/modelos", "/nba/2026")
 
 
 def copy_photo(source: Path, dest: Path):
@@ -67,6 +72,19 @@ def stage(folder: Path):
         raise ValueError("Falta la copia de datos")
 
 
+def open_main_pages():
+    """A new version starts with an empty CDN: the first visits prepare the pages, so they are made here."""
+    for path in MAIN_PAGES:
+        start = time.monotonic()
+        try:
+            with urlopen(SITE + path, timeout=60) as page:
+                failed = b'digest\\"' in page.read()
+            result = "tiene un error" if failed else "lista"
+        except (OSError, HTTPException) as error:
+            result = f"no se pudo abrir ({error})"
+        print(f"{path}: {result}, {time.monotonic() - start:.1f} s")
+
+
 def publish():
     cli = shutil.which("vercel.cmd") or shutil.which("vercel")
     if not cli:
@@ -110,6 +128,7 @@ def publish():
                     f"No se pudo validar {path}. Se conserva la demo anterior."
                 )
         subprocess.run([cli, "promote", url, "--yes"], cwd=folder, check=True)
+    open_main_pages()
 
 
 if __name__ == "__main__":
