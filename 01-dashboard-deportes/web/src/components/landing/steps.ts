@@ -1,49 +1,35 @@
-/**
- * The story in screens of scroll. The camera travels to each chapter (`way`) and then rests on it (`rest`),
- * so the push of the wheel ends on something worth reading. `at` is the point of the scene where it rests.
- */
-const LEGS = [
-  { at: 0, way: 0, rest: 0.1 },
-  { at: 1.02, way: 1.1, rest: 1.2 },
-  { at: 2.05, way: 0.95, rest: 0.65 },
-  { at: 3.05, way: 0.95, rest: 0.65 },
-  { at: 4.08, way: 0.95, rest: 0.65 },
-];
-/** While it rests the scene still moves a little. */
-const DRIFT = 0.06;
 export const STORY = "historia";
-export const chapterCount = (nba: boolean) => (nba ? 5 : 4);
+export const chapterNames = (nba: boolean) => ["Presentación", "Un tiro", "Todos los tiros", "Los goles", ...(nba ? ["NBA"] : [])];
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-/** Screens of scroll where a chapter stays still. */
-export function restOf(chapter: number) {
-  const from = LEGS.slice(0, chapter).reduce((sum, leg) => sum + leg.way + leg.rest, LEGS[chapter].way);
-  return { from, to: from + LEGS[chapter].rest };
+/**
+ * Part of the story shown at a height of the page, with decimals while going from one to the next.
+ * Every part takes `step`; what that has over the screen (`view`) is scroll in which nothing moves.
+ */
+export function pointAt(y: number, step: number, view: number, last: number) {
+  const rest = Math.max(0, step - view), at = Math.max(0, y) / step, from = Math.floor(at);
+  return Math.min(last, from + clamp(((at - from) * step - rest / 2) / (step - rest)));
 }
-export const storyScreens = (chapters: number) => restOf(chapters - 1).to;
+export const chapterAt = (x: number, chapters: number) => Math.min(chapters - 1, Math.round(x));
 
-/** Point of the scene after scrolling some screens: 0 is the opening, 1 the shot, and so on. */
-export function pointAt(screens: number) {
-  let left = Math.max(0, screens), before = 0;
-  for (const { at, way, rest } of LEGS) {
-    if (left < way) return before + (at - before) * (left / way);
-    left -= way;
-    if (left <= rest) return at + DRIFT * (left / rest);
-    left -= rest;
-    before = at + DRIFT;
-  }
-  return before;
+/** Where a swipe ends: always the part next to the one it started in, or nowhere if it was not a swipe. */
+export function swipeTo(from: number, move: { x: number; y: number }, chapters: number) {
+  const to = from - Math.sign(move.y);
+  return Math.abs(move.y) > 30 && Math.abs(move.y) > Math.abs(move.x) && to >= 0 && to <= chapters ? to : null;
 }
-/** The chapter shown at a point of the scene. */
-export const chapterAt = (x: number, chapters: number) => (x < 0.7 ? 0 : Math.min(chapters - 1, Math.max(1, Math.round(x))));
 
-const screensDown = (story: HTMLElement, chapters: number) =>
-  Math.min(storyScreens(chapters), Math.max(0, -story.getBoundingClientRect().top / window.innerHeight));
-export const storyPosition = (story: HTMLElement, chapters: number) => pointAt(screensDown(story, chapters));
+/** The part to finish at when a phone stops between two: the upper one, unless it has only just left the lower one. */
+export const restAt = (x: number) => Math.floor(x + 0.1);
+
+const stopsOf = (story: HTMLElement) => [...story.querySelectorAll<HTMLElement>("[data-stop]")];
+export function storyPosition(story: HTMLElement, chapters: number) {
+  const [first, second] = stopsOf(story);
+  return pointAt(-story.getBoundingClientRect().top, second.offsetTop - first.offsetTop, first.offsetHeight, chapters - 1);
+}
 
 export const scrollBehavior = (): ScrollBehavior => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
-/** Where the page has to be for a chapter to rest. */
-export const chapterTop = (story: HTMLElement, chapter: number) =>
-  story.getBoundingClientRect().top + window.scrollY + (restOf(chapter).from + (chapter && 0.12)) * window.innerHeight;
+/** The stop after the last part is where the rest of the page starts. */
 export function goToChapter(chapter: number) {
-  window.scrollTo({ top: chapterTop(document.getElementById(STORY)!, chapter), behavior: scrollBehavior() });
+  const story = document.getElementById(STORY)!;
+  window.scrollTo({ top: story.getBoundingClientRect().top + window.scrollY + stopsOf(story)[chapter].offsetTop, behavior: scrollBehavior() });
 }

@@ -1,4 +1,5 @@
 import Link from "@/components/Link";
+import { clubPhotoOptions } from "@/lib/club-photos";
 import { dayMonth, thousands } from "@/lib/es-format";
 import type { Landing } from "@/lib/queries/landing";
 import { LEAGUES } from "@/lib/season-simulator";
@@ -11,26 +12,25 @@ import { Headline } from "./Headline";
 import { LiveMatch } from "./LiveMatch";
 import { Scorers } from "./Scorers";
 import { SeasonRace } from "./SeasonRace";
-import type { BoardData } from "./stadium/board";
-import { Story } from "./Story";
+import { chapterNames } from "./steps";
+import { Story, type StoryGoal } from "./Story";
 
 const madrid = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("es-ES", { ...options, timeZone: "Europe/Madrid" });
 
-function boardData({ league, race, forecasts, scorers, totals }: Landing): BoardData {
-  const [next] = forecasts;
-  const team = (t: { localId: number | null; short: string }) => ({ name: t.short, id: t.localId });
-  return {
-    league,
-    table: race.slice(0, 4).map((t) => ({ name: t.short, id: t.id, points: t.points.at(-1)! })),
-    next: next ? {
-      home: team(next.home), away: team(next.away),
-      day: madrid(next.date, { weekday: "long", day: "numeric", month: "long" }),
-      hour: madrid(next.date, { hour: "2-digit", minute: "2-digit" }),
-    } : null,
-    scorers: scorers.slice(0, 4).map((p) => ({ name: p.name, id: p.localId, goals: p.goals })),
-    nbaShots: totals.nba ? thousands(totals.nba) : null,
-  };
+/** Goals whose club has a photo of this season wide enough for the whole screen; all of them if none has. */
+function goalsWithPhoto({ goals, season }: Landing): StoryGoal[] {
+  const found = goals.map(({ player, probability, distance, home, away, scorerHome }) => {
+    const { localId } = scorerHome ? home : away;
+    const photo = localId === null ? undefined : clubPhotoOptions(localId, season, "season").find((p) => p.width >= 1400 && p.width / p.height >= 1.3);
+    return { player, probability, distance, photo: photo ?? null };
+  });
+  return found.some((g) => g.photo) ? found.filter((g) => g.photo) : found;
 }
+
+const kickOff = ({ home, away, date }: Landing["forecasts"][number]) => ({
+  match: `${home.short} contra ${away.short}`,
+  when: `${madrid(date, { weekday: "long", day: "numeric", month: "long" })}, ${madrid(date, { hour: "2-digit", minute: "2-digit" })}`,
+});
 
 /** The front page: a story told with the season's real figures, then the way into each section. */
 export function Presentation({ landing }: { landing: Landing }) {
@@ -59,8 +59,11 @@ export function Presentation({ landing }: { landing: Landing }) {
   ];
   return (
     <div id="contenido" className="mk mk-landing full-bleed">
-      <Guide chapters={["Presentación", "Un tiro", "Todos los tiros", "Los goles", ...(nba ? ["NBA"] : [])]} stops={stops} />
-      <Story {...landing} board={boardData(landing)} hoarding={`${thousands(totals.football)} tiros`} />
+      <Guide chapters={chapterNames(nba)} stops={stops} />
+      <Story
+        league={league} base={base} season={season} matches={landing.matches} totals={totals}
+        goals={goalsWithPhoto(landing)} next={forecasts.length ? kickOff(forecasts[0]) : null}
+      />
       <SeasonRace id="carrera" league={league} teams={race} base={base} />
       {replays.length > 0 && <LiveMatch id="partido" matches={replays} base={base} />}
       {forecasts.length > 0 && forecastDate && (

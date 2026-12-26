@@ -20,8 +20,7 @@ export type Landing = {
   seasonLabel: string;
   matches: { football: number; nba: number };
   totals: ShotTotals;
-  /** The code of each club is what fits on the split-flap board. */
-  goals: (FeaturedGoal & { homeCode: string; awayCode: string })[];
+  goals: FeaturedGoal[];
   race: RaceTeam[];
   replays: Replay[];
   forecasts: UpcomingForecast[];
@@ -34,21 +33,17 @@ export type Landing = {
 /** Everything the presentation shows. Null while a season has no shots to tell a story with. */
 export async function getLanding(sql: Sql, code: CompetitionCode, season: number, now: string): Promise<Landing | null> {
   const competition = COMPETITIONS.find((c) => c.code === code)!;
-  const [goals, totals, played, replays, scorers, report, codes, [football], nba] = await Promise.all([
+  const [goals, totals, played, replays, scorers, report, [football], nba] = await Promise.all([
     getFeaturedGoals(sql, code, season),
     getShotTotals(sql, season),
     getSeasonResults(sql, code, season),
     getReplays(sql, code, season),
     getScorerCards(sql, code, season),
     getFootballModelReport(sql, code, season),
-    sql`SELECT id, tla FROM teams WHERE tla IS NOT NULL`,
     sql`SELECT count(*)::int AS n FROM bsd_matches WHERE season = ${season} AND status = 'finished'`,
     nbaMatches(sql, season),
   ]);
   if (!goals.length || !played.results.length) return null;
-  const tla = new Map(codes.map((r) => [Number(r.id), String(r.tla)]));
-  const codeOf = (team: Replay["home"]) =>
-    (team.localId !== null && tla.get(team.localId)) || team.short.replace(/\s/g, "").slice(0, 3).toUpperCase();
   const winPoints = pointsForWin(code, season);
   const series = pointsSeries(played.teams, played.results, winPoints);
   const names = new Map(played.teams.map((t) => [t.id, t]));
@@ -60,7 +55,7 @@ export async function getLanding(sql: Sql, code: CompetitionCode, season: number
     seasonLabel: formatSeason(season),
     matches: { football: football.n, nba },
     totals,
-    goals: goals.map((g) => ({ ...g, homeCode: codeOf(g.home), awayCode: codeOf(g.away) })),
+    goals,
     race: tableAfter(played.teams, played.results, Infinity, winPoints).map((row) => ({ ...names.get(row.id)!, points: series.get(row.id)! })),
     // Nobody opens a single shot there, so its details stay on the server.
     replays: replays.map((r) => ({ ...r, shots: r.shots.map((shot) => ({ ...shot, raw: undefined })) })),

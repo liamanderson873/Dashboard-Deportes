@@ -6,9 +6,9 @@
 
 **[Ver la demo](https://marcador-xi.vercel.app)** · [Fútbol](https://marcador-xi.vercel.app/pd/2026) · [NBA](https://marcador-xi.vercel.app/nba/2026) · [Modelos](#modelos-y-simulaciones) · [Análisis y diseño](#análisis-y-diseño-del-sistema)
 
-**[Caso de estudio para portfolio](https://marcador-xi.vercel.app/acerca)** · [Vídeo del recorrido](01-dashboard-deportes/web/public/demo/marcador-recorrido.webm) (grabado el 4 de diciembre, con el diseño anterior)
+**[Caso de estudio para portfolio](https://marcador-xi.vercel.app/acerca)** · [Vídeo del recorrido](01-dashboard-deportes/web/public/demo/marcador-recorrido.webm)
 
-![Portada de Marcador: estadio en 3D con la grada llena, el videomarcador y un contador de 1.405 partidos](01-dashboard-deportes/docs/img/marcador-portada.webp)
+![Portada de Marcador: un muro de fotos de la temporada, el próximo partido y el índice del recorrido al pie](01-dashboard-deportes/docs/img/marcador-portada.webp)
 
 Proyecto personal de **desarrollo web, ingeniería de datos y aprendizaje automático**. La temporada principal es la **2026-27**. Documentación revisada el **25 de diciembre de 2026**.
 
@@ -24,7 +24,7 @@ Son las cifras de la copia del 25 de diciembre de 2026. La demo se actualiza a m
 
 ## Qué puedes explorar
 
-La portada es un recorrido en 3D que avanza al bajar: enseña un tiro real, los tiros de la temporada y la carrera por la liga, y termina en los enlaces a cada competición. Desde cualquier página, **Explorar** busca equipos, jugadores y apartados de todas las ligas.
+La portada es un recorrido que avanza al bajar. Empieza en un muro de fotos y un tiro real que se puede repetir. La foto se deshace en puntos, uno por cada tiro de la temporada, y esos puntos pasan a la portería por la que entraron los goles y a la pista de la NBA. Después vienen la carrera por la liga y los enlaces a cada competición. Desde cualquier página, **Explorar** busca equipos, jugadores y apartados de todas las ligas.
 
 ### Fútbol
 
@@ -228,7 +228,7 @@ Las claves y las conexiones se configuran mediante variables de entorno y perman
     src/app/                  Páginas y rutas de servidor de Next.js
     src/components/           Interfaz, gráficos y controles React
       immersive/, fichas/     Simulador, lupa, quiniela, plantilla y piezas de cada ficha
-      landing/, recreation/   Portada en 3D y repeticiones de tiros
+      landing/, recreation/   Recorrido de la portada y repeticiones de tiros
     src/lib/                  Consultas, métricas y catálogos
     public/photos/clubs/      Fotografías seleccionadas
     public/textures/          Campo de fútbol y cancha NBA
