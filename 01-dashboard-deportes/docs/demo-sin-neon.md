@@ -10,7 +10,7 @@ El exportador lee las tablas deportivas de `scripts/sync_demo.py` en una única 
 
 La ficha de equipo compara la temporada con las dos anteriores. Ese resumen de puntos sale de los CSV descargados con `node scripts/pack-history.mjs`, desde `web`, y se guarda en `demo-data/season-history.json`, que tampoco va a Git. Si falta, la gráfica muestra solo la temporada actual.
 
-El publicador prepara una carpeta temporal con la web, la vinculación a Vercel y la copia. Despliega con `MARCADOR_SNAPSHOT=1` sin asignar el dominio, comprueba el estado, LaLiga y la NBA, y solo después promociona la versión. Los errores previos a la promoción dejan la versión anterior en servicio.
+El publicador prepara una carpeta temporal con la web, la vinculación a Vercel y la copia. Despliega con `MARCADOR_SNAPSHOT=1` sin asignar el dominio, comprueba el estado, LaLiga y la NBA, y solo después promociona la versión. Los errores previos a la promoción dejan la versión anterior en servicio. Al terminar abre las siete páginas principales (`open_main_pages`), para que la CDN ya las tenga guardadas cuando entre alguien. Si una no abre, lo escribe en pantalla y la publicación sigue siendo válida.
 
 Cada instancia carga la copia al recibir la primera consulta. Reutiliza consultas durante cinco minutos con un máximo de 256 entradas y un presupuesto aproximado de 16 MiB de resultados serializados. Una versión nueva empieza con su propia caché. Los arranques en frío, la transferencia web y la ejecución siguen consumiendo recursos de Vercel.
 
